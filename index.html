@@ -18,12 +18,25 @@ html body #nvOv .nv-card{max-height:calc(100dvh - 36px);padding:24px;border-radi
 </style>
 <script>
 document.documentElement.classList.add('locked');
-const rootKey='felipe_fernandes_finance_db';
-function keyFor(uid){
-let owner;try{owner=JSON.parse(localStorage.getItem(rootKey+'_cloud'))?.uid}catch{}
-return owner===uid?rootKey:rootKey+':'+uid;
-}
-window.financeKey=keyFor(sessionStorage.getItem('financeProfile')||'guest');
+window.financeKey='nexus';
+const volatileUI=(()=>{
+ const transient=new Map(), inAccount=k=>/^(nexus_(cofre|last)|ff_notif_prefs_v1)$/.test(k);
+ function update(k,v){
+ if(inAccount(k)&&window.nexusReady){
+ const prefs=appState.nexusPrefs||(appState.nexusPrefs={});
+ if(prefs[k]===v)return;
+ if(v===null)delete prefs[k];else prefs[k]=v;
+ saveData();return}
+ if(v===null)transient.delete(k);else transient.set(k,v);
+ }
+ return {getItem(k){return inAccount(k)&&window.nexusReady?appState.nexusPrefs?.[k]??null:transient.get(k)??null},
+ setItem:(k,v)=>update(k,String(v)),removeItem:k=>update(k,null),reset:()=>transient.clear()}
+})();
+
+
+
+
+
 </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -31,7 +44,7 @@ window.financeKey=keyFor(sessionStorage.getItem('financeProfile')||'guest');
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Finanças">
+<meta name="apple-mobile-web-app-title" content="Nexus">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -1093,7 +1106,7 @@ if(s.noAnim) h.setAttribute('data-noanim',''); else h.removeAttribute('data-noan
 h.classList.toggle('dark',t!=='light'); h.style.colorScheme=(t==='light')?'light':'dark';
 };
 window.themeCol=function(k){var v=getComputedStyle(document.documentElement).getPropertyValue('--c-'+k).trim().split(/\s+/).join(',');return 'rgb('+v+')';};
-var st={};try{st=(JSON.parse(localStorage.getItem(KEY))||{}).settings||{};}catch(e){}
+var st={};
 window.__applyTheme(st);
 if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(typeof appState!=='undefined'&&appState.settings)||st;if(c.theme==='system'){window.__applyTheme(c);try{updateDashboard();}catch(_){}}}catch(e){}});
 })();
@@ -1280,7 +1293,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <button class="sb-item" id="btnCfg" type="button" onclick="switchTab('settings')"><i class="fa-solid fa-gear"></i><span>Configurações</span></button>
             <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importData(event)">
             <div class="pt-2 text-center text-[10px] text-gray-600 sb-ver">
-                Visitante v3.0
+                Visitante v4.0
             </div>
         </div>
     </aside>
@@ -1815,11 +1828,14 @@ piggybanks: [],
 piggyLogs: []
 };
 const STORAGE_KEY = window.financeKey;
-function loadData() {
-const data = localStorage.getItem(STORAGE_KEY);
-if (data) {
+function loadData(record) {
+if(record){
 try {
-appState = JSON.parse(data);
+appState=record;
+
+
+
+
 appState.transactions = appState.transactions || [];
 appState.piggybanks = appState.piggybanks || [];
 appState.piggyLogs = appState.piggyLogs || [];
@@ -1837,8 +1853,8 @@ const hadGoals = (appState.goals || []).length > 0; appState.goals = [];
 if (hadGoals) saveData();
 } catch(e) {
 console.error("Erro ao carregar dados", e);
-try { localStorage.setItem(STORAGE_KEY + '_corrupt', data); } catch (_) {}
-showToast('Dados ilegíveis: uma cópia foi guardada (_corrupt). Importe seu backup JSON.', 'error');
+throw e;
+
 }
 } else {
 appState = { transactions: [], piggybanks: [], piggyLogs: [] };
@@ -1846,7 +1862,7 @@ saveData();
 }
 }
 function saveData() {
-try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) { showToast('Não foi possível salvar! Exporte um backup.', 'error'); }
+if(window.nexusReady)window.queueNexusSave();
 }
 window.addEventListener('load', function initializeFinanceApp() {
 loadData();
@@ -2607,7 +2623,7 @@ downloadAnchor.setAttribute("download", `backup_felipe_fernandes_${localToday()}
 document.body.appendChild(downloadAnchor);
 downloadAnchor.click();
 downloadAnchor.remove();
-localStorage.setItem(STORAGE_KEY + '_last', Date.now());
+volatileUI.setItem(STORAGE_KEY + '_last', Date.now());
 showToast('Backup JSON exportado com sucesso!');
 }
 function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -2678,13 +2694,13 @@ document.body.appendChild(m);
 document.getElementById('teDesc').focus();
 }
 function initExtras() {
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
 document.addEventListener('keydown', e => {
 if (e.key !== 'Escape') return;
 closeTxEdit();
 [closePiggyModal, closePiggyTxModal, closePiggyHistModal].forEach(f => { try { f(); } catch (_) {} });
 });
-const last = Number(localStorage.getItem(STORAGE_KEY + '_last')) || 0;
+const last = Number(volatileUI.getItem(STORAGE_KEY + '_last')) || 0;
 const bd = (appState.settings && appState.settings.backupDays != null) ? Number(appState.settings.backupDays) : 7;
 }
 const CATS = ['Alimentação', 'Transporte', 'Lazer', 'Compras', 'Compras Online', 'Assinaturas', 'Estudos', 'Saúde', 'Família', 'Contas', 'Outros'];
@@ -3127,11 +3143,11 @@ const PIN_KEY = 'ff_pin_v1';
 function getS() { appState.settings = Object.assign({}, DEF, appState.settings || {}); return appState.settings; }
 window.applySettings = function (initial) {
 const S = getS(), n = S.name.trim() || 'Visitante';
-document.title = n + ' | Finanças Pessoais';
+document.title = 'Nexus | Finanças Pessoais';
 document.querySelectorAll('h1.font-bold').forEach(h => { h.textContent = n; });
 const ini = n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'FF';
 document.querySelectorAll('.bg-gradient-to-tr').forEach(el => { if (el.id !== 'brandLogo' && el.id !== 'brandLogoM' && el.children.length === 0 && el.textContent.trim().length <= 3) el.textContent = ini; });
-const foot = document.querySelector('#sidebar [class*="text-[10px]"]'); if (foot) foot.textContent = n + ' v3.0';
+const foot = document.querySelector('#sidebar [class*="text-[10px]"]'); if (foot) foot.textContent = n + ' v4.0';
 document.documentElement.style.fontSize = S.fontPct === 100 ? '' : S.fontPct + '%';
 if (initial && S.hideVals) document.body.classList.add('hide-vals');
 };
@@ -3151,11 +3167,11 @@ function ensureArrays() {
 ['transactions', 'piggybanks', 'piggyLogs', 'accounts', 'transfers', 'templates'].forEach(k => { appState[k] = Array.isArray(appState[k]) ? appState[k] : []; });
 }
 window.restorePrevious = async function () {
-const raw = localStorage.getItem(STORAGE_KEY + '_prev'); if (!raw) return showToast('Não há cópia anterior.', 'error');
+const raw = volatileUI.getItem(STORAGE_KEY + '_prev'); if (!raw) return showToast('Não há cópia anterior.', 'error');
 if (!await ffAsk('Restaurar a cópia anterior? Os dados atuais serão trocados por ela (e guardados no lugar, para você poder voltar).')) return;
 try {
 const prev = JSON.parse(raw), cur = JSON.stringify(appState);
-appState = prev; ensureArrays(); localStorage.setItem(STORAGE_KEY + '_prev', cur);
+appState = prev; ensureArrays(); volatileUI.setItem(STORAGE_KEY + '_prev', cur);
 saveData(); applySettings(); fillAccSelects(); refreshAll(); renderAccounts(); renderSettings();
 showToast('Cópia anterior restaurada!');
 } catch (e) { showToast('A cópia anterior está ilegível.', 'error'); }
@@ -3163,7 +3179,7 @@ showToast('Cópia anterior restaurada!');
 window.wipeAll = async function () {
 if (!await ffAsk('Apagar TODOS os dados (lançamentos, cofrinhos, contas)? Uma cópia fica guardada para restaurar, mas faça um backup JSON antes.')) return;
 if (!await ffAsk('Tem certeza? Esta ação limpa o app inteiro.')) return;
-try { localStorage.setItem(STORAGE_KEY + '_prev', JSON.stringify(appState)); } catch (_) {}
+try { volatileUI.setItem(STORAGE_KEY + '_prev', JSON.stringify(appState)); } catch (_) {}
 const keep = getS();
 appState = { transactions: [], piggybanks: [], piggyLogs: [], accounts: [], transfers: [], templates: [], settings: keep };
 saveData(); fillAccSelects(); refreshAll(); renderAccounts(); renderSettings();
@@ -3177,7 +3193,7 @@ const card = (icon, title, body) => `<div class="bg-dark-card border border-dark
 const THEMES = [['dark', 'Escuro', '#0C1838'], ['light', 'Claro', '#EEF3FF'], ['system', 'Automático', 'linear-gradient(90deg,#0C1838 50%,#EEF3FF 50%)']];
 const TABS = [['geral', 'Geral', 'fa-sliders'], ['seg', 'Segurança e nuvem', 'fa-shield-halved'], ['dados', 'Backup e dados', 'fa-database'], ['org', 'Organização', 'fa-tags'], ['contas', 'Contas e transferências', 'fa-building-columns'], ['avisos', 'Avisos', 'fa-bell']];
 const TAB_KEY = 'ff_set_tab';
-window.ffSetTab = function (t) { try { sessionStorage.setItem(TAB_KEY, t); } catch (_) {} renderSettings(); };
+window.ffSetTab = function (t) { try { volatileUI.setItem(TAB_KEY, t); } catch (_) {} renderSettings(); };
 window.renderSettingsIfOpen = function () { const t = document.getElementById('tab-settings'); if (t && !t.classList.contains('hidden')) renderSettings(); };
 window.onPinChange = renderSettingsIfOpen;
 window.addEventListener('load', function () {
@@ -3439,12 +3455,12 @@ ${secFlow}${secCats}${secTop}${secAcc}${secList}
 'use strict';
 var SB_URL = 'https://gspbnnyqvlhqynklymiq.supabase.co', SB_KEY = 'sb_publishable_5P1SJu0H1JECRO-AQr9XrA__TIKjFbN';
 var LISTS = ['transactions', 'piggybanks', 'piggyLogs', 'accounts', 'transfers', 'templates'];
-var LS = STORAGE_KEY, MK = LS + '_cloud';
-var sb = null, user = null, pushing = false, again = false, hold = false, busyRec = false, conflictOpen = false;
-var timer = null, retryTimer = null, rev = 0, lastCheck = 0, lastOk = 0, tok = '', meta = readMeta();
-var EVERY = 2 * 60 * 1000;
-function readMeta() { try { return JSON.parse(localStorage.getItem(MK)) || {}; } catch (e) { return {}; } }
-function saveMeta() { try { localStorage.setItem(MK, JSON.stringify(meta)); } catch (e) {} }
+let sb,user,ready=false,writing=false,reading=false,paused=false,lastOk=0,timer,version=0,base='',meta={dirty:false},retry,epoch=0;
+
+
+
+
+
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function toast(m, t) { try { showToast(m, t || 'success'); } catch (e) {} }
@@ -3462,7 +3478,7 @@ return n('transactions') + ' lançamentos, ' + n('piggybanks') + ' cofrinhos, ' 
 }
 function snap() { return JSON.parse(JSON.stringify(appState)); }
 function fmtTime(ts) { try { return new Date(ts).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } }
-function status(kind, txt) {
+function status(kind, txt) { const badge=document.getElementById("nxSync"); if(badge)badge.hidden=false;
 var l = $('nvLabel'), b = $('nvBtn'), i = $('nvIcon');
 if (l) l.textContent = txt;
 if (b) b.setAttribute('data-nv', kind);
@@ -3491,15 +3507,16 @@ if (/fetch|network/i.test(m)) return 'Sem conexão com a internet.';
 return m;
 }
 function showLogin() {
-openOv('<h3><img src="./icon.png" alt="">Finanças Pessoais</h3>' +
-'<p>Entre com seu e-mail e senha para ver e atualizar seus dados em qualquer aparelho.</p>' +
-'<input id="nvEmail" class="nv-in" type="email" placeholder="E-mail" autocomplete="username">' +
-'<input id="nvPass" class="nv-in" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password">' +
-'<div class="nv-row"><button class="nv-b p" id="nvIn">Entrar</button><button class="nv-b" id="nvUp">Criar conta</button><button class="nv-b" id="nvForgot">Esqueci a senha</button></div>' +
-'<div class="nv-msg" id="nvMsg"></div>' +
-'<div class="nv-row"' + (navigator.onLine === false ? '' : ' style="display:none"') + '><button class="nv-b" id="nvX">Continuar sem internet (só neste aparelho)</button></div>', false, true);
+openOv('<h3><img src="./icon.png" alt="">Nexus</h3>' +
+'<p>Entre para acessar suas finanças. A sessão termina ao fechar ou recarregar a página.</p>' +
+
+'<input id="nvEmail" class="nv-in" type="email" aria-label="E-mail" placeholder="E-mail" autocapitalize="none" autocomplete="username">' +
+'<input aria-label="Senha" id="nvPass" class="nv-in" type="password" placeholder="Senha" autocomplete="current-password">' +
+'<div class="nv-row"><button class="nv-b p" id="nvIn">Entrar</button><button class="nv-b" id="nvForgot">Esqueci a senha</button></div>' +
+'<div class="nv-msg" role="status" id="nvMsg"></div>' +
+'<small>Os dados são salvos somente no Supabase.</small>',false,true);
 var v = function () { return { e: $('nvEmail').value.trim(), p: $('nvPass').value }; };
-$('nvX').parentElement.remove();
+
 $('nvPass').onkeydown = function (ev) { if (ev.key === 'Enter') $('nvIn').click(); };
 $('nvIn').onclick = async function () {
 var x = v(); if (!x.e || !x.p) return msg('Preencha e-mail e senha.', true);
@@ -3508,15 +3525,7 @@ var r = await sb.auth.signInWithPassword({ email: x.e, password: x.p });
 if (r.error) return msg(trad(r.error), true);
 closeOv();
 };
-$('nvUp').onclick = async function () {
-var x = v(); if (!x.e || !x.p) return msg('Preencha e-mail e senha.', true);
-msg('Criando conta…');
-var r = await sb.auth.signUp({ email: x.e, password: x.p, options: { emailRedirectTo: (function(){try{var l=(window.parent&&window.parent!==window?window.parent.location:location);return l.origin+l.pathname}catch(e){return location.origin+location.pathname}})() } });
-if (r.error) return msg(trad(r.error), true);
-if (r.data && r.data.session) closeOv();
-else if (r.data && r.data.user && r.data.user.identities && !r.data.user.identities.length) msg('Este e-mail já tem conta. Clique em Entrar.', true);
-else msg('Conta criada. Abra o e-mail de confirmação e depois clique em Entrar.');
-};
+
 $('nvForgot').onclick = async function () {
 var x = v(); if (!x.e) return msg('Digite seu e-mail primeiro.', true);
 var r = await sb.auth.resetPasswordForEmail(x.e, { redirectTo: (function(){try{var l=(window.parent&&window.parent!==window?window.parent.location:location);return l.origin+l.pathname}catch(e){return location.origin+location.pathname}})() });
@@ -3532,213 +3541,315 @@ $('nvSave').onclick = async function () {
 var p = $('nvNew').value; if (p.length < 6) return msg('Mínimo de 6 caracteres.', true);
 var r = await sb.auth.updateUser({ password: p });
 if (r.error) return msg(trad(r.error), true);
-location.reload();
+closeOv();location.replace(location.pathname);
 };
 }
 function showAccount() {
 var when = lastOk ? fmtTime(lastOk) : (meta.at ? fmtTime(meta.at) : '—');
 openOv('<h3><i class="fa-solid fa-cloud"></i> Nuvem</h3>' +
-'<div class="nv-kv">Conta: <b>' + esc(user.email || '') + '</b><br>Neste aparelho: ' + esc(counts(appState)) +
+'<div class="nv-kv">Conta: <b>' + esc(user.email || '') + '</b><br>Nesta sessão: ' + esc(counts(appState)) +
 '<br>Última sincronização: ' + esc(when) + '<br>' + (meta.dirty ? '<span style="color:#FFD60A">Há alterações ainda não enviadas.</span>' : 'Tudo enviado.') + '<br><span style="opacity:.7">Envio automático após alterações e ao sair do app.</span></div>' +
 '<div class="nv-row"><button class="nv-b p" id="nvSync">Sincronizar agora</button><button class="nv-b" id="nvOut">Sair da conta</button><button class="nv-b" id="nvX">Fechar</button></div>' +
 '<div class="nv-msg" id="nvMsg"></div>', true);
 $('nvX').onclick = closeOv;
-$('nvSync').onclick = async function () { msg('Sincronizando…'); await reconcile(true); msg(meta.dirty ? 'Ainda há pendências.' : 'Pronto.'); };
-$('nvOut').onclick = async function () { await sb.auth.signOut(); closeOv(); toast('Você saiu da conta.'); };
+$('nvSync').onclick = async function () { msg('Sincronizando…'); await reconcile(true); msg(meta.dirty || $('nxSync').dataset.kind!=='ok' ? 'Sincronização pendente.' : 'Pronto.'); };
+$('nvOut').onclick = signOut;
 }
 window.__nvInfo = function () { return { logged: !!user, email: user ? user.email : '', at: lastOk || (meta && meta.at) || 0, dirty: !!(meta && meta.dirty) }; };
 window.__nvSync = async function () { await reconcile(true); };
-window.__nvOut = async function () { if (sb) await sb.auth.signOut(); };
+window.__nvOut = signOut;
 window.nuvemMenu = function () {
 if (!sb) return toast('Não consegui carregar o serviço de nuvem (sem internet?).', 'error');
 if (user) showAccount(); else showLogin();
 };
-function writeLocal(o) { localStorage.setItem(LS, JSON.stringify(o)); }
-function backupLocal(key) { try { if (hasData(appState)) localStorage.setItem(LS + key, JSON.stringify(appState)); } catch (e) {} }
-function applyRemote(row) {
-backupLocal('_prev');
-try { writeLocal(row.conteudo); } catch (e) { toast('Não foi possível gravar os dados da nuvem neste aparelho.', 'error'); return false; }
-meta = { uid: user.id, at: row.atualizado_em, h: hashOf(row.conteudo), dirty: false }; saveMeta();
-location.reload();
-return true;
+function indicator(kind,txt){
+ status(kind,txt);
+ const badge=$('nxSync');
+ if(badge){badge.dataset.kind=kind;badge.textContent=txt;badge.hidden=kind==='ok'&&!ready}
 }
-function merge(local, remote) {
-var out = Object.assign({}, local, remote);
-LISTS.forEach(function (k) {
-var a = Array.isArray(local[k]) ? local[k] : [], b = Array.isArray(remote[k]) ? remote[k] : [];
-var ids = {}, res = a.slice();
-a.forEach(function (x) { if (x && x.id != null && x.id !== '') ids[String(x.id)] = 1; });
-b.forEach(function (x) {
-if (x && x.id != null && x.id !== '') { if (ids[String(x.id)]) return; }
-else if (a.some(function (y) { return stable(y) === stable(x); })) return;
-res.push(x);
-});
-out[k] = res;
-});
-return out;
+function install(row){
+ const next=row?row.conteudo:{transactions:[],accounts:[],piggybanks:[],piggyLogs:[]};
+ if(!next||typeof next!=='object'||Array.isArray(next)||LISTS.some(k=>next[k]!=null&&!Array.isArray(next[k]))||(row&&!row.atualizado_em))throw Error('Dados inválidos');
+ window.nexusReady=ready=false;
+ volatileUI.reset();loadData(next);
+ for(const k of LISTS)appState[k]??=[];
+ meta={at:row?.atualizado_em||null,dirty:false};
+ document.documentElement.classList.remove('locked');
+ closeOv();
+ if(!appState.settings)appState.settings={theme:'light'};window.__applyTheme(appState.settings);applySettings(true);
+ initYearFilter();initPiggyMonthFilter();updateDashboard();
+ window.dispatchEvent(new Event('resize'));
+ base=JSON.stringify(appState);lastOk=Date.now();window.nexusReady=ready=true;indicator('ok','Sincronizado');
 }
-function whenUnlocked(fn) {
-(function go() {
-if ($('pinLock') || document.documentElement.classList.contains('locked')) setTimeout(go, 1500); else fn();
-})();
-}
-function askConflict(row, why) {
-if (conflictOpen) return;
-conflictOpen = true; hold = true;
-var title = why === 'first' ? 'Este aparelho e a nuvem têm dados diferentes' : 'A nuvem mudou enquanto você editava aqui';
-whenUnlocked(function () {
-openOv('<h3>' + title + '</h3>' +
-'<div class="nv-kv">Neste aparelho: ' + esc(counts(appState)) + '<br>Na nuvem: ' + esc(counts(row.conteudo)) +
-(row.atualizado_em ? '<br>Nuvem atualizada em ' + esc(fmtTime(row.atualizado_em)) : '') + '</div>' +
-'<p>Escolha o que fazer. Uma cópia do que for substituído fica guardada neste aparelho.</p>' +
-'<button class="nv-b p w" id="nvM">Juntar os dois<small>Mantém os lançamentos de ambos. Se o mesmo item existir nos dois, vale a versão deste aparelho. Itens apagados em um lado podem voltar.</small></button>' +
-'<button class="nv-b w" id="nvC">Usar os dados da nuvem<small>Descarta o que está só neste aparelho.</small></button>' +
-'<button class="nv-b w" id="nvL">Usar os dados deste aparelho<small>Substitui o que está na nuvem.</small></button>' +
-'<div class="nv-msg" id="nvMsg"></div>', false);
-function done() { conflictOpen = false; hold = false; closeOv(); }
-$('nvM').onclick = async function () {
-backupLocal('_conflito');
-var merged = merge(snap(), row.conteudo);
-LISTS.forEach(function (k) { if (!Array.isArray(merged[k])) merged[k] = []; });
-appState = merged; try { writeLocal(appState); } catch (e) {}
-meta = { uid: user.id, at: row.atualizado_em, h: null, dirty: true }; saveMeta(); rev++;
-done(); var ok = await push();
-if (ok) location.reload();
+function schedule(ms){clearTimeout(timer);timer=setTimeout(push,ms)}
+window.queueNexusSave=function(){
+ if(!ready||!user)return;
+ if(!writing&&JSON.stringify(appState)===base&&!meta.dirty)return;
+ meta.dirty=true;version++;
+ if(!paused){indicator('busy','Salvando…');schedule(350)}
 };
-$('nvC').onclick = function () {
-backupLocal('_conflito'); conflictOpen = false; hold = false;
-if (!applyRemote(row)) done();
-};
-$('nvL').onclick = async function () {
-try { localStorage.setItem(LS + '_nuvem_antes', JSON.stringify(row.conteudo)); } catch (e) {}
-meta = { uid: user.id, at: row.atualizado_em, h: null, dirty: true }; saveMeta(); rev++;
-done(); await push();
-};
-});
+async function push(){
+ if(!user||!ready||writing||reading||paused||!meta.dirty)return;
+ clearTimeout(timer);clearTimeout(retry);writing=true;
+ const id=epoch,rev=version;
+ try{
+ indicator('busy','Salvando…');
+ const state=snap(), table=sb.from('dados');
+ const query=meta.at?table.update({conteudo:state,atualizado_em:new Date().toISOString()}).eq('user_id',user.id).eq('atualizado_em',meta.at):table.insert({user_id:user.id,conteudo:state});
+ const r=await query.select('atualizado_em');
+ if(id!==epoch)return;
+ if(r.error?.code==='23505'||(!r.error&&!r.data?.length)){
+ paused=true;indicator('err','Conflito · resolver');return conflict()
+ }
+ if(r.error||!r.data[0].atualizado_em)throw Error();
+ meta.at=r.data[0].atualizado_em;base=JSON.stringify(state);lastOk=Date.now();meta.dirty=rev!==version;
+ if(meta.dirty)schedule(100);else indicator('ok','Salvo no banco');
+ }catch{
+ if(id===epoch){indicator('err','Não salvo · tentar novamente');retry=setTimeout(push,12000)}
+ }finally{writing=false}
 }
-async function pull() {
-var r = await sb.from('dados').select('conteudo,atualizado_em').eq('user_id', user.id).maybeSingle();
-return { row: r.data, error: r.error };
+function conflict(){
+ openOv('<h3>Outra versão foi salva</h3><p>Suas alterações ainda não foram enviadas. Exporte uma cópia antes de carregar os dados do banco se quiser preservá-las.</p><button class="nv-b" id="nxCopy">Exportar JSON</button><button class="nv-b p" id="nxFetch">Descartar alterações e carregar do banco</button><button class="nv-b" id="nxStay">Voltar</button>',false);
+ $('nxStay').onclick=closeOv;
+ $('nxCopy').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(appState)],{type:'application/json'}));a.download='Nexus-pendente.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+ $('nxFetch').onclick=()=>reconcile(true,true);
 }
-async function push() {
-if (!user || !sb || hold) return false;
-if (pushing) { again = true; return false; }
-clearTimeout(timer); pushing = true; status('busy', 'Sincronizando…');
-var state = snap(), h = hashOf(state), myRev = rev, res;
-try {
-if (!meta.at || meta.uid !== user.id) {
-res = await sb.from('dados').insert({ user_id: user.id, conteudo: state }).select('atualizado_em').single();
-if (res.error && res.error.code === '23505') { pushing = false; await conflictFromPush(); return false; }
-} else {
-res = await sb.from('dados').update({ conteudo: state }).eq('user_id', user.id).eq('atualizado_em', meta.at).select('atualizado_em');
-if (!res.error && (!res.data || !res.data.length)) { pushing = false; await conflictFromPush(); return false; }
+async function reconcile(manual=false,discard=false){
+ if(!user||reading||writing)return;
+ if(paused&&!discard)return conflict();
+ if(meta.dirty&&!discard)return push();
+ if(!manual&&ready&&(document.querySelector('#nvOv,[role=dialog]:not(.hidden)')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;
+ const id=epoch,rev=version;
+ reading=true;
+ try{
+ const r=await sb.from('dados').select('conteudo,atualizado_em').eq('user_id',user.id).maybeSingle();
+ if(id!==epoch||rev!==version)return;
+ if(r.error)throw Error();
+ if(ready&&meta.at&&!r.data)throw Error(); if(!ready||discard||meta.at!==r.data?.atualizado_em&&r.data){
+ if(!manual&&ready&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ install(r.data);paused=false;
+ }else{lastOk=Date.now();indicator('ok','Sincronizado')}
+ }catch{
+ if(id!==epoch)return;
+ if(!ready){
+ document.documentElement.classList.add('locked');
+ openOv('<h3>Não foi possível carregar a conta</h3><p>Confira a conexão. Nenhum dado foi substituído.</p><button class="nv-b p" id="nxRetry">Tentar novamente</button><button class="nv-b" id="nxExit">Sair</button>',false,true);
+ $('nxRetry').onclick=()=>reconcile(true);$('nxExit').onclick=signOut;
+ }else indicator('err','Falha ao consultar · repetir')
+ }finally{reading=false;if(meta.dirty&&!paused&&rev!==version)schedule(100)}
 }
-if (res.error) throw res.error;
-var at = Array.isArray(res.data) ? res.data[0].atualizado_em : res.data.atualizado_em;
-meta = { uid: user.id, at: at, h: h, dirty: rev !== myRev }; saveMeta();
-pushing = false; lastOk = Date.now();
-status('ok', 'Sincronizado');
-if (meta.dirty || again) { again = false; schedule(300); }
-return true;
-} catch (e) {
-pushing = false; meta.dirty = true; saveMeta();
-status('err', navigator.onLine ? 'Erro ao sincronizar' : 'Offline: pendente');
-console.warn('[nuvem]', e); scheduleRetry();
-return false;
+async function signOut(){
+ if(meta.dirty)await push();
+ if(meta.dirty||writing){toast('Aguarde a confirmação do banco antes de sair.','error');return}
+ document.documentElement.classList.add('locked');window.nexusReady=ready=false;
+ try{await sb.auth.signOut({scope:'local'})}finally{location.replace(location.pathname)}
 }
+function init(){
+ if(!window.supabase){$('waiting').prepend('Não foi possível conectar. ');return}
+ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:(url,opts)=>fetch(url,{...opts,cache:'no-store'})}});
+ $('nxSync').onclick=()=>paused?conflict():meta.dirty?push():nuvemMenu();
+ let recovery=false,owner;
+ sb.auth.onAuthStateChange((ev,session)=>setTimeout(()=>{
+ if(ev==='PASSWORD_RECOVERY'){recovery=true;showNewPassword();return}
+ if(recovery)return;
+ if(!session){
+ if(user){epoch++;user=null;window.nexusReady=ready=false;document.documentElement.classList.add('locked');if(meta.dirty){openOv('<h3>Sessão expirada</h3><p>Entre de novo com a mesma conta para salvar as alterações pendentes.</p><button class="nv-b p" id="nxAgain">Entrar</button>',false,true);$('nxAgain').onclick=showLogin;return}location.replace(location.pathname);return}
+ if(!$('nvEmail'))showLogin();return}
+ if(user&&user.id===session.user.id)return;
+ if(user){location.replace(location.pathname);return}
+ if(owner&&owner!==session.user.id){showLogin();msg('Use a mesma conta para continuar.',true);return}owner=session.user.id;user=session.user;epoch++;if(meta.dirty){closeOv();document.documentElement.classList.remove('locked');ready=window.nexusReady=true;push();return}reconcile(true)
+ },0));
+ addEventListener('online',()=>reconcile(true));
+ addEventListener('beforeunload',e=>{if(meta.dirty||writing){e.preventDefault();e.returnValue=''}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)push();else if(Date.now()-lastOk>12000)reconcile()});
+ setInterval(()=>{if(ready&&!document.hidden&&!paused&&!meta.dirty)reconcile()},60000);
 }
-async function conflictFromPush() {
-try {
-var r = await pull(); if (r.error) throw r.error;
-if (!r.row) { meta.at = null; saveMeta(); return push(); }
-status('err', 'Conflito'); askConflict(r.row, 'changed');
-} catch (e) { status('err', 'Erro ao sincronizar'); scheduleRetry(); }
-}
-function schedule(ms) { clearTimeout(timer); timer = setTimeout(push, ms); }
-function scheduleRetry() { clearTimeout(retryTimer); retryTimer = setTimeout(function () { if (user && meta.dirty) push(); }, 30000); }
-function typing() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/checkbox|radio|file|button/.test(a.type) && !!a.value; }
-async function reconcile(manual) {
-if (!user || !sb || busyRec || hold || pushing) return;
-busyRec = true; lastCheck = Date.now();
-try {
-status('busy', 'Sincronizando…');
-var r = await pull(); if (r.error) throw r.error;
-if(!user){busyRec=false;return} var row = r.row, lh = hashOf(appState);
-if (!row) {
-meta.at = null; meta.uid = user.id; saveMeta();
-busyRec = false;
-if (hasData(appState)) await push(); else status('ok', 'Sincronizado');
-return;
-}
-var rh = hashOf(row.conteudo);
-if (meta.uid !== user.id || !meta.at) {
-if (!hasData(appState)) { busyRec = false; return void applyRemote(row); }
-if (lh === rh) { meta = { uid: user.id, at: row.atualizado_em, h: lh, dirty: false }; saveMeta(); status('ok', 'Sincronizado'); }
-else askConflict(row, 'first');
-} else if (row.atualizado_em === meta.at) {
-if (lh !== meta.h) { meta.dirty = true; saveMeta(); busyRec = false; await push(); return; }
-meta.dirty = false; saveMeta(); lastOk = Date.now(); status('ok', 'Sincronizado');
-} else if (lh === rh) {
-meta = { uid: user.id, at: row.atualizado_em, h: lh, dirty: false }; saveMeta(); lastOk = Date.now(); status('ok', 'Sincronizado');
-} else if (lh === meta.h) {
-if (!manual && typing()) { status('ok', 'Há dados novos na nuvem'); }
-else { busyRec = false; return void applyRemote(row); }
-} else askConflict(row, 'changed');
-} catch (e) {
-status('err', navigator.onLine ? 'Erro ao sincronizar' : 'Offline: pendente'); console.warn('[nuvem]', e);
-}
-busyRec = false;
-}
-var origSave = window.saveData;
-window.saveData = function () {
-var r = origSave.apply(this, arguments);
-try {
-if (hashOf(appState) !== meta.h) {
-rev++; meta.dirty = true; saveMeta();
-if (user) { if(!hold) schedule(1800); if (!hold && !pushing) status('off', 'Alterações pendentes'); } else status('off', 'Sincronização');
-}
-} catch (e) {}
-return r;
-};
-function onAuth(ev, session) {
-if (ev === 'SIGNED_OUT' || !session) { document.documentElement.classList.add('locked'); clearTimeout(timer); tok=''; user = null; status('off', 'Sincronização'); if (ev !== 'TOKEN_REFRESHED') showLogin(); return; }
-if(ev==='PASSWORD_RECOVERY'){showNewPassword();return}
-if(keyFor(session.user.id)!==window.financeKey){
-document.documentElement.classList.add('locked');user=null;
-sessionStorage.setItem('financeProfile',session.user.id);location.reload();return}
-document.documentElement.classList.remove('locked');window.dispatchEvent(new Event('resize'));
-var same = user && user.id === session.user.id;
-user = session.user;
-var g = $('nvOv'); if (g && g.className === 'nv-gate' && ev !== 'PASSWORD_RECOVERY') closeOv();
-if (ev === 'PASSWORD_RECOVERY') { showNewPassword(); return; }
-if (ev === 'TOKEN_REFRESHED' || ev === 'USER_UPDATED') return;
-if (same && Date.now() - lastCheck < 15000) return;
-reconcile(false);
-}
-function init() {
-status('off', 'Sincronização');
-if (!window.supabase) { $('waiting').prepend('Conexão indisponível. '); return; }
-sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-sb.auth.onAuthStateChange(function (ev, session) { if (session) tok = session.access_token; setTimeout(function () { onAuth(ev, session); }, 0); });
-document.addEventListener('visibilitychange', function () {
-if (document.visibilityState === 'visible') { if (user && Date.now() - lastCheck > 15000) reconcile(false); }
-else flushOnClose(false);
-});
-window.addEventListener('pagehide', function () { flushOnClose(true); });
-window.addEventListener('online', function () { if (user) { if (meta.dirty) push(); else reconcile(false); } });
-setInterval(function () { if (user && !hold && !document.hidden) reconcile(false); }, EVERY);
-}
-function flushOnClose(closing) {
-if (!user || !sb || hold || pushing || !meta.dirty) return;
-if (!closing) { push(); return; }
-if (!tok || !meta.at || meta.uid !== user.id) return;
-var body; try { body = JSON.stringify({ conteudo: snap() }); } catch (e) { return; }
-if (body.length > 60000) { push(); return; }
-try {
-fetch(SB_URL + '/rest/v1/dados?user_id=eq.' + encodeURIComponent(user.id) + '&atualizado_em=eq.' + encodeURIComponent(meta.at),
-{ method: 'PATCH', keepalive: true, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: body });
-} catch (e) {}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
@@ -3869,8 +3980,8 @@ im.src = r.result;
 r.readAsDataURL(f);
 };
 const VK = () => STORAGE_KEY + '_vers';
-function vers() { try { return JSON.parse(localStorage.getItem(VK())) || []; } catch (_) { return []; } }
-function putVers(v) { for (let i = 0; i < 5; i++) { try { localStorage.setItem(VK(), JSON.stringify(v)); return true; } catch (_) { v = v.slice(0, -1); } } return false; }
+function vers() { try { return JSON.parse(volatileUI.getItem(VK())) || []; } catch (_) { return []; } }
+function putVers(v) { for (let i = 0; i < 5; i++) { try { volatileUI.setItem(VK(), JSON.stringify(v)); return true; } catch (_) { v = v.slice(0, -1); } } return false; }
 window.snapVersion = function (label, force) {
 const v = vers(), d = JSON.stringify(appState);
 if (!force && v[0] && v[0].d === d) return false;
@@ -3929,8 +4040,8 @@ const IN = 'w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2 tex
 const B1 = 'px-3 py-2 text-xs rounded-xl bg-dark-border hover:bg-dark-hover text-gray-200 transition';
 const K = () => STORAGE_KEY + '_cofre';
 let V = null, taps = [];
-const load = () => { try { return JSON.parse(localStorage.getItem(K())) || null; } catch (_) { return null; } };
-const save = () => { try { localStorage.setItem(K(), JSON.stringify(V)); } catch (_) { showToast('Não foi possível salvar o cofre.', 'error'); } };
+const load = () => { try { return JSON.parse(volatileUI.getItem(K())) || null; } catch (_) { return null; } };
+const save = () => { try { volatileUI.setItem(K(), JSON.stringify(V)); } catch (_) { showToast('Não foi possível salvar o cofre.', 'error'); } };
 async function hash(p) {
 const s = 'ff-cofre:' + p;
 if (window.crypto && crypto.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -4329,7 +4440,7 @@ const lc = $('acLine'); if (lc) { lc._hover = null; lc._redraw = () => line(lc, 
 const dc = $('acDonut'); if (dc) {
 dc._hover = null; dc._redraw = () => donut(dc, dsegs, { title: 'Patrimônio', sub: 'contas + cofrinhos', empty: 'Sem saldo' }); dc._redraw(); wireDonut(dc);
 }
-try { if (!window._accNoSet && sessionStorage.getItem('ff_set_tab') === 'contas') { const t = $('tab-settings'); if (t && !t.classList.contains('hidden') && window.renderSettings) renderSettings(); } } catch (_) {}
+try { if (!window._accNoSet && volatileUI.getItem('ff_set_tab') === 'contas') { const t = $('tab-settings'); if (t && !t.classList.contains('hidden') && window.renderSettings) renderSettings(); } } catch (_) {}
 };
 window.accManageHTML = function () { window._accNoSet = true; try { renderAccounts(); } finally { window._accNoSet = false; } return window._accManage || ''; };
 window.acGo = function () { switchTab('accounts'); };
@@ -4575,7 +4686,7 @@ var r = montarExport(appState, sel, per);
 var nome = r.parcial ? '_' + r.obj._partes.join('-') + perNome(per) : '';
 var url = URL.createObjectURL(new Blob([JSON.stringify(r.obj, null, 2)], { type: 'application/json' }));
 var a = document.createElement('a'); a.href = url; a.download = 'backup_felipe_fernandes' + nome + '_' + localToday() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-if (!r.parcial) { try { localStorage.setItem(STORAGE_KEY + '_last', Date.now()); } catch (e) {} try { snapVersion('Ao exportar'); } catch (e) {} }
+if (!r.parcial) { try { volatileUI.setItem(STORAGE_KEY + '_last', Date.now()); } catch (e) {} try { snapVersion('Ao exportar'); } catch (e) {} }
 fechar(); toast(r.parcial ? 'Exportado: ' + PARTS.filter(function (p) { return sel[p.k]; }).map(function (p) { return p.label.split(' (')[0].toLowerCase(); }).join(', ') + '.' : 'Backup JSON completo exportado!');
 try { renderSettings(); } catch (e) {}
 };
@@ -4638,7 +4749,7 @@ m.querySelector('#ffX').onclick = m.querySelector('#ffC').onclick = fechar;
 m.querySelector('#ffGo').onclick = async function () {
 var sel = lerSel(m), o = opts();
 if (o.modo === 'substituir' && !await ffAsk('Substituir ' + PARTS.filter(function (p) { return sel[p.k]; }).map(function (p) { return p.label.split(' (')[0].toLowerCase(); }).join(', ') + ' pelo que está no arquivo? O que há hoje nessas partes será apagado (uma cópia fica guardada).')) return;
-try { localStorage.setItem(STORAGE_KEY + '_prev', JSON.stringify(appState)); } catch (e) {}
+try { volatileUI.setItem(STORAGE_KEY + '_prev', JSON.stringify(appState)); } catch (e) {}
 try { snapVersion('Antes de importar', true); } catch (e) {}
 var r = mesclar(appState, src, sel, o);
 saveData(); try { fillAccSelects(); } catch (e) {} try { refreshAll(); } catch (e) {} try { renderAccounts(); } catch (e) {} try { renderDashAccounts(); } catch (e) {}
@@ -4657,8 +4768,8 @@ window.__ffSel = { mesclar: mesclar, montarExport: montarExport, PARTS: PARTS };
 'use strict';
 var GK = STORAGE_KEY + '_guard', pend = false, last = 0;
 function cn(s) { return { t: (s.transactions || []).length, p: (s.piggybanks || []).length, a: (s.accounts || []).length }; }
-function rg() { try { return JSON.parse(localStorage.getItem(GK)); } catch (e) { return null; } }
-function wg() { try { localStorage.setItem(GK, JSON.stringify(appState)); last = Date.now(); } catch (e) {} }
+function rg() { try { return JSON.parse(volatileUI.getItem(GK)); } catch (e) { return null; } }
+function wg() { try { volatileUI.setItem(GK, JSON.stringify(appState)); last = Date.now(); } catch (e) {} }
 function fechaAviso() { var b = document.getElementById('ffGuard'); if (b) b.remove(); pend = false; }
 function aviso(c, g, gs) {
 pend = true;
@@ -4672,7 +4783,7 @@ b.innerHTML = '<b style="color:#FFD60A">Atenção:</b> parece que dados sumiram 
 document.body.appendChild(b);
 document.getElementById('ffGkeep').onclick = function () { fechaAviso(); wg(); };
 document.getElementById('ffGrest').onclick = function () {
-try { localStorage.setItem(STORAGE_KEY + '_prev', JSON.stringify(appState)); } catch (e) {}
+try { volatileUI.setItem(STORAGE_KEY + '_prev', JSON.stringify(appState)); } catch (e) {}
 fechaAviso();
 try {
 if (window.__ffSel) window.__ffSel.mesclar(appState, gs, { transactions: true, piggybanks: true, accounts: true, transfers: true, templates: true }, { modo: 'juntar', aprox: false });
@@ -4718,7 +4829,7 @@ function A(k) { return Array.isArray(appState[k]) ? appState[k] : []; }
 function fm(v) { try { return formatCurr(v); } catch (e) { return 'R$ ' + Number(v).toFixed(2); } }
 function dt(s) { return String(s || '').split('-').reverse().join('/'); }
 function hora(t) { try { return new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } }
-function backup() { try { localStorage.setItem(STORAGE_KEY + '_prev', JSON.stringify(appState)); } catch (e) {} try { snapVersion('Antes de ajustar dados', true); } catch (e) {} }
+function backup() { try { volatileUI.setItem(STORAGE_KEY + '_prev', JSON.stringify(appState)); } catch (e) {} try { snapVersion('Antes de ajustar dados', true); } catch (e) {} }
 function atualizar() { saveData(); try { fillAccSelects(); } catch (e) {} try { refreshAll(); } catch (e) {} try { renderAccounts(); } catch (e) {} try { renderSettings(); } catch (e) {} }
 function modal(html) {
 var o = document.getElementById('ffDadosModal'); if (o) o.remove();
@@ -4804,7 +4915,7 @@ appState.transactions = A('transactions').filter(function (t) { return !del.has(
 fecha(); atualizar(); showToast(n + ' lançamento(s) duplicado(s) removido(s).');
 };
 }
-function rLog() { try { return JSON.parse(localStorage.getItem(LOGK)) || []; } catch (e) { return []; } }
+function rLog() { try { return JSON.parse(volatileUI.getItem(LOGK)) || []; } catch (e) { return []; } }
 var idx = null, tmr = null;
 function indice() {
 var o = { t: {}, p: {}, a: {}, f: {} };
@@ -4826,7 +4937,7 @@ if (rm.length) s.push('−' + rm.length + ' ' + (rm.length > 1 ? plural : nome) 
 cnt('t', 'lançamento', 'lançamentos'); cnt('p', 'cofrinho', 'cofrinhos'); cnt('a', 'conta', 'contas'); cnt('f', 'transferência', 'transferências');
 var ed = Object.keys(n.t).filter(function (i) { return i in idx.t && idx.t[i] !== n.t[i]; }).length; if (ed) s.push(ed + ' editado' + (ed > 1 ? 's' : ''));
 var vp = Object.keys(n.p).filter(function (i) { return i in idx.p && idx.p[i].v !== n.p[i].v; }).length; if (vp) s.push('valor de ' + vp + ' cofrinho' + (vp > 1 ? 's' : '') + ' alterado');
-if (s.length) { var l = rLog(); l.unshift({ t: Date.now(), s: s.join(' · ') }); try { localStorage.setItem(LOGK, JSON.stringify(l.slice(0, 150))); } catch (e) {} }
+if (s.length) { var l = rLog(); l.unshift({ t: Date.now(), s: s.join(' · ') }); try { volatileUI.setItem(LOGK, JSON.stringify(l.slice(0, 150))); } catch (e) {} }
 }
 idx = n;
 }
@@ -4835,10 +4946,10 @@ if (typeof sd === 'function') window.saveData = function () { var r = sd.apply(t
 window.addEventListener('load', function () { setTimeout(function () { try { idx = indice(); } catch (e) {} }, 3500); });
 function verLog() {
 var l = rLog();
-var m = modal(head('Registro de alterações', 'Últimas ' + Math.min(l.length, 60) + ' de ' + l.length + '. Mostra o que mudou nos seus dados neste aparelho.') +
+var m = modal(head('Registro de alterações', 'Últimas ' + Math.min(l.length, 60) + ' de ' + l.length + '. Mostra o que mudou nos seus dados nesta sessão.') +
 (l.length ? '<div class="max-h-72 overflow-y-auto">' + l.slice(0, 60).map(function (x) { return '<div class="py-1.5 border-b border-dark-border/40"><span class="text-gray-500">' + hora(x.t) + '</span><br><span class="text-gray-200">' + esc(x.s) + '</span></div>'; }).join('') + '</div>' : '<p class="text-gray-500">Ainda sem alterações registradas. A partir de agora, tudo que mudar aparece aqui.</p>') +
 '<div class="flex justify-end gap-2"><button id="ffLlimpa" class="' + BD + '">Limpar registro</button><button data-x class="' + B1 + '">Fechar</button></div>');
-ligaX(m); m.querySelector('#ffLlimpa').onclick = function () { try { localStorage.removeItem(LOGK); } catch (e) {} fecha(); showToast('Registro limpo.'); };
+ligaX(m); m.querySelector('#ffLlimpa').onclick = function () { try { volatileUI.removeItem(LOGK); } catch (e) {} fecha(); showToast('Registro limpo.'); };
 }
 window.ffDados = { integ: verIntegridade, dup: verDuplicados, log: verLog };
 function cartao() {
@@ -4851,17 +4962,17 @@ else nuv = row('Conta conectada', '<span class="text-xs text-gray-300">' + esc(i
 return '<div id="ffDadosCard" class="bg-dark-card border border-dark-border rounded-2xl p-5"><div class="flex items-center gap-2 mb-3"><span class="w-7 h-7 rounded-lg bg-gold-500/10 text-gold-500 flex items-center justify-center text-xs"><i class="fa-solid fa-shield-halved"></i></span><h3 class="text-sm font-bold text-white">Dados e confiança</h3></div>' +
 nuv + row('Verificar integridade', '<button onclick="ffDados.integ()" class="' + B1 + '">Verificar</button>', 'Acha ligações quebradas entre contas, cofrinhos e transferências') +
 row('Achar duplicados', '<button onclick="ffDados.dup()" class="' + B1 + '">Procurar</button>', 'Útil depois de várias importações') +
-row('Registro de alterações', '<button onclick="ffDados.log()" class="' + B1 + '">Ver</button>', 'O que mudou e quando, neste aparelho') + '</div>';
+row('Registro de alterações', '<button onclick="ffDados.log()" class="' + B1 + '">Ver</button>', 'O que mudou e quando, nesta sessão') + '</div>';
 }
 (window.ffCards = window.ffCards || {}).cloud = cartao;
 (window.ffCards.hooks = window.ffCards.hooks || []).push(function () {
 var s = document.getElementById('ffNvSync'), o = document.getElementById('ffNvOut');
-if (s) s.onclick = async function () { s.disabled = true; try { await window.__nvSync(); } catch (e) {} showToast('Sincronização concluída.'); renderSettings(); };
-if (o) o.onclick = async function () { try { await window.__nvOut(); } catch (e) {} showToast('Você saiu da conta.'); setTimeout(renderSettings, 300); };
+if (s) s.onclick = async function () { s.disabled = true; try { await window.__nvSync(); } catch (e) {} renderSettings(); };
+if(o)o.onclick=()=>window.__nvOut();
 });
 })();
 </script>
-<div id="ffOffline">Sem internet: tudo continua funcionando e sincroniza quando voltar.</div>
+<div id="ffOffline">Sem internet. Alterações ainda não enviadas podem ser perdidas.</div>
 <script id="ff-pro-js">
 (function () {
 'use strict';
@@ -4905,12 +5016,12 @@ var deferred = null;
 function pwa() {
 window.addEventListener('beforeinstallprompt', function (e) {
 e.preventDefault(); deferred = e;
-if (localStorage.getItem('ff_install_no')) return;
+if (volatileUI.getItem('ff_install_no')) return;
 var b = document.createElement('div'); b.id = 'ffInstall';
 b.innerHTML = '<span><b>Instalar o app</b> no seu aparelho</span><button id="ffIyes" style="background:rgb(var(--g5));color:#090d17">Instalar</button><button id="ffIno" style="background:rgb(var(--c-hover));color:rgb(var(--c-text))">Agora não</button>';
 document.body.appendChild(b);
 $('ffIyes').onclick = function () { b.remove(); deferred.prompt(); deferred = null; };
-$('ffIno').onclick = function () { b.remove(); try { localStorage.setItem('ff_install_no', '1'); } catch (x) {} };
+$('ffIno').onclick = function () { b.remove(); try { volatileUI.setItem('ff_install_no', '1'); } catch (x) {} };
 });
 var off = function () { $('ffOffline').style.display = navigator.onLine ? 'none' : 'block'; };
 window.addEventListener('online', off); window.addEventListener('offline', off); off();
@@ -4973,8 +5084,8 @@ var DEF = { backup: true, negative: true, accounts: true, goals: true, recurring
 var ICON = { info: 'fa-circle-info', warn: 'fa-triangle-exclamation', good: 'fa-circle-check' };
 var $ = function (id) { return document.getElementById(id); };
 var pad = function (n) { return String(n).padStart(2, '0'); };
-function rd(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
-function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function rd(k, d) { try { var v = JSON.parse(volatileUI.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function wr(k, v) { try { volatileUI.setItem(k, JSON.stringify(v)); } catch (e) {} }
 function prefs() { return Object.assign({}, DEF, rd(PK, {})); }
 function items() { var l = rd(NK, []); return Array.isArray(l) ? l : []; }
 function seen() { var s = rd(SK, []); return Array.isArray(s) ? s : []; }
@@ -5061,7 +5172,7 @@ var MN = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', '
 try {
 var bd = S.settings && S.settings.backupDays != null ? Number(S.settings.backupDays) : 7;
 if (bd > 0 && S.transactions.length) {
-var last = Number(localStorage.getItem(STORAGE_KEY + '_last')) || 0;
+var last = Number(volatileUI.getItem(STORAGE_KEY + '_last')) || 0;
 if (Date.now() - last > bd * 864e5) ffNotify('backup_' + Math.floor(Date.now() / (bd * 864e5)), 'warn', 'Hora de fazer backup', last ? 'Faz mais de ' + bd + ' dias desde o último backup. Exporte o JSON para guardar seus dados.' : 'Você ainda não fez nenhum backup. Exporte o JSON para guardar seus dados.', 'settings', 'backup');
 }
 var inc = 0, exp = 0;
@@ -5142,7 +5253,7 @@ var PW = 794, PH = 1123, MG = 40, SEG = PH - MG * 2, A4W = 595.28, A4H = 841.89,
 var MN = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 var OPTS = [['g', 'Gráficos'], ['c', 'Comparar com período anterior'], ['a', 'Contas e cofrinhos'], ['l', 'Lista de movimentações']];
 var layout = null, timer = null, seq = 0, libP = null, busy = false;
-function loadOpts() { var d = { g: 1, c: 1, a: 1, l: 1 }; try { var o = JSON.parse(localStorage.getItem(KEY)); if (o) OPTS.forEach(function (x) { if (x[0] in o) d[x[0]] = o[x[0]]; }); } catch (e) {} return d; }
+function loadOpts() { var d = { g: 1, c: 1, a: 1, l: 1 }; try { var o = JSON.parse(volatileUI.getItem(KEY)); if (o) OPTS.forEach(function (x) { if (x[0] in o) d[x[0]] = o[x[0]]; }); } catch (e) {} return d; }
 function readOp() { var o = {}; OPTS.forEach(function (x) { var i = $('pvo_' + x[0]); o[x[0]] = !!(i && i.checked); }); return o; }
 function period() { var m = $('pvM').value; return { m: m === 'all' ? 'all' : Number(m), y: Number($('pvY').value) }; }
 function html() { var p = period(); return window.__pdfHtml(readOp(), p.m, p.y); }
@@ -5222,7 +5333,7 @@ o.innerHTML = '<div class="pv-head"><div class="pv-title"><i class="fa-solid fa-
 '<div class="pv-view" id="pvView"><div class="pv-wrap" id="pvWrap"><div class="pv-paper" id="pvPaper" style="width:' + PW + 'px"><iframe id="pvFrame" title="Pré-visualização do relatório" style="width:' + PW + 'px;height:' + PH + 'px"></iframe></div><div class="pv-load" id="pvLoad">Montando a pré-visualização…</div></div></div></div>';
 document.body.appendChild(o);
 $('pvX').onclick = close; $('pvPrint').onclick = printIt; $('pvDl').onclick = download;
-o.addEventListener('change', function () { try { localStorage.setItem(KEY, JSON.stringify(readOp())); } catch (e) {} later(); });
+o.addEventListener('change', function () { try { volatileUI.setItem(KEY, JSON.stringify(readOp())); } catch (e) {} later(); });
 window.addEventListener('resize', fit); document.addEventListener('keydown', onKey);
 refresh();
 };
@@ -5323,7 +5434,7 @@ return '<div class="nb-card"><div class="nb-row" style="border:0;padding:0"><h3>
 window.nbGoal = function (id, v) { var p = appState.piggybanks.find(function (x) { return x.id === id; }); if (!p) return; if (v) p.deadline = v; else delete p.deadline; saveData(); renderGoals($('nb-goals')); };
 var an = { v: 'cmp', a: '', b: '' };
 var IGN = 'ff_anom_ignore';
-var ign = function () { try { return JSON.parse(localStorage.getItem(IGN)) || []; } catch (e) { return []; } };
+var ign = function () { try { return JSON.parse(volatileUI.getItem(IGN)) || []; } catch (e) { return []; } };
 function byCat(key, ty) { var o = {}; flow().forEach(function (t) { if (t.type === ty && String(t.date).startsWith(key)) { var k = t.category || 'Outros'; o[k] = (o[k] || 0) + N(t.amount); } }); return o; }
 function sumM(key, ty) { return flow().reduce(function (s, t) { return s + (t.type === ty && String(t.date).startsWith(key) ? N(t.amount) : 0); }, 0); }
 function cmpHtml() {
@@ -5353,7 +5464,7 @@ var o = findOdd(); return '<div class="nb-card"><h3>Fora do padrão</h3><div cla
 function renderAn(el) { el.innerHTML = pills([['cmp', 'Comparar meses'], ['odd', 'Fora do padrão']], an.v, 'nbAn') + (an.v === 'cmp' ? cmpHtml() : oddHtml()); }
 window.nbAn = function (v) { an.v = v; draw('analysis'); };
 window.nbCmp = function () { an.a = $('nbA').value; an.b = $('nbB').value; draw('analysis'); };
-window.nbIgn = function (id) { var l = ign(); l.push(id); try { localStorage.setItem(IGN, JSON.stringify(l)); } catch (e) {} draw('analysis'); };
+window.nbIgn = function (id) { var l = ign(); l.push(id); try { volatileUI.setItem(IGN, JSON.stringify(l)); } catch (e) {} draw('analysis'); };
 window.addEventListener('load', function () {
 var rp = window.renderPiggybanks;
 if (typeof rp === 'function') {
@@ -5597,13 +5708,7 @@ if (t.type === 'expense' && t.category !== 'Compras Online' && (t.category !== '
 if (n) { saveData(); try { updateDashboard(); renderExpensesTable(); renderHistoryTable(); } catch (e) {} if (!silent) showToast(n + ' compra(s) movida(s) para Compras Online'); }
 return n;
 };
-window.addEventListener('load', function () {
-setTimeout(function () {
-if (appState.migOnline) return;
-appState.migOnline = 1; var n = window.reclassificarComprasOnline(true);
-if (!n) saveData(); else showToast(n + ' compra(s) online movida(s) para Compras Online');
-}, 1500);
-});
+
 })();
 </script>
 <script id="ff-config-v2">
@@ -5628,12 +5733,12 @@ function themePick(cur) { return '<div class="flex gap-2">' + THEMES.map(functio
 function accPick(cur) { var PV = { mint:['#0b0c0b','#1a1c1b','#8FE9A9'], neon:['#030816','#0a1a3c','#3D8EFF'], mono:['#f6f6f7','#ffffff','#16161A'], graphite:['#0d0f13','#1b1f27','#849ECC'], laranja:['#0c0907','#1f1610','#FF8A24'] }; return '<div class="ff-acc">' + ACC.map(function (a) { var p = PV[a[0]], on = cur === a[0], th = a[0] === 'mono' ? "ffPref('theme','light');" : a[0] === 'graphite' ? "ffPref('theme','dark');" : ''; return '<button type="button" aria-label="' + a[1] + '" onclick="' + th + 'ffPref(\'accent\',\'' + a[0] + '\')" class="ffa' + (on ? ' on' : '') + '"><span class="pv" style="background:' + p[0] + '"><i style="background:' + p[1] + '"></i><b style="background:' + p[2] + '"></b></span><em>' + a[1] + '</em></button>'; }).join('') + '</div>'; }
 function kb(s) { return (String(s || '').length / 1024); }
 function fk(n) { return n >= 1024 ? (n / 1024).toFixed(2) + ' MB' : n.toFixed(1) + ' KB'; }
-function vers() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY + '_vers')) || []; } catch (e) { return []; } }
-function stor() {
-var tot = 0, app = 0, bak = 0;
-try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), n = (k.length + (localStorage.getItem(k) || '').length) / 1024; tot += n; if (k === STORAGE_KEY) app += n; else if (k.indexOf(STORAGE_KEY + '_') === 0) bak += n; } } catch (e) {}
-return { tot: tot, app: app, bak: bak, other: Math.max(0, tot - app - bak) };
-}
+function vers() { try { return JSON.parse(volatileUI.getItem(STORAGE_KEY + '_vers')) || []; } catch (e) { return []; } }
+function stor(){let app=JSON.stringify(appState).length/1024;return {tot:app,app,bak:0,other:0}}
+
+
+
+
 window.ffPref = function (k, v) {
 if (['startTab', 'startPeriod', 'currency', 'dateFmt', 'lang'].indexOf(k) >= 0) {
 S()[k] = String(v); saveData();
@@ -5659,7 +5764,7 @@ if (!await ffAsk('Restaurar TODAS as configurações para o padrão (preferênci
 try { snapVersion('Antes de restaurar padrões', true); } catch (e) {}
 var old = S().ext || {};
 appState.settings = { ext: { rules: old.rules || [], trash: old.trash || [] } };
-try { localStorage.removeItem('ff_notif_prefs_v1'); } catch (e) {}
+try { volatileUI.removeItem('ff_notif_prefs_v1'); } catch (e) {}
 document.body.classList.remove('hide-vals');
 saveData(); after(); showToast('Configurações padrão restauradas. Seus dados foram mantidos.');
 };
@@ -5671,25 +5776,25 @@ document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { UR
 };
 window.ffDelVerC = async function (i) { if (await ffAsk('Excluir esta versão do backup? Não dá para desfazer.')) ffDelVer(i); };
 window.ffClearVers = async function () {
-if (!await ffAsk('Excluir TODAS as versões guardadas neste aparelho?\n\nSeus dados atuais não serão alterados.')) return;
-try { localStorage.removeItem(STORAGE_KEY + '_vers'); } catch (e) {} renderSettings(); showToast('Versões excluídas.');
+if (!await ffAsk('Excluir TODAS as versões desta sessão?\n\nSeus dados atuais não serão alterados.')) return;
+try { volatileUI.removeItem(STORAGE_KEY + '_vers'); } catch (e) {} renderSettings(); showToast('Versões excluídas.');
 };
 function fmt(t) { try { return new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } }
 function backupList(hasPrev) {
-var v = vers(), prevKb = hasPrev ? kb(localStorage.getItem(STORAGE_KEY + '_prev')) : 0, h = '';
+var v = vers(), prevKb = hasPrev ? kb(volatileUI.getItem(STORAGE_KEY + '_prev')) : 0, h = '';
 if (hasPrev) h += '<div class="ff-row"><span>Cópia anterior <span class="text-gray-500">· ' + fk(prevKb) + ' · guardada antes de importar/restaurar</span></span><button class="' + B1 + '" onclick="restorePrevious()">Restaurar</button></div>';
 h += v.map(function (x, i) { return '<div class="ff-row"><span class="min-w-0">' + fmt(x.t) + ' <span class="text-gray-500">· ' + esc(x.l) + ' · ' + x.n + ' lanç. · ' + fk(kb(x.d)) + '</span></span><span class="flex gap-1 shrink-0"><button class="' + B1 + '" onclick="ffRestoreVer(' + i + ')">Restaurar</button><button class="' + B1 + '" onclick="ffDlVer(' + i + ')" aria-label="Baixar"><i class="fa-solid fa-download"></i></button><button class="' + B1 + '" onclick="ffDelVerC(' + i + ')" aria-label="Excluir"><i class="fa-solid fa-xmark"></i></button></span></div>'; }).join('');
 if (!h) h = '<p class="text-xs text-gray-500 py-2">Nenhuma versão guardada ainda.</p>';
-return '<h4 class="text-[11px] uppercase tracking-wider font-bold text-gray-400 mt-4 mb-2">Versões neste aparelho (últimas 10)</h4>' + h +
+return '<h4 class="text-[11px] uppercase tracking-wider font-bold text-gray-400 mt-4 mb-2">Versões da sessão (últimas 10)</h4>' + h +
 '<div class="flex flex-wrap gap-2 pt-3"><button class="' + B1 + '" onclick="ffSnap()"><i class="fa-solid fa-camera mr-1"></i>Salvar versão agora</button>' + (v.length ? '<button class="' + BD + '" onclick="ffClearVers()">Excluir todas</button>' : '') + '</div>';
 }
 window.renderSettings = function () {
 var el = $('setBody'); if (!el) return;
 var s = S(), X = window.ffCards || {}, ex = X.extra ? X.extra() : {}, e = s.ext || {};
-var hasPrev = !!localStorage.getItem(STORAGE_KEY + '_prev');
-var last = Number(localStorage.getItem(STORAGE_KEY + '_last')) || 0;
+var hasPrev = !!volatileUI.getItem(STORAGE_KEY + '_prev');
+var last = Number(volatileUI.getItem(STORAGE_KEY + '_last')) || 0;
 var st = stor(), pct = Math.min(100, st.tot / LIMIT * 100), col = pct > 85 ? '#FF453A' : pct > 60 ? '#FF9F0A' : '#30D158';
-var tab = 'geral'; try { tab = sessionStorage.getItem(TK) || 'geral'; } catch (x) {}
+var tab = 'geral'; try { tab = volatileUI.getItem(TK) || 'geral'; } catch (x) {}
 if (tab === 'contas') tab = 'pers';
 if (!TABS.some(function (t) { return t[0] === tab; })) tab = 'geral';
 var sample = ''; try { sample = formatCurr(1234.5) + ' · ' + formatDate('2026-11-06'); } catch (x) {}
@@ -5721,13 +5826,13 @@ card('fa-floppy-disk', 'Backup, importação e exportação',
 row('Último backup completo', '<span class="text-xs text-gray-300">' + (last ? fmt(last) : 'Nunca') + '</span>') +
 row('Lembrar de fazer backup', sel('backupDays', [[0,'Nunca'],[7,'A cada 7 dias'],[14,'A cada 14 dias'],[30,'A cada 30 dias']], s.backupDays != null ? s.backupDays : 7)) +
 '<div class="flex flex-wrap gap-2 pt-3"><button onclick="exportData()" class="' + B1 + '"><i class="fa-solid fa-download mr-1"></i>Exportar</button><button onclick="document.getElementById(\'importFileInput\').click()" class="' + B1 + '"><i class="fa-solid fa-upload mr-1"></i>Importar</button><button onclick="exportCSV()" class="' + B1 + '"><i class="fa-solid fa-file-csv mr-1"></i>CSV</button></div>' + backupList(hasPrev)) +
-card('fa-hard-drive', 'Armazenamento',
-'<div class="flex justify-between text-xs mb-1"><span class="text-gray-300">' + fk(st.tot) + ' de ~5 MB</span><b style="color:' + col + '">' + pct.toFixed(1) + '%</b></div>' +
-'<div class="h-2 rounded-full bg-dark-border overflow-hidden flex"><div style="width:' + (st.app / LIMIT * 100) + '%;background:rgb(var(--g5))"></div><div style="width:' + (st.bak / LIMIT * 100) + '%;background:#FF9F0A"></div><div style="width:' + (st.other / LIMIT * 100) + '%;background:#8793ab"></div></div>' +
-'<div class="flex flex-wrap gap-3 text-[10px] text-gray-400 mt-2"><span><i class="fa-solid fa-circle" style="color:rgb(var(--g5))"></i> Dados ' + fk(st.app) + '</span><span><i class="fa-solid fa-circle" style="color:#FF9F0A"></i> Backups e cópias ' + fk(st.bak) + '</span><span><i class="fa-solid fa-circle" style="color:#8793ab"></i> Outros ' + fk(st.other) + '</span></div>' +
-(pct > 80 ? '<p class="text-[11px] mt-2" style="color:#FF9F0A">Espaço quase cheio: exporte um backup e exclua versões antigas.</p>' : '') +
-'' +
-row('Versão do aplicativo', '<span class="text-xs text-gray-300">v3.0</span>')) +
+card('fa-database','Dados da conta',row('Banco de dados','Supabase','As alterações só estão salvas quando o banco confirma. As cópias de desfazer duram apenas nesta sessão.')+row('Versão','Nexus 4.0')) +
+
+
+
+
+
+
 card('fa-triangle-exclamation', 'Zona de risco',
 row('Restaurar configurações padrão', '<button onclick="ffResetSettings()" class="' + B1 + '">Restaurar</button>', 'Todas as configurações voltam ao padrão. Dados financeiros ficam intactos') +
 row('Apagar todos os dados', '<button onclick="wipeAll()" class="' + BD + '">Apagar tudo</button>', 'Pede dupla confirmação e guarda uma cópia para restaurar')),
@@ -5738,11 +5843,11 @@ card('fa-tags', 'Categorias e etiquetas', (ex.rules || '') + (ex.tags || '')) +
 (window.accManageHTML ? accManageHTML() : '')
 };
 var bar = '<div class="flex gap-2 overflow-x-auto pb-1 mb-4" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (t[0] === tab) + '" onclick="ffSetTab(\'' + t[0] + '\')" style="display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap" class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold border transition ' + (t[0] === tab ? 'bg-gold-500/10 text-gold-500 border-gold-500/40' : 'border-dark-border text-gray-400 hover:text-white') + '"><i class="fa-solid ' + t[2] + '" style="width:1rem;text-align:center"></i><span>' + t[1] + '</span></button>'; }).join('') + '</div>';
-el.innerHTML = bar + '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">' + P[tab] + '</div><p class="text-[11px] text-gray-500 mt-4 text-center">Tudo é salvo automaticamente, só neste navegador. As configurações entram no backup.</p>';
+el.innerHTML = bar + '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">' + P[tab] + '</div><p class="text-[11px] text-gray-500 mt-4 text-center">Os dados da conta são salvos no Supabase. Aguarde a confirmação antes de fechar.</p>';
 (X.hooks || []).forEach(function (h) { try { h(); } catch (x) { console.warn(x); } });
 };
 window.addEventListener('load', function () {
-try { localStorage.removeItem('ff_pin_v1'); } catch (e) {}
+try { volatileUI.removeItem('ff_pin_v1'); } catch (e) {}
 setTimeout(function () {
 var s = appState.settings || {};
 if (s.ext && s.ext.logo) { s.ext.logo = ''; saveData(); try { applySettings(false); } catch (e) {} }
@@ -6135,8 +6240,8 @@ var n = 0, t = setInterval(function () { if (install() || ++n > 20) { clearInter
 'use strict';
 var $ = function (i) { return document.getElementById(i); };
 function bar(items, cur, fn, id) { return '<div ' + (id ? 'id="' + id + '" ' : '') + 'class="nb-tabs ff-sub">' + items.map(function (x) { return '<button type="button" class="' + (x[0] === cur ? 'on' : '') + '" onclick="' + fn + '(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>'; }
-function get(k, d) { try { return sessionStorage.getItem(k) || d; } catch (_) { return d; } }
-function put(k, v) { try { sessionStorage.setItem(k, v); } catch (_) {} }
+function get(k, d) { try { return volatileUI.getItem(k) || d; } catch (_) { return d; } }
+function put(k, v) { try { volatileUI.setItem(k, v); } catch (_) {} }
 var PIG = [['cof', 'Cofrinhos'], ['metas', 'Metas e prazos'], ['mes', 'Organização mensal'], ['evo', 'Evolução']];
 function pigBlocks() {
 var t = $('tab-piggybanks'); if (!t) return null;
@@ -6514,12 +6619,7 @@ html:root[data-theme=light] body main :is(form button[type=submit],.vc-chips but
 html:root[data-theme=light] body :is(.text-gray-400,.text-gray-500,.text-gray-600){color:#5b677d!important}
 html:root[data-theme=light] body .vd-hero .vd-chips span.vi{background:#bef264!important;color:#14532d!important}
 </style>
-<script id="padrao-claro-js">
-window.addEventListener('load',function(){setTimeout(function(){
-var c=appState.settings=appState.settings||{};if(c.migClaro)return;
-c.migClaro=1;c.theme='light';window.__applyTheme(c);saveData();try{updateDashboard()}catch(e){}
-},800)});
-</script>
+
 <style id="icones-e-abas">
 html:root[data-theme=light] body #tab-piggybanks>:nth-child(1):nth-child(1){background:linear-gradient(135deg,rgb(var(--g5)),rgb(var(--g6)) 60%,rgb(var(--g6)))!important;border-radius:16px!important;box-shadow:0 10px 24px -14px rgb(20 85 245/.7)!important}
 html:root[data-theme=light] body #tab-piggybanks>:nth-child(1):nth-child(1) button{background:rgb(255 255 255/.18)!important;border:1px solid rgb(255 255 255/.35)!important;border-radius:12px!important}
@@ -6769,14 +6869,14 @@ var pad = function (n) { return String(n).padStart(2, '0'); };
 var MN = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 var VIEWS = [['cof', 'Cofrinhos'], ['mov', 'Movimentações'], ['evo', 'Evolução']];
 var now = new Date(), ST = { view: 'cof', y: now.getFullYear(), m: now.getMonth(), ey: now.getFullYear() };
-try { var sv = sessionStorage.getItem('ff_pig2_view'); if (sv && /^(cof|mov|evo)$/.test(sv)) ST.view = sv; } catch (e) {}
+try { var sv = volatileUI.getItem('ff_pig2_view'); if (sv && /^(cof|mov|evo)$/.test(sv)) ST.view = sv; } catch (e) {}
 var P = function () { return appState.piggybanks || []; };
 var L = function () { return appState.piggyLogs || []; };
 var isIn = function (l) { return l.type === 'deposit' || l.type === 'transfer_in'; };
 var isOut = function (l) { return l.type === 'withdraw' || l.type === 'transfer_out'; };
 var money = function (v) { return '<span class="acc-val">' + formatCurr(v) + '</span>'; };
 window.ffPg = function (k, v) {
-if (k === 'view') { ST.view = v; try { sessionStorage.setItem('ff_pig2_view', v); } catch (e) {} }
+if (k === 'view') { ST.view = v; try { volatileUI.setItem('ff_pig2_view', v); } catch (e) {} }
 else if (k === 'mm') { ST.m += v; if (ST.m < 0) { ST.m = 11; ST.y--; } if (ST.m > 11) { ST.m = 0; ST.y++; } }
 else if (k === 'ey') ST.ey += v;
 render();
@@ -7047,7 +7147,7 @@ function net() { document.body.classList.toggle('ff-off', !navigator.onLine); }
 function themeColor() { var m = document.querySelector('meta[name="theme-color"]'); if (!m) return; var c = getComputedStyle(document.body).backgroundColor; if (c && c !== 'rgba(0, 0, 0, 0)') m.setAttribute('content', c); }
 function boot() {
 var a = installBack(), b = installArrows(); installSearchBtns();
-if (!$('ffOff')) { var o = document.createElement('div'); o.id = 'ffOff'; o.textContent = 'Sem conexão — seus lançamentos ficam salvos neste aparelho e sincronizam quando a internet voltar.'; document.body.appendChild(o); }
+if (!$('ffOff')) { var o = document.createElement('div'); o.id = 'ffOff'; o.textContent = 'Sem conexão. Mantenha a página aberta até a confirmação do banco.'; document.body.appendChild(o); }
 net(); themeColor(); return a && b;
 }
 window.addEventListener('online', net); window.addEventListener('offline', net);
@@ -7056,7 +7156,7 @@ window.addEventListener('load', function () { var n = 0, t = setInterval(functio
 })();
 </script>
 <script>
-if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+
 </script>
 <style id="ff-set2-css">
 html body #tab-settings{display:flex;flex-direction:column;gap:1rem}
@@ -7806,7 +7906,7 @@ var MORE=[['fxnw','Patrimônio','tab'],['fxcr','Cripto','tab'],['settings','Conf
 function cur(){var t=document.querySelector('[id^="tab-"]:not(.hidden)');var a=[].slice.call(document.querySelectorAll('main > [id^="tab-"]')).filter(function(e){return e.offsetParent!==null&&!e.classList.contains('hidden')})[0];return a?a.id.slice(4):'dashboard'}
 function top(){var el=$('ffTop');if(!el){el=document.createElement('header');el.id='ffTop';document.body.insertBefore(el,document.body.firstChild)}
 var nm=(typeof appState!=='undefined'&&appState.settings&&appState.settings.name)||'Visitante',ini=(nm.trim()[0]||'F').toUpperCase(),c=cur();
-el.innerHTML='<button class="lo" onclick="switchTab(\'dashboard\')"><i>'+(($('brandLogo')||{}).innerHTML||'F')+'</i>Finanças <small>PRO</small></button><nav>'+NAV.map(function(n){return '<button type="button" data-t="'+n[0]+'" class="'+(n[0]===c?'on':'')+'">'+n[1]+'</button>'}).join('')+'</nav><div class="rt"><button class="ib" id="ffTs" aria-label="Buscar">'+IC.s+'</button><button class="ib" id="ffTb" aria-label="Notificações">'+IC.b+'</button><div class="mo"><button class="pf" id="ffTp"><i>'+E(ini)+'</i><span>'+E(nm.split(' ')[0])+'</span>'+IC.c.replace('<svg','<svg style="width:.9rem;height:.9rem"')+'</button><div class="mm" id="ffTm">'+MORE.map(function(m){return '<button type="button" data-m="'+m[0]+'" data-k="'+m[2]+'">'+m[1]+'</button>'}).join('')+'</div></div></div>';
+el.innerHTML='<button class="lo" onclick="switchTab(\'dashboard\')"><i>'+(($('brandLogo')||{}).innerHTML||'F')+'</i>Nexus</button><nav>'+NAV.map(function(n){return '<button type="button" data-t="'+n[0]+'" class="'+(n[0]===c?'on':'')+'">'+n[1]+'</button>'}).join('')+'</nav><div class="rt"><button class="ib" id="ffTs" aria-label="Buscar">'+IC.s+'</button><button class="ib" id="ffTb" aria-label="Notificações">'+IC.b+'</button><div class="mo"><button class="pf" id="ffTp"><i>'+E(ini)+'</i><span>'+E(nm.split(' ')[0])+'</span>'+IC.c.replace('<svg','<svg style="width:.9rem;height:.9rem"')+'</button><div class="mm" id="ffTm">'+MORE.map(function(m){return '<button type="button" data-m="'+m[0]+'" data-k="'+m[2]+'">'+m[1]+'</button>'}).join('')+'</div></div></div>';
 el.onclick=function(e){var b=e.target.closest('button');if(!b)return;var t=b.dataset.t,m=b.dataset.m;
 if(t){switchTab(t);return}
 if(m){$('ffTm').classList.remove('on');if(b.dataset.k==='tab')switchTab(m);else{var x=$(m);if(x)x.click()}return}
@@ -8705,6 +8805,36 @@ document.documentElement.style.setProperty('--visible-top',v.offsetTop+'px');
 }
 size();v.addEventListener('resize',size);v.addEventListener('scroll',size);
 })();
+</script>
+
+<button type="button" hidden id="nxSync" aria-live="polite"></button>
+<style>
+html:root body :is(#brandLogo,#brandLogoM,#ffTop .lo i,#nvOv h3 img,.app-logo-img){
+ background-color:transparent!important;box-shadow:none!important;outline:0!important;border:none!important;overflow:hidden!important;border-radius:24%!important}
+html:root:root body :is(#brandLogo#brandLogo,#brandLogoM#brandLogoM,#ffTop#ffTop .lo i){background:none!important;border:none!important;box-shadow:none!important} html:root body #ffTop .lo:focus-visible{outline-color:#2777e5!important}
+html:root body .app-logo-img{background-size:cover!important}
+html body #nxSync{position:fixed;z-index:9500;right:max(18px,env(safe-area-inset-right));bottom:22px;padding:10px 16px;color:white;background:#183659;border:1px solid #486688;border-radius:24px;font-weight:600;font-size:13px;box-shadow:0 6px 24px #041c3426}
+#nxSync[data-kind=err]{background:#a02237!important}
+html body #nxSync[data-kind=ok]{pointer-events:none;background:#075748;animation:nxFade 3s forwards}@keyframes nxFade{0%,65%{opacity:1}100%{opacity:0;visibility:hidden}}
+html body #nvOv.nv-gate{background:radial-gradient(ellipse at 30% 0%,#183b68,transparent 65%),#080f20!important;overflow:auto;align-items:safe center;padding:16px}
+html body #nvOv.nv-gate .nv-card{max-width:410px;border:1px solid #91aece52;border-radius:26px;padding:clamp(19px,5vw,32px);box-shadow:0 22px 80px #030c2070}
+html body #nvOv.nv-gate h3{display:flex;align-items:center;gap:14px;font-size:26px;letter-spacing:-.8px;margin-bottom:18px}
+html body #nvOv.nv-gate h3 img{margin:0}
+html body #nvOv.nv-gate p{font-size:14px;line-height:1.6}
+#nvOv.nv-gate small{display:block;text-align:center;font-size:12px;opacity:.75}
+html body #nvOv.nv-gate input:focus-visible{outline:3px solid #2777e5!important} html body #nvOv #nvIn{background:#1459cd!important;color:white!important;border:0!important}
+html body #nvOv #nvForgot{width:100%;background:transparent!important;box-shadow:none!important;border:0!important}
+#nvOv .nv-msg:empty{display:none}
+@media(max-width:767px){
+html body #nxSync{bottom:calc(82px + env(safe-area-inset-bottom));max-width:94vw}
+html body #nvOv.nv-gate .nv-card{max-height:calc(var(--visible-height,100dvh) - 32px)}
+html body #nvOv.nv-gate{height:var(--visible-height,100dvh);top:var(--visible-top,0px);bottom:auto}
+}
+</style>
+<script>
+document.addEventListener('keydown',e=>{
+ if(e.target.id==='nvEmail'&&e.key==='Enter'){e.preventDefault();document.getElementById('nvPass').focus()}
+});
 </script>
 
 </body></html>
