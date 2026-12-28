@@ -1,0 +1,9 @@
+desenvolvimento/
+node_modules/
+.env*
+*.log
+*.zip
+*.dump
+*.bak
+backup*
+*.sql.gz

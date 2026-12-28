@@ -1,0 +1,106 @@
+(() => {
+  'use strict';
+  const compact = matchMedia('(max-width:767px),(pointer:coarse)');
+  function configure(root) {
+    if (!(root instanceof HTMLElement)) return;
+    const modal = root.closest('.fixed.inset-0,#nvOv,.ffd-ov') || root;
+    if (modal.matches('.fixed.inset-0,#nvOv,.ffd-ov') && !modal.matches('.nv-gate,#sidebar')) {
+      const panel = [...modal.children].find(el=>el.querySelector('input,textarea,select') && !el.matches('.absolute'));
+      if (panel) {
+        modal.classList.add('nx-sheet');
+        panel.classList.add('nx-panel');
+        modal.setAttribute('aria-modal','true');
+        modal.setAttribute('role','dialog');
+        const actions=panel.querySelector('#qSave')?.parentElement;
+        if(actions && actions!==panel) actions.classList.add('nx-actions');
+      }
+    }
+    for(const field of root.matches('input')?[root]:root.querySelectorAll('input')){
+      if(field.type==='number' && !field.inputMode) field.inputMode=field.step==='1'?'numeric':'decimal';
+      if(/amt|amount|valor|saldo|preco/i.test(field.id)&&['text','number'].includes(field.type))field.inputMode='decimal';
+      if(!field.getAttribute('aria-label') && field.placeholder)field.setAttribute('aria-label',field.placeholder);
+    }
+  }
+  new MutationObserver(changes=>{
+    for(const change of changes)for(const el of change.addedNodes)if(el.nodeType===1)configure(el);
+  }).observe(document.body,{childList:true,subtree:true});
+  let frame;
+  function reveal(){
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(()=>{
+      const field=document.activeElement;
+      if(!compact.matches||!field?.matches('input,textarea,select'))return;
+      const sheet=field.closest('.nx-panel,.nv-card');
+      if(!sheet)return;
+      const rect=field.getBoundingClientRect(),box=sheet.getBoundingClientRect();
+      const limit=Math.min(box.bottom,sheet.querySelector('.nx-actions')?.getBoundingClientRect().top??Infinity);
+      if(rect.bottom>limit-10||rect.top<box.top+10)field.scrollIntoView({block:'center',behavior:'instant'});
+    });
+  }
+  window.visualViewport?.addEventListener('resize',reveal);
+  document.addEventListener('focusin',reveal);
+})();
+
+// Só anima números visíveis. Os valores da conta nunca são alterados.
+(() => {
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+  const currency=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+  const badge=document.getElementById('nxSync');
+  let expiry,frame;
+  new MutationObserver(()=>{
+    clearTimeout(expiry);
+    badge.classList.remove('nx-expired');
+    if(badge.dataset.kind==='ok')expiry=setTimeout(()=>badge.classList.add('nx-expired'),2600);
+  }).observe(badge,{childList:true});
+  const values='.bal b.acc-val,.ex-k b.acc-val';
+  function count(){
+    frame=0;
+    if(reduce.matches||document.hidden||document.documentElement.classList.contains('locked')||document.body.classList.contains('hide-vals'))return;
+    const items=[];
+    document.querySelectorAll(values).forEach(el=>{
+      if(!el.offsetWidth||el.dataset.nxCounted||el.childElementCount)return;
+      const final=el.textContent;
+      if(!/^-?R\$\s*[\d.]+,\d\d$/.test(final))return;
+      const amount=Number(final.replace(/[^\d,-]/g,'').replace(',','.'));
+      if(!Number.isFinite(amount)||!amount)return;
+      el.dataset.nxCounted='1';
+      items.push({el,final,amount,last:final});
+    });
+    if(!items.length)return;
+    const start=performance.now();
+    function tick(now){
+      const t=reduce.matches||document.body.classList.contains('hide-vals')?1:Math.min(1,(now-start)/300);
+      for(const item of items){
+        if(!item.el.isConnected||item.el.textContent!==item.last)continue;
+        item.last=t===1?item.final:currency.format(item.amount*(1-(1-t)**3));
+        item.el.firstChild.nodeValue=item.last;
+      }
+      if(t<1)requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  const dash=document.getElementById('tab-dashboard');
+  if(dash)new MutationObserver(()=>{if(!frame)frame=requestAnimationFrame(count)}).observe(dash,{childList:true,subtree:true});
+})();
+(() => {
+  const tabs=['dashboard','incomes','expenses','history','analysis','accounts','piggybanks'];
+  document.addEventListener('keydown',event=>{
+    if(!window.nexusReady||event.isComposing||event.repeat||event.target.closest('input,textarea,select,[contenteditable=true]')||document.querySelector('#txEditModal,#nvOv,.ffd-ov'))return;
+    if(event.altKey&&!event.ctrlKey&&!event.metaKey&&/^Digit[1-7]$/.test(event.code)){
+      event.preventDefault();
+      switchTab(tabs[Number(event.code.slice(-1))-1]);
+    }
+    if(event.key==='?'&&!event.ctrlKey&&!event.metaKey)showToast('N · novo lançamento  |  Ctrl ou ⌘ + K · buscar  |  Alt + 1 a 7 · abas');
+  });
+  const more=document.querySelector('#bottomNav button:last-child');
+  more?.addEventListener('click',event=>{
+    if(innerWidth>=768 && document.getElementById('ffTp')){
+      event.stopImmediatePropagation();
+      document.getElementById('ffTp').click();
+    }
+  },true);
+  document.addEventListener('click',event=>{
+    const active=event.target.closest('#ffTop nav button');
+    if(active)requestAnimationFrame(()=>document.querySelector('#ffTop nav button.on')?.scrollIntoView({inline:'nearest',block:'nearest'}));
+  });
+})();
