@@ -2717,7 +2717,7 @@ const chips = T.map((t, i) => `<span class="inline-flex items-center rounded-ful
 m.innerHTML = `<div class="bg-dark-card border border-dark-border rounded-2xl p-6 w-full max-w-sm space-y-3"><h3 class="font-bold text-white">Lançamento rápido</h3>${chips ? `<div class="flex flex-wrap gap-2">${chips}</div>` : ''}<textarea id="qPaste" rows="2" placeholder="Cole aqui a mensagem do banco (opcional)" oninput="parsePaste(this.value)" class="${IN}"></textarea><select id="qType" class="${IN}"><option value="expense">Gasto</option><option value="income">Entrada</option></select><input id="qAmt" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="Valor (R$)" class="${IN}"><input id="qDesc" placeholder="Descrição" onchange="const c=suggestCat(this.value,document.getElementById('qType').value); if(c) document.getElementById('qCat').value=c" class="${IN}"><select id="qCat" class="${IN}">${catOpts(P.cat)}</select><select id="qAcc" class="${IN}">${accOpts(P.acc)}</select><div class="grid grid-cols-2 gap-2"><input id="qDate" type="date" value="${localToday()}" class="${IN}" aria-label="Data"><select id="qMeth" class="${IN}" aria-label="Forma de pagamento">${[...document.getElementById('expMethod').options].map(o => `<option>${esc(o.value)}</option>`).join('')}</select></div><label class="flex items-center gap-2 text-xs text-gray-400"><input id="qTpl" type="checkbox"> Salvar como modelo de um toque</label><div class="flex justify-end gap-2"><button onclick="closeTxEdit()" class="px-4 py-2 text-xs rounded-xl bg-dark-border text-gray-300">Cancelar</button><button id="qSave" class="${BTN}">Salvar</button></div></div>`;
 document.body.appendChild(m); document.getElementById('qAmt').focus();
 document.getElementById('qSave').onclick = () => {
-const amount = Number(document.getElementById('qAmt').value.replace(',','.')), desc = document.getElementById('qDesc').value.trim();
+const amount = quickAmount(document.getElementById('qAmt').value), desc = document.getElementById('qDesc').value.trim();
 if (!Number.isFinite(amount) || !(amount > 0) || !desc) return showToast('Informe valor e descrição.', 'error');
 const type = document.getElementById('qType').value, category = document.getElementById('qCat').value, account = document.getElementById('qAcc').value || undefined;
 appState.transactions.push({ id: uid(), type, desc, amount, category, date: (document.getElementById('qDate').value || localToday()), account, ...(type === 'expense' ? { method: document.getElementById('qMeth').value || 'Pix' } : {}) });
@@ -2725,6 +2725,45 @@ appState.prefs = { cat: category, acc: account || '' };
 if (document.getElementById('qTpl').checked && T.length < 12) T.push({ label: `${desc} ${formatCurr(amount)}`, type, amount, desc, category, account });
 saveData(); closeTxEdit(); refreshAll();
 };
+}
+function quickAmount(input) {
+  const value = input.trim().replace(/^R\$\s*/i,'').replace(/[x×]/gi,'*').replace(/÷/g,'/');
+  if (!value || value.length > 150 || /\d\s+\d/.test(value)) return NaN;
+  const text = value.replace(/\s/g,'');
+  let i = 0;
+  function term() {
+    if (text[i] === '-') { i++; return -term(); }
+    if (text[i] === '(') {
+      i++;
+      const n = sum();
+      if (text[i++] !== ')') return NaN;
+      return n;
+    }
+    const part = text.slice(i).match(/^(?:[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})|\d*[.,]\d{1,2}|\d+)/);
+    if (!part) return NaN;
+    i += part[0].length;
+    const raw = part[0];
+    return Number((/\.\d{3}/.test(raw) ? raw.replace(/\./g,'') : raw).replace(',','.'));
+  }
+  function product() {
+    let n = term();
+    while (text[i] === '*' || text[i] === '/') {
+      const op = text[i++], next = term();
+      n = op === '*' ? n * next : n / next;
+    }
+    return n;
+  }
+  function sum() {
+    let n = product();
+    while (text[i] === '+' || text[i] === '-') {
+      const op = text[i++], next = product();
+      n = op === '+' ? n + next : n - next;
+    }
+    return n;
+  }
+  const result = sum();
+  const cents = Math.round((result + Number.EPSILON * result) * 100);
+  return i === text.length && Number.isSafeInteger(cents) && cents > 0 ? cents / 100 : NaN;
 }
 function initPlan() {
 document.body.insertAdjacentHTML('beforeend', `<div class="fixed bottom-5 right-5 z-40 flex flex-col gap-2"><button aria-label="Ocultar valores" onclick="document.body.classList.toggle('hide-vals')" class="w-10 h-10 rounded-full bg-dark-card border border-dark-border text-gray-300 shadow-lg"><i class="fa-solid fa-eye-slash"></i></button><button aria-label="Lançamento rápido" onclick="quickAdd()" class="w-12 h-12 rounded-full bg-gold-500 text-black text-xl shadow-lg"><i class="fa-solid fa-plus"></i></button></div>`);
@@ -7353,7 +7392,10 @@ d.addEventListener('change',function(){var t=seen[d.value.trim().toLowerCase()];
 if(!a.value)a.value=t.amount;var T=$('qType');if(T&&t.type){T.value=t.type;T.dispatchEvent(new Event('change'))}
 var C=$('qCat');if(C&&t.category)C.value=t.category;var M=$('qMeth');if(M&&t.method)M.value=t.method;buzz(8);a.focus();a.select()});
 a.type='text';a.setAttribute('inputmode','decimal');a.placeholder='0,00  (aceita 12+8,5)';
-function calc(){var v=a.value.replace(/\s/g,'').replace(',','.');if(/^[\d.+\-*\/()x]+$/i.test(v)&&/[+\-*\/x]/.test(v.slice(1))){try{var r=Function('"use strict";return ('+v.replace(/x/gi,'*')+')')();if(isFinite(r))a.value=(Math.round(r*100)/100).toString()}catch(e){}}else a.value=v}
+function calc(){
+  const amount=quickAmount(a.value);
+  if(Number.isFinite(amount)) a.value=amount.toFixed(2).replace('.',',');
+}
 a.addEventListener('blur',calc);a.addEventListener('keydown',function(e){if(e.key==='Enter')calc()});
 var s=$('qSave');if(s)s.addEventListener('click',calc,true);
 }
