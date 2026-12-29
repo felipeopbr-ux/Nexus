@@ -4,7 +4,7 @@ Painel financeiro pessoal em português. [Abrir no GitHub Pages](https://felipeo
 
 ## Acesso e dados
 
-O Supabase autentica a conta existente. A sessão fica em memória. Fechar ou recarregar a página exige novo login. A aplicação precisa de internet e não usa persistência financeira no navegador. Aguarde **Salvo no banco** antes de sair. Se faltar conexão, mantenha a aba aberta. Se dois aparelhos editarem a mesma versão, preserve sua edição com a exportação manual antes de optar por carregar a versão remota.
+O Supabase autentica a conta existente. Com “Manter conectado” ativo, apenas a sessão do Supabase fica no IndexedDB. Desmarque para usar a sessão em memória. Use Sair para encerrar o acesso no aparelho. A aplicação precisa de internet e não usa persistência financeira no navegador. Aguarde **Salvo no banco** antes de sair. Se faltar conexão, mantenha a aba aberta. Se dois aparelhos editarem a mesma versão, preserve sua edição com a exportação manual antes de optar por carregar a versão remota.
 
 A tabela public.dados guarda uma linha por usuário. O cliente verifica atualizado_em ao atualizar para detectar edições simultâneas. Mantenha o cadastro desativado e as políticas RLS de proprietário nas tabelas públicas. Nunca publique credenciais administrativas, exportações pessoais ou cópias do banco. Antes de qualquer mudança no banco, faça e confira um backup e versione a migração SQL sem dados.
 

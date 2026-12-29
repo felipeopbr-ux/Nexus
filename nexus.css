@@ -211,3 +211,9 @@ html body #ffD .ba button:hover{background:rgb(var(--c-hover))}
  html body #ffD .r1>.cd.or:last-child .bk{padding:14px}
  html body #ffD .r1>.cd.or:last-child .bk b{font-size:14px}
 }
+#nxLogin .nx-remember{display:flex;align-items:center;gap:12px;min-height:48px;margin:4px 0 10px;font-size:14px;line-height:1.4;cursor:pointer}
+#nxLogin #nxKeep{flex:none;width:22px;height:22px;min-width:22px!important;min-height:22px!important;accent-color:#1459cd;margin:0}
+@media(max-width:767px){
+ html:root body{padding-bottom:0!important}
+ html:root body #bottomNav{margin-bottom:max(6px,env(safe-area-inset-bottom,0px))!important;box-shadow:0 7px 18px -8px #0c18324d!important}
+}

@@ -366,7 +366,7 @@ button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-thumb{background:rgba(135,147,171,.35);border-radius:8px}
 ::-webkit-scrollbar-thumb:hover{background:rgba(135,147,171,.55)}
-@media (max-width:640px){button,select,input:not([type=checkbox]):not([type=radio]){min-height:40px}body{padding-bottom:env(safe-area-inset-bottom)}}
+@media (max-width:640px){button,select,input:not([type=checkbox]):not([type=radio]){min-height:40px}body{padding-bottom:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 #ffGuard{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:min(94vw,560px);width:max-content;background:#0c1222;color:#e4eaf2;border:1px solid #FF9F0A;border-radius:14px;padding:12px 14px;font-size:0.75rem;line-height:1.45;box-shadow:0 12px 40px -10px rgba(0,0,0,.7)}
 #ffGuard .g-a{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
@@ -3509,18 +3509,18 @@ return m;
 }
 function showLogin() {
 openOv('<h3><img src="./icon.png" alt="">Nexus</h3>' +
-'<p>Entre para acessar suas finanças. A sessão termina ao fechar ou recarregar a página.</p>' +
+'<p>Entre para acessar suas finanças.</p>' +
 
 '<form id="nxLogin" autocomplete="on" method="dialog"><input required name="username" enterkeyhint="next" id="nvEmail" class="nv-in" type="email" aria-label="E-mail" placeholder="E-mail" autocapitalize="none" autocomplete="username">' +
 '<input required name="password" enterkeyhint="go" aria-label="Senha" id="nvPass" class="nv-in" type="password" placeholder="Senha" autocomplete="current-password">' +
-'<div class="nv-row"><button class="nv-b p" id="nvIn">Entrar</button><button class="nv-b" type="button" id="nvForgot">Esqueci a senha</button></div></form>' +
+'<label class="nx-remember"><input type="checkbox" id="nxKeep" checked>Manter conectado neste aparelho</label><div class="nv-row"><button class="nv-b p" id="nvIn">Entrar</button><button class="nv-b" type="button" id="nvForgot">Esqueci a senha</button></div></form>' +
 '<div class="nv-msg" role="status" id="nvMsg"></div>' +
-'<small>Os dados são salvos somente no Supabase.</small>',false,true);
+'<small>Em aparelhos compartilhados, desmarque esta opção.</small>',false,true);
 var v = function () { return { e: $('nvEmail').value.trim(), p: $('nvPass').value }; };
 
 const form=$('nxLogin'),submit=$('nvIn');form.onsubmit=async function(ev){ev.preventDefault();if(submit.disabled)return;
 var x = v(); if (!x.e || !x.p) return msg('Preencha e-mail e senha.', true);
-submit.disabled=true;submit.textContent='Entrando…';form.setAttribute('aria-busy','true');try{
+keepSession=$('nxKeep').checked;submit.disabled=true;submit.textContent='Entrando…';form.setAttribute('aria-busy','true');try{
 var r = await sb.auth.signInWithPassword({ email: x.e, password: x.p });
 if (r.error) return msg(trad(r.error), true);
 closeOv();
@@ -3640,19 +3640,60 @@ async function reconcile(manual=false,discard=false){
  }else indicator('err','Falha ao consultar · repetir')
  }finally{reading=false;if(meta.dirty&&!paused&&rev!==version)schedule(100)}
 }
+// Apenas a sessão do SDK. O estado financeiro não usa este repositório.
+let keepSession=true, authDb, ephemeral=null;
+const authKey='nexus-auth-v1';
+function connectAuth(){
+ if(!authDb)authDb=new Promise((resolve,reject)=>{
+   const request=indexedDB.open('nexus-login',1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('auth');
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error);
+ });
+ return authDb;
+}
+async function sessionOp(action,value){
+ const db=await connectAuth();
+ return new Promise((resolve,reject)=>{
+   const tx=db.transaction('auth',action==='get'?'readonly':'readwrite');
+   const table=tx.objectStore('auth');
+   const op=action==='put'?table.put(value,authKey):table[action](authKey);
+   tx.oncomplete=()=>resolve(op.result??null);
+   tx.onabort=()=>reject(tx.error);
+ });
+}
+const sessionStore={
+ async getItem(key){
+   if(key!==authKey)return null;
+   if(!keepSession)return ephemeral;
+   try{return await sessionOp('get')}catch{return ephemeral}
+ },
+ async setItem(key,value){
+   if(key!==authKey)return;
+   ephemeral=value;
+   if(!keepSession)return;
+   try{await sessionOp('put',value)}
+   catch{keepSession=false;toast('Não foi possível manter a sessão neste aparelho.','error')}
+ },
+ async removeItem(key){
+   if(key!==authKey)return;
+   ephemeral=null;
+   try{await sessionOp('delete')}catch{}
+ }
+};
 async function signOut(){
  if(meta.dirty)await push();
  if(meta.dirty||writing||reading){toast('Aguarde a confirmação do banco antes de sair.','error');return}
  document.documentElement.classList.add('locked');window.nexusReady=ready=false;
- try{await sb.auth.signOut({scope:'local'})}finally{location.replace(location.pathname)}
+ try{await sb.auth.signOut({scope:'local'})}finally{await sessionStore.removeItem(authKey);location.replace(location.pathname)}
 }
 function init(){
  if(!window.supabase){$('waiting').prepend('Não foi possível conectar. ');return}
- sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:(url,opts)=>fetch(url,{...opts,cache:'no-store'})}});
+ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:authKey,storage:sessionStore,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:(url,opts)=>fetch(url,{...opts,cache:'no-store'})}});
  $('nxSync').onclick=()=>paused?conflict():meta.dirty?push():nuvemMenu();
  let recovery=false,owner;
  sb.auth.onAuthStateChange((ev,session)=>setTimeout(()=>{
- if(ev==='PASSWORD_RECOVERY'){recovery=true;showNewPassword();return}
+ if(ev==='PASSWORD_RECOVERY'){recovery=true;keepSession=false;sessionOp('delete').catch(()=>{});showNewPassword();return}
  if(recovery)return;
  if(!session){
  if(user){epoch++;user=null;window.nexusReady=ready=false;document.documentElement.classList.add('locked');if(meta.dirty){openOv('<h3>Sessão expirada</h3><p>Entre de novo com a mesma conta para salvar as alterações pendentes.</p><button class="nv-b p" id="nxAgain">Entrar</button>',false,true);$('nxAgain').onclick=showLogin;return}location.replace(location.pathname);return}
@@ -8789,7 +8830,7 @@ html:root body #mobileHeader button{width:44px!important;height:44px!important;m
 html body #mobileHeader>.flex:last-child{gap:2px!important}
 html body #mobileHeader h1{font-size:15px!important}
 html body #mobileHeader p{display:none}
-html body #bottomNav{margin:4px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important}
+html body #bottomNav{margin:4px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important}
 html body #bottomNav .bn-btn{gap:3px;min-width:0}
 html body #bottomNav .bn-btn i{font-size:17px!important}
 html body #ffFilterRow{gap:5px}
