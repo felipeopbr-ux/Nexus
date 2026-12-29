@@ -1,6 +1,6 @@
 # Nexus
 
-Painel financeiro pessoal em português. [Abrir no GitHub Pages](https://felipeopbr-ux.github.io/deshboradra-/).
+Painel financeiro pessoal em português. [Abrir no GitHub Pages](https://felipeopbr-ux.github.io/Nexus/).
 
 ## Acesso e dados
 
