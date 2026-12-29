@@ -8093,10 +8093,31 @@ function wire(months,selected){
 }
 function ico(c,t){var m;try{m=catMeta(c,t)}catch(e){m=null}return m&&m[1]?'<i class="fa-'+(m[0]||'solid')+' fa-'+m[1]+'"></i>':E((c||'?')[0].toUpperCase())}
 function when(d){var t=new Date(),k=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()),y=new Date(t.getTime()-864e5),ky=y.getFullYear()+'-'+pad(y.getMonth()+1)+'-'+pad(y.getDate());return d===k?'Hoje':d===ky?'Ontem':d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4)}
-function stack(){var all=(appState.accounts||[]),ac=all.slice().sort(function(a,b){return N(accBalance(b))-N(accBalance(a))}).slice(0,4);
+function stack(month,tx){var all=(appState.accounts||[]),ac=all.slice().sort(function(a,b){return N(accBalance(b))-N(accBalance(a))}).slice(0,4);
 if(!ac.length)return '<div class="em"><div>Cadastre suas contas para vê-las aqui<br><button class="pill" style="margin-top:.7rem" onclick="switchTab(\'accounts\')">Cadastrar contas</button></div></div>';
-var h='<div class="cs">';ac.forEach(function(a){var lg='';try{lg=window.logoHTML?window.logoHTML(a,38):''}catch(e){}
-h+='<div class="bk"><span class="lg" style="background:'+E(a.color||'#888')+'">'+(lg||E((a.name||'?')[0]))+'</span><div><span class="nm">'+E(a.name)+'</span><small>Saldo</small></div><b class="acc-val" style="margin-left:auto">'+$$(N(accBalance(a)))+'</b></div>'});
+const flow=new Map();
+for(const t of tx){
+  if(t.date.slice(0,7)!==month) continue;
+  const amounts=flow.get(t.account)||{income:0,expense:0};
+  amounts[t.type]+=N(t.amount);
+  flow.set(t.account,amounts);
+}
+const period=month.slice(5)+'/'+month.slice(0,4);
+let h='<div class="nx-wallet">';
+ac.forEach((a,i)=>{
+  const totals=flow.get(a.id)||{income:0,expense:0};
+  const name=E(a.name||'Conta');
+  const theme=/mercado pago/i.test(a.name)?'sea':/nubank/i.test(a.name)?(i%2?'iris':'plum'):['ink','sea','iris','plum'][i];
+  const logo=window.logoHTML?.(a,36)||name[0];
+  h+='<button type="button" class="nx-bank '+theme+'" aria-pressed="false" title="Virar cartão" style="--order:'+i+'">'+
+    '<span class="nx-turn"><span class="nx-face">'+
+    '<span class="nx-id"><span class="nx-logo">'+logo+'</span><strong>'+name+'</strong></span>'+
+    '<span class="nx-money acc-val">'+$$(N(accBalance(a)))+'</span>'+
+    '<span class="nx-flip">Movimento <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8 8 0 1 0 0 6M20 3v6h-6"/></svg></span></span>'+
+    '<span class="nx-face nx-reverse" aria-hidden="true"><span class="nx-id"><strong>'+name+'</strong><span>'+period+'</span></span>'+
+    '<span class="nx-flows"><span>↙ Entradas<b class="acc-val">'+$$(totals.income)+'</b></span><span>↗ Gastos<b class="acc-val">'+$$(totals.expense)+'</b></span></span></span></span></button>';
+});
+if(all.length>ac.length)h+='<button type="button" class="pill" onclick="switchTab(\'accounts\')">Ver todas as '+all.length+' contas →</button>';
 return h+'</div><div class="ctot"><span>Total em '+all.length+(all.length===1?' conta':' contas')+'</span><b class="acc-val">'+$$(balance().v)+'</b></div>'}
 function render(){var tab=$('tab-dashboard');if(!tab||typeof appState==='undefined')return;top();document.body.classList.toggle('ffd-on',cur()==='dashboard');
 var el=$('ffD');if(!el){el=document.createElement('section');el.id='ffD';tab.insertBefore(el,tab.firstChild)}
@@ -8118,7 +8139,7 @@ months=annual(r.y),sig=JSON.stringify([months,nmU,big,nm,ci,ce,pi,pe,pc,yr,ks.ma
 if(el.dataset.s===sig)return;el.dataset.s=sig;
 var h='<div class="gr"><h2>Bem-vindo de volta, '+E(nmU)+'!</h2><p>Seu resumo financeiro de '+MS[r.m].toLowerCase()+'.</p></div><div class="nx-tools"><button class="sr" id="ffDs">'+IC.s+'Pesquisar no app<kbd>Ctrl K</kbd></button><button type="button" class="nx-add" onclick="quickAdd()" aria-keyshortcuts="n">+ Novo lançamento <kbd>N</kbd></button></div>';
 h+='<div class="r1"><div class="cd or"><div class="tl"><div class="tt">'+IC.g+(b.has?'Saldo em contas':'Resultado do ano')+'</div><span class="pill">Ano '+r.y+'</span></div><div class="bal"><b class="acc-val">'+$$(big)+'</b>'+(pc==null?'':'<span class="pill">'+(pc>=0?'▲ +':'▼ −')+Math.abs(pc).toFixed(2).replace('.',',')+'% no mês</span>')+'</div>'+chart(months,r.m)+'</div>';
-h+='<div class="cd or" style="background:rgb(var(--c-card))!important"><div class="tl"><div class="tt">Minhas contas <span class="pill" style="padding:.15rem .5rem">'+(appState.accounts||[]).length+'</span></div><button class="pill" onclick="switchTab(\'accounts\')">'+IC.p+' Adicionar</button></div>'+stack()+'<div class="ba"><button onclick="switchTab(\'incomes\')">'+IC.d+'Depositar</button><button onclick="switchTab(\'expenses\')">'+IC.u+'Sacar</button></div></div></div>';
+h+='<div class="cd or" style="background:rgb(var(--c-card))!important"><div class="tl"><div class="tt">Minhas contas <span class="pill" style="padding:.15rem .5rem">'+(appState.accounts||[]).length+'</span></div><button class="pill" onclick="switchTab(\'accounts\')">'+IC.p+' Adicionar</button></div>'+stack(mk,tx)+'<div class="ba"><button onclick="switchTab(\'incomes\')">'+IC.d+'Depositar</button><button onclick="switchTab(\'expenses\')">'+IC.u+'Sacar</button></div></div></div>';
 h+='<div class="cd ex-card"><div class="ex-top"><div><small>Resumo do mês</small><span class="ex-big">'+MNF[r.m]+' de '+r.y+'</span></div><button type="button" class="ex-eye" aria-label="Ocultar valores" onclick="ffEye()"><i class="fa-solid fa-eye"></i></button></div><div class="ex-kpis"><div class="ex-k"><small>Receitas</small><b class="acc-val">'+$$(ci)+'</b>'+dt2(dl2(ci,pi),false)+'</div><div class="ex-k"><small>Despesas</small><b class="acc-val">'+$$(ce)+'</b>'+dt2(dl2(ce,pe),true)+'</div><div class="ex-k"><small>Economia</small><b class="acc-val">'+$$(sv)+'</b><em class="'+(sv>=0?'up':'dn')+'">'+(sv>=0?'Sobrou no mês':'Acima da receita')+'</em></div><div class="ex-k"><small>Poupança</small><b>'+(rate==null?'—':rate.toFixed(0)+'%')+'</b><div class="ex-bar"><i style="width:'+Math.max(0,Math.min(100,rate==null?0:rate))+'%"></i></div></div></div></div>';
 h+='<div class="r2"><div class="cd"><div class="hd"><h3>Transações recentes</h3><button onclick="switchTab(\'history\')">Ver todas</button></div>'+(rec.length?rec.map(function(t){var c=t.category||'Outros',inc=t.type==='income';return '<div class="tx"><span class="ic" style="background:'+col(c)+'">'+ico(c,t.type)+'</span><div class="m"><b>'+E(t.desc||c)+'</b><small>'+when(t.date)+'</small></div><span class="st">'+E(c)+'</span><span class="am acc-val '+(inc?'p':'n')+'">'+(inc?'+ ':'− ')+$$(N(t.amount))+'</span></div>'}).join(''):'<div class="no">Nenhum lançamento neste período.<br><button class="nx-first" onclick="quickAdd()">Adicionar lançamento</button></div>')+'</div>';
 h+='<div class="cd"><div class="hd"><h3>Despesas por categoria</h3><button onclick="switchTab(\'analysis\')">Ver análises</button></div>'+(ks.length?'<div class="cg">'+ks.slice(0,6).map(function(k){return '<div class="ct" style="--share:'+Math.max(0,Math.min(100,tot?cat[k]/tot*100:0))+'%;--tone:'+col(k)+'"><span class="ic" style="background:'+col(k)+'">'+ico(k,'expense')+'</span><div><span>'+E(k)+'</span><b class="acc-val">'+$$(cat[k])+'</b><small>'+(tot?cat[k]/tot*100:0).toFixed(0)+'% do mês</small></div></div>'}).join('')+'</div>':'<div class="no">Sem despesas em '+MS[r.m].toLowerCase()+'.</div>')+'</div></div>';

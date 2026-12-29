@@ -229,3 +229,69 @@ html body #ffD .ba button:hover{background:rgb(var(--c-hover))}
   padding-inline-start:8px;
 }
 #txEditModal input[aria-invalid="true"] {outline:2px solid #e65b21; outline-offset:1px}
+
+/* Carteira da tela inicial */
+#ffD .nx-wallet{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;container-type:inline-size}
+#ffD .nx-bank{
+ --base:#111d39;--glow:#36599a;
+ display:block;width:100%;padding:0;background:none;border:0;text-align:left;perspective:950px;
+ color:white;border-radius:21px;cursor:pointer;touch-action:manipulation
+}
+#ffD .nx-bank.sea{--base:#003457;--glow:#007fa9}
+#ffD .nx-bank.iris{--base:#381178;--glow:#8733d1}
+#ffD .nx-bank.plum{--base:#231442;--glow:#6742a6}
+#ffD .nx-bank:focus-visible{outline:3px solid #ff752b;outline-offset:3px}
+#ffD .nx-turn{
+ display:grid;transform-style:preserve-3d;transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg)) rotateX(var(--turn,0deg));
+ transition:transform 320ms cubic-bezier(.4,0,.6,1)
+}
+#ffD .nx-bank[aria-pressed=true]{--turn:180deg}
+#ffD .nx-face{
+ position:relative;isolation:isolate;overflow:hidden;grid-area:1/1;display:grid;align-content:space-between;
+ gap:12px;padding:16px 20px;min-width:0;min-height:112px;border-radius:20px;
+ background:radial-gradient(ellipse at 88% 110%,#ffffff21,transparent 51%),linear-gradient(112deg,var(--base),var(--glow));
+ box-shadow:inset 0 1px 1px #ffffff55,inset 0 -2px 1px #0002,0 9px 17px -11px var(--base);
+ -webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(.5px);color:white
+}
+#ffD .nx-face::before{
+ content:"";position:absolute;inset:-100% -25% -125% 36%;z-index:-1;transform:rotate(-29deg);
+ background:repeating-radial-gradient(ellipse at 63% 54%,transparent 0 7px,#fff3 7.4px 8px,transparent 8.5px 10px);
+ mask-image:linear-gradient(90deg,transparent,#000 65%);pointer-events:none
+}
+#ffD .nx-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#fff2 50%,transparent 70%);transform:translateX(-110%)}
+#ffD .nx-id{display:flex;gap:11px;align-items:center;font-size:14px;min-width:0;grid-column:1/-1}
+#ffD .nx-id strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:white}
+#ffD .nx-logo{flex:none;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #ffffff38}
+#ffD .nx-money{font-size:clamp(19px,6cqi,26px);font-weight:800;letter-spacing:-.035em;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#ffD .nx-flip{display:flex;align-items:center;align-self:center;gap:6px;grid-column:2;justify-self:end;font-weight:600;font-size:12px}
+#ffD .nx-reverse{transform:rotateX(180deg) translateZ(.5px);background:linear-gradient(115deg,var(--base) 25%,var(--glow))}
+#ffD .nx-reverse .nx-id{justify-content:space-between}
+#ffD .nx-flows{display:grid;grid-template-columns:1fr 1fr;font-size:12px;gap:8px}
+#ffD .nx-flows b{display:block;font-size:clamp(13px,4cqi,18px);color:white;overflow-wrap:anywhere;margin-top:3px}
+@container(max-width:310px){
+ #ffD .nx-face{padding:14px}
+ #ffD .nx-flip{font-size:0;gap:0}
+ #ffD .nx-id{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #ffD .nx-bank{animation:nxDeal 290ms calc(var(--order)*45ms) backwards;transition:scale 150ms}
+ #ffD .nx-bank:active{scale:.97}
+ #ffD .nx-bank:is(:hover,:focus-visible) .nx-face::after{transform:translateX(110%);transition:transform 350ms}
+ @keyframes nxDeal{from{opacity:0;transform:translateY(15px) rotate(-1.5deg)}}
+}
+@media(prefers-reduced-motion:reduce){#ffD .nx-turn{transition:none}}
+#ffD .nx-face:not(.nx-reverse){grid-template-columns:minmax(0,1fr) auto}
+#ffD .nx-face .nx-id{grid-row:1;grid-column:1/-1}
+#ffD .nx-money{grid-area:2/1}
+#ffD .nx-flip{grid-area:2/2}
+#ffD .nx-logo{display:flex}
+#ffD .nx-face{transition:visibility 0s 160ms}
+#ffD .nx-face[aria-hidden=true]{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#ffD .nx-face{transition:none}}
+
+@media(prefers-reduced-motion:no-preference){
+ #ffD .nx-wallet + .ctot{animation:nxIn 260ms 150ms backwards}
+ #ffD .nx-wallet ~ .ba button{transition:transform 160ms,box-shadow 180ms}
+ #ffD .nx-wallet ~ .ba button:hover{transform:translateY(-2px);box-shadow:0 6px 16px -9px #18284572}
+ #ffD .nx-wallet ~ .ba button:active{transform:scale(.96)}
+}

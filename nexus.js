@@ -109,3 +109,33 @@
     if(active)requestAnimationFrame(()=>document.querySelector('#ffTop nav button.on')?.scrollIntoView({inline:'nearest',block:'nearest'}));
   });
 })();
+
+(() => {
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  function reset(card){
+    card.style.removeProperty('--pitch');
+    card.style.removeProperty('--yaw');
+  }
+  document.addEventListener('pointermove',event=>{
+    if(event.pointerType!=='mouse'||reduced.matches)return;
+    const card=event.target.closest('.nx-bank');
+    if(!card)return;
+    const box=card.getBoundingClientRect();
+    card.style.setProperty('--pitch',(0.5-(event.clientY-box.top)/box.height)*9+'deg');
+    card.style.setProperty('--yaw',((event.clientX-box.left)/box.width-0.5)*8+'deg');
+  },{passive:true});
+  document.addEventListener('pointerout',event=>{
+    const card=event.target.closest('.nx-bank');
+    if(card&&!card.contains(event.relatedTarget))reset(card);
+  });
+  document.addEventListener('click',event=>{
+    const card=event.target.closest('.nx-bank');
+    if(!card)return;
+    reset(card);
+    const flipped=card.getAttribute('aria-pressed')!=='true';
+    card.setAttribute('aria-pressed',String(flipped));
+    card.querySelector('.nx-reverse').setAttribute('aria-hidden',String(!flipped));
+    card.querySelector('.nx-face').setAttribute('aria-hidden',String(flipped));
+    card.title=flipped?'Voltar ao saldo':'Virar cartão';
+  });
+})();
