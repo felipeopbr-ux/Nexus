@@ -19,3 +19,4 @@ No Safari, use Compartilhar e Adicionar à Tela de Início. A barra inferior ofe
 - O manifesto e os ícones definem o atalho. sw.js apenas retira o cache legado.
 - O cliente Supabase está incluído em supabase.js. O manifesto npm registra a versão para alertas do Dependabot. Ao atualizar a versão, rode npm ci --ignore-scripts, atualize o bundle UMD preservando a licença e confira o diff.
 - O Pages publica a raiz da branch main. Teste login, gravação, conflitos e falha de rede em ambiente isolado antes de publicar. Nunca use dados reais em testes automatizados.
+- Após editar nexus.css ou nexus.js, execute node version-assets.cjs e inclua index.html no commit. Antes de publicar, valide com node version-assets.cjs --check.
