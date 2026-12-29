@@ -1234,7 +1234,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 :where(.nx-flows b){display:block}
 :where(.nx-face[aria-hidden="true"]){visibility:hidden}
 </style>
-<link rel="stylesheet" href="./nexus.css?v=70179ec2c3d5">
+<link rel="stylesheet" href="./nexus.css?v=9d8c5d316d11">
 </head>
 <body class="bg-dark-bg text-gray-100 min-h-screen flex flex-col md:flex-row antialiased selection:bg-gold-500 selection:text-black"><div id="waiting" role="status"><span class="nx-loader"></span>Carregando Nexus…<button onclick="location.reload()">Recarregar</button></div>
     <!-- Mobile Header -->
@@ -8033,7 +8033,7 @@ var MORE=[['fxnw','Patrimônio','tab'],['fxcr','Cripto','tab'],['settings','Conf
 function cur(){var t=document.querySelector('[id^="tab-"]:not(.hidden)');var a=[].slice.call(document.querySelectorAll('main > [id^="tab-"]')).filter(function(e){return e.offsetParent!==null&&!e.classList.contains('hidden')})[0];return a?a.id.slice(4):'dashboard'}
 function top(){var el=$('ffTop');if(!el){el=document.createElement('header');el.id='ffTop';document.body.insertBefore(el,document.body.firstChild)}
 var nm=(typeof appState!=='undefined'&&appState.settings&&appState.settings.name)||'Visitante',ini=(nm.trim()[0]||'F').toUpperCase(),c=cur();
-el.innerHTML='<button class="lo" onclick="switchTab(\'dashboard\')"><i>'+(($('brandLogo')||{}).innerHTML||'F')+'</i>Nexus</button><nav>'+NAV.map(function(n){return '<button type="button" data-t="'+n[0]+'" class="'+(n[0]===c?'on':'')+'">'+n[1]+'</button>'}).join('')+'</nav><div class="rt"><button class="ib" id="ffTs" aria-label="Buscar">'+IC.s+'</button><button class="ib" id="ffTb" aria-label="Notificações">'+IC.b+'</button><div class="mo"><button class="pf" id="ffTp"><i>'+E(ini)+'</i><span>'+E(nm.split(' ')[0])+'</span>'+IC.c.replace('<svg','<svg style="width:.9rem;height:.9rem"')+'</button><div class="mm" id="ffTm">'+MORE.map(function(m){return '<button type="button" data-m="'+m[0]+'" data-k="'+m[2]+'">'+m[1]+'</button>'}).join('')+'</div></div></div>';
+el.innerHTML='<button class="lo" onclick="switchTab(\'dashboard\')"><i>'+(($('brandLogo')||{}).innerHTML||'F')+'</i>Nexus</button><nav>'+NAV.map(function(n){return '<button type="button" data-t="'+n[0]+'" aria-current="'+(n[0]===c?'page':'false')+'" class="'+(n[0]===c?'on':'')+'">'+n[1]+'</button>'}).join('')+'</nav><div class="rt"><button class="ib" id="ffTs" aria-label="Buscar">'+IC.s+'</button><button class="ib" id="ffTb" aria-label="Notificações">'+IC.b+'</button><div class="mo"><button class="pf" id="ffTp"><i>'+E(ini)+'</i><span>'+E(nm.split(' ')[0])+'</span>'+IC.c.replace('<svg','<svg style="width:.9rem;height:.9rem"')+'</button><div class="mm" id="ffTm">'+MORE.map(function(m){return '<button type="button" data-m="'+m[0]+'" data-k="'+m[2]+'">'+m[1]+'</button>'}).join('')+'</div></div></div>';
 el.onclick=function(e){var b=e.target.closest('button');if(!b)return;var t=b.dataset.t,m=b.dataset.m;
 if(t){switchTab(t);return}
 if(m){$('ffTm').classList.remove('on');if(b.dataset.k==='tab')switchTab(m);else{var x=$(m);if(x)x.click()}return}
@@ -8056,6 +8056,7 @@ function annual(year){
  }
  return months;
 }
+let flowMode='bars';
 function chart(months,selected){
  const max=Math.max(0,...months.flat());
  const limit=nice(max||1);
@@ -8063,22 +8064,29 @@ function chart(months,selected){
  const money=months[selected];
  const bars=months.map((pair,m)=>`
  <div class="nx-month" data-index="${m}" data-active="${m===selected}">
+   ${pair.map((v,i)=>`<i class="nx-point nx-series-${i}" style="bottom:${100*v/limit}%"></i>`).join('')}
    <div class="nx-columns">${pair.map((v,i)=>`<i class="nx-series-${i}" style="height:${Math.max(0,100*v/limit)}%;animation-delay:${m*8}ms"></i>`).join('')}</div>
    <span>${MS[m]}</span><small>${MS[m].slice(0,1)}</small>
  </div>`).join('');
- return `<section class="nx-annual" aria-label="Movimentação mensal">
-  <div class="nx-caption"><strong>Fluxo mensal</strong><div class="nx-step">
+ return `<section class="nx-annual" data-mode="${flowMode}" aria-label="Movimentação mensal">
+  <div class="nx-caption"><strong>Fluxo mensal</strong>
+   ${max?`<div class="nx-modes" role="group" aria-label="Visualização do fluxo">
+   <button type="button" data-mode="bars" aria-label="Barras" title="Barras"><svg viewBox="0 0 24 24"><path d="M5 19V9m7 10V4m7 15v-7"/></svg></button>
+   <button type="button" data-mode="lines" aria-label="Linhas" title="Linhas"><svg viewBox="0 0 24 24"><path d="m3 17 6-8 5 4 7-9"/></svg></button></div>`:''}<div class="nx-step">
    <button type="button" aria-label="Mês anterior do gráfico" data-step="-1">‹</button>
    <output>${MS[selected]}</output>
    <button type="button" aria-label="Próximo mês do gráfico" data-step="1">›</button>
   </div></div>
   <div class="nx-totals" aria-live="polite">${['Entradas','Gastos'].map((name,i)=>`<div><span><i class="nx-series-${i}"></i>${name}</span><b class="acc-val">${$$(money[i])}</b></div>`).join('')}</div>
-  ${max? `<div class="nx-plot" aria-hidden="true">
+  ${max? `<div class="nx-plot" tabindex="0" role="slider" aria-label="Mês do fluxo" aria-valuemin="1" aria-valuemax="12" aria-valuenow="${selected+1}" aria-valuetext="${MS[selected]}">
+   <svg class="nx-lines" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+    ${[0,1].map(i=>`<polyline points="${months.map((pair,m)=>[(m+.5)*100,200-200*pair[i]/limit].join(',')).join(' ')}" vector-effect="non-scaling-stroke" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="${i?'#ffaf73':'#70e7df'}"/>`).join('')}
+   </svg>
    ${[0,1,2,3,4].map(k=>`<div class="nx-tick" style="bottom:${k*25}%"><span>${compact.format(limit*k/4)}</span></div>`).join('')}
    ${bars}</div>`:'<p class="nx-none">O gráfico aparece após o primeiro lançamento do ano.</p>'}
  </section>`;
 }
-function wire(months,selected){
+function wire(months,selected,year,transactions){
  const root=document.querySelector('#ffD .nx-annual');
  if(!root)return;
  const nodes=[...root.querySelectorAll('.nx-month')];
@@ -8088,6 +8096,8 @@ function wire(months,selected){
    if(m===selected||!months[m])return;
    if(nodes.length){nodes[selected].dataset.active='false';nodes[m].dataset.active='true'}
    selected=m;output.textContent=MS[m];
+   plot?.setAttribute('aria-valuenow',m+1);
+   plot?.setAttribute('aria-valuetext',MS[m]);
    values.forEach((node,i)=>{node.textContent=$$(months[m][i])});
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
      root.querySelector('.nx-totals').animate?.([{opacity:.5,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});
@@ -8095,12 +8105,31 @@ function wire(months,selected){
  root.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>choose((selected+Number(btn.dataset.step)+12)%12));
  const plot=root.querySelector('.nx-plot');
  if(!plot)return;
+ const details=document.createElement('button');
+ details.className='nx-inspect';
+ details.type='button';
+ details.setAttribute('aria-haspopup','dialog');
+ details.textContent='Ver lançamentos do mês  →';
+ details.onclick=()=>window.nexusMonth?.(year+'-'+pad(selected+1),transactions);
+ root.append(details);
+ const modes=root.querySelectorAll('button[data-mode]');
+ function change(mode){
+   root.dataset.mode=flowMode=mode;
+   modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ }
+ modes.forEach(b=>b.onclick=()=>change(b.dataset.mode));
+ change(flowMode);
+ plot.onkeydown=e=>{
+   const next={ArrowRight:selected+1,ArrowUp:selected+1,ArrowLeft:selected-1,ArrowDown:selected-1,Home:0,End:11};
+   if(!Object.hasOwn(next,e.key))return;
+   e.preventDefault();choose(Math.max(0,Math.min(11,next[e.key])));
+ };
  function inspect(e){
    const rect=plot.getBoundingClientRect();
    choose(Math.max(0,Math.min(11,Math.floor((e.clientX-rect.left)*12/rect.width))));
  }
- plot.addEventListener('pointerdown',inspect);
- plot.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)inspect(e)});
+ plot.addEventListener('pointerdown',e=>{if(e.button===0)inspect(e)});
+ plot.addEventListener('pointermove',e=>{if(e.buttons===1)inspect(e)});
 }
 function ico(c,t){var m;try{m=catMeta(c,t)}catch(e){m=null}return m&&m[1]?'<i class="fa-'+(m[0]||'solid')+' fa-'+m[1]+'"></i>':E((c||'?')[0].toUpperCase())}
 function when(d){var t=new Date(),k=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()),y=new Date(t.getTime()-864e5),ky=y.getFullYear()+'-'+pad(y.getMonth()+1)+'-'+pad(y.getDate());return d===k?'Hoje':d===ky?'Ontem':d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4)}
@@ -8148,13 +8177,13 @@ dt2=function(v,inv){if(v==null)return '<em class="mu">sem base anterior</em>';va
 sv=ci-ce,rate=ci>0?sv/ci*100:null,
 months=annual(r.y),sig=JSON.stringify([months,nmU,big,nm,ci,ce,pi,pe,pc,yr,ks.map(function(k){return[k,cat[k]]}),rec.map(function(t){return [t.id,t.desc,t.amount,t.date,t.category,t.type]}),(appState.accounts||[]).map(function(a){return[a.id,N(accBalance(a))]}),r,Math.round(w/40),document.documentElement.dataset.accent,document.documentElement.dataset.theme,document.body.classList.contains('hide-vals')]);
 if(el.dataset.s===sig)return;el.dataset.s=sig;
-var h='<div class="gr"><h2>Bem-vindo de volta, '+E(nmU)+'!</h2><p>Seu resumo financeiro de '+MS[r.m].toLowerCase()+'.</p></div><div class="nx-tools"><button class="sr" id="ffDs">'+IC.s+'Pesquisar no app<kbd>Ctrl K</kbd></button><button type="button" class="nx-add" onclick="quickAdd()" aria-keyshortcuts="n">+ Novo lançamento <kbd>N</kbd></button></div>';
+var h='<div class="gr"><h2>Olá, '+E(nmU)+'!</h2><p>Visão geral · '+MNF[r.m]+' de '+r.y+'</p></div><div class="nx-tools"><button class="sr" id="ffDs">'+IC.s+'Pesquisar no app<kbd>Ctrl K</kbd></button><button type="button" class="nx-add" onclick="quickAdd()" aria-keyshortcuts="n">+ Novo lançamento <kbd>N</kbd></button></div>';
 h+='<div class="r1"><div class="cd or"><div class="tl"><div class="tt">'+IC.g+(b.has?'Saldo em contas':'Resultado do ano')+'</div><span class="pill">Ano '+r.y+'</span></div><div class="bal"><b class="acc-val">'+$$(big)+'</b>'+(pc==null?'':'<span class="pill">'+(pc>=0?'▲ +':'▼ −')+Math.abs(pc).toFixed(2).replace('.',',')+'% no mês</span>')+'</div>'+chart(months,r.m)+'</div>';
 h+='<div class="cd or" style="background:rgb(var(--c-card))!important"><div class="tl"><div class="tt">Minhas contas <span class="pill" style="padding:.15rem .5rem">'+(appState.accounts||[]).length+'</span></div><button class="pill" onclick="switchTab(\'accounts\')">'+IC.p+' Adicionar</button></div>'+stack(mk,tx)+'<div class="ba"><button onclick="switchTab(\'incomes\')">'+IC.d+'Depositar</button><button onclick="switchTab(\'expenses\')">'+IC.u+'Sacar</button></div></div></div>';
 h+='<div class="cd ex-card"><div class="ex-top"><div><small>Resumo do mês</small><span class="ex-big">'+MNF[r.m]+' de '+r.y+'</span></div><button type="button" class="ex-eye" aria-label="Ocultar valores" onclick="ffEye()"><i class="fa-solid fa-eye"></i></button></div><div class="ex-kpis"><div class="ex-k"><small>Receitas</small><b class="acc-val">'+$$(ci)+'</b>'+dt2(dl2(ci,pi),false)+'</div><div class="ex-k"><small>Despesas</small><b class="acc-val">'+$$(ce)+'</b>'+dt2(dl2(ce,pe),true)+'</div><div class="ex-k"><small>Economia</small><b class="acc-val">'+$$(sv)+'</b><em class="'+(sv>=0?'up':'dn')+'">'+(sv>=0?'Sobrou no mês':'Acima da receita')+'</em></div><div class="ex-k"><small>Poupança</small><b>'+(rate==null?'—':rate.toFixed(0)+'%')+'</b><div class="ex-bar"><i style="width:'+Math.max(0,Math.min(100,rate==null?0:rate))+'%"></i></div></div></div></div>';
 h+='<div class="r2"><div class="cd"><div class="hd"><h3>Transações recentes</h3><button onclick="switchTab(\'history\')">Ver todas</button></div>'+(rec.length?rec.map(function(t){var c=t.category||'Outros',inc=t.type==='income';return '<div class="tx"><span class="ic" style="background:'+col(c)+'">'+ico(c,t.type)+'</span><div class="m"><b>'+E(t.desc||c)+'</b><small>'+when(t.date)+'</small></div><span class="st">'+E(c)+'</span><span class="am acc-val '+(inc?'p':'n')+'">'+(inc?'+ ':'− ')+$$(N(t.amount))+'</span></div>'}).join(''):'<div class="no">Nenhum lançamento neste período.<br><button class="nx-first" onclick="quickAdd()">Adicionar lançamento</button></div>')+'</div>';
 h+='<div class="cd"><div class="hd"><h3>Despesas por categoria</h3><button onclick="switchTab(\'analysis\')">Ver análises</button></div>'+(ks.length?'<div class="cg">'+ks.slice(0,6).map(function(k){return '<div class="ct" style="--share:'+Math.max(0,Math.min(100,tot?cat[k]/tot*100:0))+'%;--tone:'+col(k)+'"><span class="ic" style="background:'+col(k)+'">'+ico(k,'expense')+'</span><div><span>'+E(k)+'</span><b class="acc-val">'+$$(cat[k])+'</b><small>'+(tot?cat[k]/tot*100:0).toFixed(0)+'% do mês</small></div></div>'}).join('')+'</div>':'<div class="no">Sem despesas em '+MS[r.m].toLowerCase()+'.</div>')+'</div></div>';
-el.innerHTML=h;wire(months,r.m);var s=$('ffDs');if(s)s.onclick=function(){var q=document.querySelector('.sk-sbtn');if(q)q.click()};
+el.innerHTML=h;wire(months,r.m,r.y,tx);var s=$('ffDs');if(s)s.onclick=function(){var q=document.querySelector('.sk-sbtn');if(q)q.click()};
 [].forEach.call(document.querySelectorAll('#tab-dashboard .vd-side>*').length?document.querySelectorAll('#tab-dashboard .vd-side>*'):[],function(c){if(/^\s*Minhas contas/i.test(c.textContent))c.classList.add('ffdup')});
 [].forEach.call(document.querySelectorAll('#tab-dashboard .vd-card,#tab-dashboard .vd-grid .bg-dark-card,#tab-dashboard .vd-grid section,#tab-dashboard .vd-grid>*>*'),function(c){var t=(c.querySelector('h3,h2')||{}).textContent||'';if(/Últimas Movimenta|Gastos por Categoria|Minhas contas/i.test(t.trim())&&c!==el&&!c.querySelector('#ffD'))c.classList.add('ffdup')})}
 var _sw=window.switchTab;window.switchTab=function(id){var r=_sw.apply(this,arguments);setTimeout(function(){top();document.body.classList.toggle('ffd-on',cur()==='dashboard')},30);return r};
@@ -9023,5 +9052,5 @@ document.addEventListener('keydown',e=>{
 });
 </script>
 
-<script src="./nexus.js?v=8735cf4c4b78"></script>
+<script src="./nexus.js?v=18151e5a9050"></script>
 </body></html>

@@ -20,3 +20,8 @@ No Safari, use Compartilhar e Adicionar à Tela de Início. A barra inferior ofe
 - O cliente Supabase está incluído em supabase.js. O manifesto npm registra a versão para alertas do Dependabot. Ao atualizar a versão, rode npm ci --ignore-scripts, atualize o bundle UMD preservando a licença e confira o diff.
 - O Pages publica a raiz da branch main. Teste login, gravação, conflitos e falha de rede em ambiente isolado antes de publicar. Nunca use dados reais em testes automatizados.
 - Após editar nexus.css ou nexus.js, execute node version-assets.cjs e inclua index.html no commit. Antes de publicar, valide com node version-assets.cjs --check.
+
+### Interface e fluxo mensal
+- As superfícies usam variáveis CSS compartilhadas em nexus.css. A camada nexusSurface resolve conflitos com regras antigas do HTML. Preserve o tema e o movimento reduzido.
+- Barras e linhas SVG usam a mesma escala e a mesma série anual. A seleção do gráfico é local e independente do filtro global. O diálogo nexusMonth filtra a mesma lista em memória, sem persistência.
+- Antes de publicar, confira os dois modos do gráfico, mês vazio, alternância pelo teclado e filtro por tipo. Valide também node quick-amount.test.cjs e node version-assets.cjs --check.
