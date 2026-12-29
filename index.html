@@ -2716,9 +2716,42 @@ m.className = 'fixed inset-0 bg-black/80 z-50 flex items-center justify-center p
 const chips = T.map((t, i) => `<span class="inline-flex items-center rounded-full bg-dark-bg border border-dark-border text-xs"><button onclick="useTemplate(${i})" class="px-3 py-1.5 text-gray-200">${esc(t.label)}</button><button aria-label="Remover modelo" onclick="delTemplate(${i})" class="pr-2 text-gray-500 hover:text-rose-400">×</button></span>`).join('');
 m.innerHTML = `<div class="bg-dark-card border border-dark-border rounded-2xl p-6 w-full max-w-sm space-y-3"><h3 class="font-bold text-white">Lançamento rápido</h3>${chips ? `<div class="flex flex-wrap gap-2">${chips}</div>` : ''}<textarea id="qPaste" rows="2" placeholder="Cole aqui a mensagem do banco (opcional)" oninput="parsePaste(this.value)" class="${IN}"></textarea><select id="qType" class="${IN}"><option value="expense">Gasto</option><option value="income">Entrada</option></select><input id="qAmt" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="Valor (R$)" class="${IN}"><input id="qDesc" placeholder="Descrição" onchange="const c=suggestCat(this.value,document.getElementById('qType').value); if(c) document.getElementById('qCat').value=c" class="${IN}"><select id="qCat" class="${IN}">${catOpts(P.cat)}</select><select id="qAcc" class="${IN}">${accOpts(P.acc)}</select><div class="grid grid-cols-2 gap-2"><input id="qDate" type="date" value="${localToday()}" class="${IN}" aria-label="Data"><select id="qMeth" class="${IN}" aria-label="Forma de pagamento">${[...document.getElementById('expMethod').options].map(o => `<option>${esc(o.value)}</option>`).join('')}</select></div><label class="flex items-center gap-2 text-xs text-gray-400"><input id="qTpl" type="checkbox"> Salvar como modelo de um toque</label><div class="flex justify-end gap-2"><button onclick="closeTxEdit()" class="px-4 py-2 text-xs rounded-xl bg-dark-border text-gray-300">Cancelar</button><button id="qSave" class="${BTN}">Salvar</button></div></div>`;
 document.body.appendChild(m); document.getElementById('qAmt').focus();
+const valueField=m.querySelector('#qAmt'), description=m.querySelector('#qDesc');
+const feedback=document.createElement('div');
+feedback.id='quickError';
+feedback.setAttribute('role','alert');
+function clearFeedback(){
+  const field=m.querySelector('[aria-describedby="quickError"]');
+  field?.removeAttribute('aria-invalid');
+  field?.removeAttribute('aria-describedby');
+  feedback.remove();
+}
+function showFieldError(field,message){
+  field.after(feedback);
+  feedback.textContent=message;
+  field.setAttribute('aria-invalid','true');
+  field.setAttribute('aria-describedby',feedback.id);
+  field.focus();
+}
+for(const field of [valueField,description]){
+  field.setAttribute('aria-required','true');
+  field.addEventListener('input',()=>{
+    if(field.hasAttribute('aria-invalid')) clearFeedback();
+  });
+}
+valueField.enterKeyHint='next';
+valueField.addEventListener('keydown',event=>{
+  if(event.key==='Enter' && !event.isComposing){
+    event.preventDefault();
+    if(Number.isFinite(quickAmount(valueField.value))) description.focus();
+    else showFieldError(valueField,'Use um valor positivo, como 12,50.');
+  }
+});
 document.getElementById('qSave').onclick = () => {
-const amount = quickAmount(document.getElementById('qAmt').value), desc = document.getElementById('qDesc').value.trim();
-if (!Number.isFinite(amount) || !(amount > 0) || !desc) return showToast('Informe valor e descrição.', 'error');
+clearFeedback();
+const amount=quickAmount(valueField.value), desc=description.value.trim();
+if(!Number.isFinite(amount)) return showFieldError(valueField,'Use um valor positivo, como 12,50.');
+if(!desc) return showFieldError(description,'Descreva o lançamento. Exemplo: Mercado.');
 const type = document.getElementById('qType').value, category = document.getElementById('qCat').value, account = document.getElementById('qAcc').value || undefined;
 appState.transactions.push({ id: uid(), type, desc, amount, category, date: (document.getElementById('qDate').value || localToday()), account, ...(type === 'expense' ? { method: document.getElementById('qMeth').value || 'Pix' } : {}) });
 appState.prefs = { cat: category, acc: account || '' };

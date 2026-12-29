@@ -217,3 +217,15 @@ html body #ffD .ba button:hover{background:rgb(var(--c-hover))}
  html:root body{padding-bottom:0!important}
  html:root body #bottomNav{margin-bottom:max(6px,env(safe-area-inset-bottom,0px))!important;box-shadow:0 7px 18px -8px #0c18324d!important}
 }
+
+#txEditModal #quickError {
+  grid-column:1/-1;
+  margin-top:4px;
+  font-size:14px;
+  line-height:1.35;
+  font-weight:600;
+  color:rgb(var(--c-text));
+  border-inline-start:3px solid #e65b21;
+  padding-inline-start:8px;
+}
+#txEditModal input[aria-invalid="true"] {outline:2px solid #e65b21; outline-offset:1px}
