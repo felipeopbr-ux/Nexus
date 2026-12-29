@@ -34,7 +34,12 @@
       if(!sheet)return;
       const rect=field.getBoundingClientRect(),box=sheet.getBoundingClientRect();
       const limit=Math.min(box.bottom,sheet.querySelector('.nx-actions')?.getBoundingClientRect().top??Infinity);
-      if(rect.bottom>limit-10||rect.top<box.top+10)field.scrollIntoView({block:'center',behavior:'instant'});
+      // Keep the field above the sticky actions without scrolling the page.
+      const gap=Math.max(0,Math.min(10,(limit-box.top-rect.height)/2));
+      const top=box.top+gap, bottom=limit-gap;
+      if(rect.top<top || rect.bottom>bottom){
+        sheet.scrollBy({top:rect.top-top-(bottom-top-rect.height)/2,behavior:'instant'});
+      }
     });
   }
   window.visualViewport?.addEventListener('resize',reveal);

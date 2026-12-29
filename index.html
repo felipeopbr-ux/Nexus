@@ -8841,7 +8841,7 @@ html body :is(.ffd-ov,.fixed.inset-0)>*{max-height:calc(100dvh - 1.5rem);overflo
 </style>
 <script id="ff-m1-js">
 (function(){try{if(!matchMedia('(pointer:coarse)').matches)return;
-document.addEventListener('focusin',function(e){var t=e.target;if(!t||!/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))return;setTimeout(function(){try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},320)});
+document.addEventListener('focusin',function(e){var t=e.target;if(!t||!/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))return;setTimeout(function(){if(document.activeElement!==t||(matchMedia('(max-width:767px),(pointer:coarse)').matches&&t.closest('.nx-panel,.nv-card')))return;try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},320)});
 }catch(_){}})();
 </script>
 <style id="adaptacao">
