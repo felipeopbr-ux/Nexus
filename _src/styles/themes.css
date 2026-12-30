@@ -177,20 +177,12 @@ html:root[data-accent][data-theme] body .cat-chip {
 }
 html:root[data-accent][data-theme]
   body
-  :is(.vd-kpis, .vd-piggy)
+  .vd-kpis
   :is(.text-blue-400, .text-purple-400, .text-gold-500, .text-sky-400) {
   color: rgb(var(--g5)) !important;
 }
 html:root[data-accent][data-theme] body :is(.bg-purple-500, .bg-blue-500, .bg-gold-500\/80) {
   background-color: rgb(var(--g5)) !important;
-}
-html:root[data-accent][data-theme] body .vd-piggy :is([class*='gradient'], [style*='gradient']) {
-  background: rgb(var(--g5) / 0.12) !important;
-  border: 1px solid rgb(var(--g5) / 0.25);
-  box-shadow: none !important;
-}
-html:root[data-accent][data-theme] body .vd-piggy :is([class*='gradient'], [style*='gradient']) * {
-  color: rgb(var(--c-text)) !important;
 }
 html:root[data-accent][data-theme] body .vd-kpis > * :is(.w-8, .w-9, .w-10) {
   background: rgb(var(--g5) / 0.14) !important;

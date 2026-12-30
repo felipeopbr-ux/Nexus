@@ -102,13 +102,13 @@
       .slice(0, 3);
   }
   function ins() {
-    var q = document.querySelector('.vd-quick');
+    var q = document.querySelector('#ffD .r2') || document.querySelector('.vd-main');
     if (!q || typeof appState === 'undefined') return;
     var c = $('ffIns');
     if (!c) {
       c = document.createElement('section');
       c.id = 'ffIns';
-      q.parentNode.insertBefore(c, q.nextSibling);
+      q.append(c);
     }
     var s = stats(),
       f =
@@ -143,7 +143,7 @@
       f(s.avg) +
       '</b><em>' +
       s.left +
-      ' dias restantes</em></div>' +
+      (s.left === 1 ? ' dia restante' : ' dias restantes') + '</em></div>' +
       '<div class="ffi-c ' +
       (df != null && df > 0 ? 'up' : 'dn') +
       '"><small>Projeção de gastos</small><b class="acc-val">' +

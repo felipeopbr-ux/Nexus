@@ -1,55 +1,233 @@
-/* COFRE · ETAPA 5 — Resumo do mês na tela inicial + card de contas em lista */
-html:root {
-  & body.ffd-on .cf-page-head {
-    display: none !important;
+/* Painéis de contas e metas */
+#ffD :is(.nx-accounts, .nx-savings) {
+  --on: var(--on-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--on);
+}
+#ffD .r1 .tl {
+  min-height: 32px;
+  flex-wrap: wrap;
+}
+#ffD .r1 .tt {
+  font-weight: 750;
+  font-size: 0.96rem;
+}
+#ffD :is(.nx-accounts, .nx-savings) .pill {
+  background: var(--brand-soft);
+}
+#ffD .tt .pill {
+  padding: 3px 8px;
+}
+#ffD .ctot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  min-height: 36px;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+#ffD .ctot:hover span {
+  text-decoration: underline;
+}
+#ffD .ctot b {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+#ffD :is(.ba, .nx-open-goals) {
+  margin-top: auto;
+}
+#ffD .nx-savings {
+  container-type: inline-size;
+}
+.nx-saved {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(10px, 4cqi, 18px);
+  border-radius: 15px;
+  background: linear-gradient(112deg, rgb(var(--g5) / 0.14), rgb(var(--g5) / 0.04));
+}
+.nx-dial {
+  width: clamp(56px, 22cqi, 76px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--brand) var(--progress), rgb(var(--g5) / 0.14) 0);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.nx-dial > * {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 12px);
+  aspect-ratio: 1;
+  background: var(--surface);
+  border-radius: 50%;
+}
+.hide-vals .nx-dial {
+  --progress: 0% !important;
+}
+.nx-saved b {
+  display: block;
+  letter-spacing: -0.035em;
+  font-size: clamp(1.1rem, 7cqi, 1.6rem);
+  line-height: 1.35;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.nx-savings small {
+  display: block;
+  color: rgb(var(--c-text) / 0.75);
+  font-size: 0.775rem;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.nx-goals {
+  display: grid;
+  gap: 14px;
+  padding-block: 4px;
+}
+.nx-goal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.nx-goal-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  aspect-ratio: 1;
+  border-radius: 11px;
+  background: var(--brand-soft);
+  color: color-mix(in srgb, var(--brand) 72%, var(--on));
+}
+.nx-goal-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: 0.88rem;
+}
+.nx-goal-title strong {
+  overflow-wrap: anywhere;
+}
+.nx-goal-title b {
+  font-size: 0.8rem;
+}
+.nx-track {
+  margin-top: 6px;
+  height: 5px;
+  border-radius: 10px;
+  background: rgb(var(--g5) / 0.15);
+}
+.nx-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-track i {
+    animation: goal-fill 280ms ease-out backwards;
   }
-  & #ffD .ex-card {
-    padding: 1.25rem 1.35rem;
+  @keyframes goal-fill {
+    from {
+      transform: scaleX(0);
+    }
   }
-  & #ffD .ex-card .ex-kpis {
-    margin-top: 1rem;
+}
+.nx-goal-empty {
+  margin-block: auto;
+  padding-block: 14px;
+  font-size: 0.9rem;
+  color: rgb(var(--c-text) / 0.78);
+}
+@media (pointer: coarse), (max-width: 767px) {
+  #ffD :is(.tl button, .ctot, .ex-eye) {
+    min-height: 44px;
+    min-width: 44px;
   }
-  & #ffD .ex-card .ex-k {
-    background: rgb(var(--cf-surface-2));
-    border: 1px solid rgb(var(--cf-border));
+}
+
+/* Resumo do período */
+#ffD .ex-card {
+  display: grid;
+  gap: 12px;
+}
+#ffD .ex-top {
+  align-items: center;
+}
+#ffD .ex-big {
+  font-size: 1rem;
+}
+#ffD .ex-kpis {
+  gap: 10px;
+}
+#ffD .ex-k {
+  padding: 10px 12px;
+  background: rgb(var(--c-text) / 0.035);
+  border-radius: var(--nx-control);
+}
+@container dashboard (width >= 940px) {
+  #ffD .ex-card {
+    grid-template-columns: minmax(180px, 1fr) 4fr;
+    align-items: center;
+    padding-block: 12px;
   }
-  & #ffD .r1 > .cd.or:last-child {
-    display: flex;
-    flex-direction: column;
+}
+@container dashboard (width < 680px) {
+  #ffD .ex-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  & #ffD .cs {
-    height: auto !important;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    margin: 1rem 0 0.2rem;
+}
+
+/* Leitura secundária */
+#ffD .r2 {
+  align-items: start;
+}
+#ffD #ffIns {
+  grid-column: 1/-1;
+}
+#ffD .ffi-c {
+  overflow-wrap: anywhere;
+}
+@container dashboard (width >= 680px) {
+  #ffD .nx-aside {
+    grid-template-rows: auto 1fr;
   }
-  & #ffD .bk {
-    position: static !important;
-    transform: none !important;
-    opacity: 1 !important;
-    height: auto;
-    min-height: 3.7rem;
-    box-shadow: 0 6px 16px -10px rgb(0 0 0/0.4);
+  #ffD .nx-aside > :first-child {
+    grid-row: 1/3;
   }
-  & #ffD .ctot {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin: 0.8rem 0.2rem 1rem;
-    color: var(--on);
+  #ffD .nx-aside #ffIns {
+    grid-column: 2;
   }
-  & #ffD .ctot span {
-    font-size: 0.8rem;
-    font-weight: 700;
-    opacity: 0.92;
+  #ffD .r2:not(.nx-aside) .ffi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  & #ffD .ctot b {
-    font-size: 1.2rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-  & #ffD .r1 > .cd.or:last-child .ba {
-    margin-top: auto;
-  }
+}
+.nx-comparison {
+  order: 5;
+  margin-top: var(--space-grid);
+}
+.nx-comparison summary {
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--on-surface);
+  cursor: pointer;
+  padding-block: 12px;
+  min-height: 44px;
+}
+.nx-comparison .vd-flow > :first-child {
+  flex-wrap: wrap;
+  gap: 12px;
 }

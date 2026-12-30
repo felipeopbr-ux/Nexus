@@ -347,6 +347,37 @@
       ky = y.getFullYear() + '-' + pad(y.getMonth() + 1) + '-' + pad(y.getDate());
     return d === k ? 'Hoje' : d === ky ? 'Ontem' : d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
   }
+  function savingsPanel(goals) {
+    const { totalPiggy, target, goalsPct } = savingsOverview(goals);
+    const highlights = [...goals].sort((a, b) => N(b.amount) - N(a.amount)).slice(0, 3);
+    const rows = highlights
+      .map((p) => {
+        const amount = N(p.amount);
+        const limit = N(p.target);
+        const pct = limit > 0 ? Math.max(0, Math.min(100, Math.round((amount / limit) * 100))) : null;
+        const icon = /^fa-[a-z0-9-]+$/.test(p.icon) ? p.icon : 'fa-piggy-bank';
+        return `<li class="nx-goal">
+        <span class="nx-goal-icon" aria-hidden="true"><i class="fa-solid ${icon}"></i></span>
+        <div><div class="nx-goal-title"><strong>${E(p.name || 'Cofrinho')}</strong>
+        ${pct === null ? '' : `<b class="acc-val">${pct}%</b>`}</div>
+        <small class="acc-val">${$$(amount)}${limit > 0 ? ' de ' + $$(limit) : ''}</small>
+        ${pct === null ? '' : `<div class="nx-track acc-val" aria-hidden="true"><i style="width:${pct}%"></i></div>`}</div>
+      </li>`;
+      })
+      .join('');
+    return `<section class="cd nx-savings" aria-labelledby="nxSavingsTitle">
+      <div class="tl"><h3 class="tt" id="nxSavingsTitle">Saldo em cofrinhos <span class="pill">${goals.length}</span></h3></div>
+      <div class="nx-saved">
+        <div class="nx-dial" style="--progress:${Math.max(0, goalsPct)}%">
+          ${target > 0 ? `<strong class="acc-val">${goalsPct}%</strong>` : '<i class="fa-solid fa-piggy-bank" aria-hidden="true"></i>'}
+        </div>
+        <div><small>Total guardado</small><b class="acc-val">${$$(totalPiggy)}</b>
+        ${target > 0 ? `<small class="acc-val">Meta de ${$$(target)}</small>` : ''}</div>
+      </div>
+      ${rows ? `<ul class="nx-goals">${rows}</ul>` : '<p class="nx-goal-empty">Crie um cofrinho para acompanhar sua primeira meta.</p>'}
+      <button type="button" class="nx-open-goals" onclick="switchTab('piggybanks')">${goals.length ? 'Ver cofrinhos' : 'Abrir cofrinhos'} <span aria-hidden="true">→</span></button>
+    </section>`;
+  }
   function stack(balances, total, flow, month) {
     const all = appState.accounts || [];
     const ac = all
@@ -367,11 +398,11 @@
             ? 'iris'
             : 'plum'
           : ['ink', 'sea', 'iris', 'plum'][i % 4];
-      const logo = window.logoHTML?.(a, 36) || name[0];
+      const logo = window.logoHTML?.(a, 32) || name[0];
       h +=
-        '<button type="button" class="nx-bank ' +
+        '<div class="nx-account"><button type="button" class="nx-bank ' +
         theme +
-        '" aria-pressed="false" title="Virar cartão" style="--order:' +
+        '" aria-pressed="false" title="Virar cartão para ver o movimento do mês" style="--order:' +
         i +
         '">' +
         '<span class="nx-turn"><span class="nx-face">' +
@@ -383,7 +414,7 @@
         '<span class="nx-money acc-val">' +
         $$(balances.get(a)) +
         '</span>' +
-        '<span class="nx-flip">Movimento <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8 8 0 1 0 0 6M20 3v6h-6"/></svg></span></span>' +
+        '<span class="nx-flip"><span>Movimento</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8 8 0 1 0 0 6M20 3v6h-6"/></svg></span></span>' +
         '<span class="nx-face nx-reverse" aria-hidden="true"><span class="nx-id"><strong>' +
         name +
         '</strong><span>' +
@@ -393,21 +424,23 @@
         $$(totals.income) +
         '</b></span><span>↗ Gastos<b class="acc-val">' +
         $$(totals.expense) +
-        '</b></span></span></span></span></button>';
+        '</b></span></span></span></span></button>' +
+        '<button type="button" class="nx-statement" data-account="' +
+        E(a.id) +
+        '" aria-label="Abrir extrato de ' +
+        name +
+        '" title="Abrir extrato"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button></div>';
     });
-    if (all.length > ac.length)
-      h +=
-        '<button type="button" class="pill" onclick="switchTab(\'accounts\')">Ver todas as ' +
-        all.length +
-        ' contas →</button>';
     return (
       h +
-      '</div><div class="ctot"><span>Total em ' +
+      '</div><button type="button" class="ctot" onclick="switchTab(\'accounts\')"><span>' +
+      (all.length > ac.length ? 'Ver todas as ' : 'Total em ') +
       all.length +
       (all.length === 1 ? ' conta' : ' contas') +
+      ' →' +
       '</span><b class="acc-val">' +
       $$(total) +
-      '</b></div>'
+      '</b></button>'
     );
   }
   let lastSignature,
@@ -482,7 +515,9 @@
       },
       sv = ci - ce,
       rate = ci > 0 ? (sv / ci) * 100 : null,
+      goals = appState.piggybanks || [],
       sig = JSON.stringify([
+        goals.map((p) => [p.id, p.name, p.icon, p.amount, p.target]),
         months,
         nmU,
         big,
@@ -542,7 +577,7 @@
       chart(months, r.m) +
       '</div>';
     h +=
-      '<div class="cd or nx-accounts"><div class="tl"><div class="tt">Minhas contas <span class="pill" style="padding:.15rem .5rem">' +
+      '<div class="cd nx-accounts"><div class="tl"><div class="tt">Minhas contas <span class="pill">' +
       (appState.accounts || []).length +
       '</span></div><button class="pill" onclick="acGo()">' +
       IC.p +
@@ -552,7 +587,9 @@
       IC.d +
       'Depositar</button><button onclick="switchTab(\'expenses\')">' +
       IC.u +
-      'Sacar</button></div></div></div>';
+      'Sacar</button></div></div>' +
+      savingsPanel(goals) +
+      '</div>';
     h +=
       '<div class="cd ex-card"><div class="ex-top"><div><small>Resumo do mês</small><span class="ex-big">' +
       MNF[r.m] +
@@ -578,7 +615,9 @@
       Math.max(0, Math.min(100, rate == null ? 0 : rate)) +
       '%"></i></div></div></div></div>';
     h +=
-      '<div class="r2"><div class="cd"><div class="hd"><h3>Transações recentes</h3><button onclick="switchTab(\'history\')">Ver todas</button></div>' +
+      '<div class="r2' +
+      (ks.length <= 3 && rec.length >= 4 ? ' nx-aside' : '') +
+      '"><div class="cd"><div class="hd"><h3>Transações recentes</h3><button onclick="switchTab(\'history\')">Ver todas</button></div>' +
       (rec.length
         ? rec
             .map(function (t) {
@@ -635,7 +674,17 @@
           '</div>'
         : '<div class="no">Sem despesas em ' + MS[r.m].toLowerCase() + '.</div>') +
       '</div></div>';
+    const insights = $('ffIns');
     el.innerHTML = h;
+    if (insights) el.querySelector('.r2').append(insights);
+    for (const button of el.querySelectorAll('.nx-statement')) {
+      button.onclick = () => {
+        const account = appState.accounts.find((a) => String(a.id) === button.dataset.account);
+        if (!account) return;
+        window._accSel = account.id;
+        switchTab('accounts');
+      };
+    }
     wire(months, r.m, r.y);
     lastSignature = sig;
     lastLogos = logos;

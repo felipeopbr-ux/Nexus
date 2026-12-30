@@ -108,12 +108,12 @@ n><button aria-label="Excluir" onclick="deleteTransaction('${t.id}')" class="tex
 </td>
 `;tbody.appendChild(tr)})};function getFilteredTransactions(){const m=document.getElementById("filterMonth").value;const y=document.getElementById("filterYear").
 value;return appState.transactions.filter(t=>{if(!t.date)return true;const d=new Date(t.date+"T00:00:00");const matchYear=d.getFullYear().toString()===y.toString();
-const matchMonth=m==="all"||d.getMonth().toString()===m.toString();return matchYear&&matchMonth})}function updateDashboard(){try{renderIncomesTable();renderExpensesTable();
-renderHistoryTable()}catch(_){}const filtered=getFilteredTransactions();const periodIncome=filtered.filter(t=>t.type==="income").reduce((a,b)=>a+b.amount,0);const periodExpense=filtered.
-filter(t=>t.type==="expense").reduce((a,b)=>a+b.amount,0);const totalPiggy=appState.piggybanks.reduce((a,b)=>a+(Number(b.amount)||0),0);const periodLiquidBalance=periodIncome-
-periodExpense;const totalGoalTarget=appState.piggybanks.reduce((a,b)=>a+(Number(b.target)||0),0);const totalGoalCurrent=appState.piggybanks.reduce((a,b)=>a+(Number(
-b.amount)||0),0);const goalsPct=totalGoalTarget>0?Math.min(100,Math.round(totalGoalCurrent/totalGoalTarget*100)):0;const selectedMonth=document.getElementById("\
-filterMonth").value;const selectedYear=Number(document.getElementById("filterYear").value);const currentYear=new Date().getFullYear();const periodPiggy=selectedYear===
+const matchMonth=m==="all"||d.getMonth().toString()===m.toString();return matchYear&&matchMonth})}function savingsOverview(goals){const totalPiggy=goals.reduce(
+(sum,p)=>sum+(Number(p.amount)||0),0);const target=goals.reduce((sum,p)=>sum+(Number(p.target)||0),0);const goalsPct=target>0?Math.min(100,Math.round(totalPiggy/
+target*100)):0;return{totalPiggy,target,goalsPct}}function updateDashboard(){try{renderIncomesTable();renderExpensesTable();renderHistoryTable()}catch(_){}const filtered=getFilteredTransactions();
+const periodIncome=filtered.filter(t=>t.type==="income").reduce((a,b)=>a+b.amount,0);const periodExpense=filtered.filter(t=>t.type==="expense").reduce((a,b)=>a+
+b.amount,0);const{totalPiggy,goalsPct}=savingsOverview(appState.piggybanks);const periodLiquidBalance=periodIncome-periodExpense;const selectedMonth=document.getElementById(
+"filterMonth").value;const selectedYear=Number(document.getElementById("filterYear").value);const currentYear=new Date().getFullYear();const periodPiggy=selectedYear===
 currentYear&&(selectedMonth==="all"||Number(selectedMonth)===new Date().getMonth())?totalPiggy:selectedMonth==="all"?getPiggyBalanceAtEndOfMonth(selectedYear,11):
 getPiggyBalanceAtEndOfMonth(selectedYear,Number(selectedMonth));document.getElementById("dashTotalBalance").textContent=formatCurr(periodLiquidBalance);const allBal=appState.
 transactions.reduce((a,t)=>a+(t.type==="income"?1:-1)*t.amount,0);let ac=document.getElementById("dashAccum");if(!ac){ac=document.createElement("p");ac.id="dash\

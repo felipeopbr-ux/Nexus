@@ -9,6 +9,12 @@ function getFilteredTransactions() {
     return matchYear && matchMonth;
   });
 }
+function savingsOverview(goals) {
+  const totalPiggy = goals.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const target = goals.reduce((sum, p) => sum + (Number(p.target) || 0), 0);
+  const goalsPct = target > 0 ? Math.min(100, Math.round((totalPiggy / target) * 100)) : 0;
+  return { totalPiggy, target, goalsPct };
+}
 function updateDashboard() {
   try {
     renderIncomesTable();
@@ -18,12 +24,8 @@ function updateDashboard() {
   const filtered = getFilteredTransactions();
   const periodIncome = filtered.filter((t) => t.type === 'income').reduce((a, b) => a + b.amount, 0);
   const periodExpense = filtered.filter((t) => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-  const totalPiggy = appState.piggybanks.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+  const { totalPiggy, goalsPct } = savingsOverview(appState.piggybanks);
   const periodLiquidBalance = periodIncome - periodExpense;
-  const totalGoalTarget = appState.piggybanks.reduce((a, b) => a + (Number(b.target) || 0), 0);
-  const totalGoalCurrent = appState.piggybanks.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-  const goalsPct =
-    totalGoalTarget > 0 ? Math.min(100, Math.round((totalGoalCurrent / totalGoalTarget) * 100)) : 0;
   const selectedMonth = document.getElementById('filterMonth').value;
   const selectedYear = Number(document.getElementById('filterYear').value);
   const currentYear = new Date().getFullYear();

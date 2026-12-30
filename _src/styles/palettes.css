@@ -144,8 +144,8 @@ html[data-theme='dark'] {
   --subtle: rgb(var(--muted));
   --brand: rgb(var(--g5));
   --brand-soft: rgb(var(--g5)/0.105);
-  --space-panel: clamp(16px, 2vw, 26px);
-  --space-grid: clamp(14px, 1.4vw, 22px);
+  --space-panel: clamp(16px, 1.4vw, 22px);
+  --space-grid: clamp(14px, 1.2vw, 18px);
   --nx-radius: 20px;
   --nx-control: 12px;
   --nx-edge: 1px solid rgb(var(--c-border)/0.84);
@@ -155,7 +155,7 @@ html[data-theme='dark'] {
     linear-gradient(122deg, #101829 2%, rgb(var(--ink)) 95%);
 }
 html[data-compact] {
-  --space-panel: 16px;
+  --space-panel: 14px;
   --space-grid: 12px;
 }
 html[data-accent='mono'] {

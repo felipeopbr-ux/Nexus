@@ -286,14 +286,14 @@ html:root {
   }
 
   /* 9 · BARRAS DE PROGRESSO (.cf-progress > .cf-progress__bar) */
-  & :is(.cf-progress, .vd-bar) {
+  & .cf-progress {
     display: block;
     height: 8px;
     border-radius: var(--cf-r-pill);
     background: rgb(var(--cf-border));
     overflow: hidden;
   }
-  & :is(.cf-progress__bar, .vd-bar u, #dashGoalsProgressBar) {
+  & :is(.cf-progress__bar, #dashGoalsProgressBar) {
     display: block;
     height: 100%;
     border-radius: inherit;
@@ -343,7 +343,7 @@ html:root {
     font-size: 0.8125rem;
     color: rgb(var(--cf-text-soft));
   }
-  & :is(.cf-empty, .vd-empty) {
+  & .cf-empty {
     display: flex;
     flex-direction: column;
     align-items: center;

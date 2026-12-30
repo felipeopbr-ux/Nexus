@@ -163,6 +163,29 @@ for (const engine of ['chromium', 'webkit'])
     await saved();
     assert.equal(row.conteudo.piggyLogs.length, 0);
     await tab('dashboard');
+    const panels = await p
+      .locator('#ffD .r1 > .cd')
+      .evaluateAll((cards) =>
+        cards.map((card) => [
+          Math.round(card.getBoundingClientRect().top),
+          card.scrollWidth - card.clientWidth
+        ])
+      );
+    assert.equal(panels.length, 3);
+    assert.ok(panels.every(([, overflow]) => overflow <= 1));
+    assert.equal(new Set(panels.map(([top]) => top)).size, engine === 'webkit' ? 3 : 1);
+    assert.equal(await p.locator('.nx-goal-title b').innerText(), '10%');
+    assert.match(await p.locator('.nx-saved b').innerText(), /50,00/);
+    await p.click('.nx-open-goals');
+    assert.ok(await p.locator('#tab-piggybanks').isVisible());
+    await tab('dashboard');
+    await p.click('.nx-statement[data-account="b"]');
+    assert.ok(await p.locator('#tab-accounts').isVisible());
+    assert.equal(await p.evaluate(() => window._accSel), 'b');
+    await tab('dashboard');
+    await p.click('.nx-comparison summary');
+    assert.ok(await p.locator('#barChartCanvas').isVisible());
+    await p.click('.nx-comparison summary');
     await p.locator('.nx-bank').first().click();
     assert.equal(await p.locator('.nx-bank').first().getAttribute('aria-pressed'), 'true');
     await p.click('button[data-mode=lines]');

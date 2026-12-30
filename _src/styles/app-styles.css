@@ -2754,10 +2754,6 @@ html body #tab-dashboard .h-52 {
 .vd-card {
   border-radius: 1.5rem !important;
 }
-.vd-piggy {
-  order: 4;
-  padding: 1.1rem 1.2rem;
-}
 .vd-recent {
   order: 5;
 }
@@ -2770,130 +2766,6 @@ html body #tab-dashboard .h-52 {
 .vd-donut {
   order: 8;
 }
-.vd-h {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.8rem;
-}
-.vd-h h3 {
-  font-size: 1rem;
-  font-weight: 800;
-  color: rgb(var(--c-text));
-}
-.vd-h a,
-.vd-h button {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: rgb(var(--g5));
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-.vd-sum {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.9rem;
-  border-radius: 1.2rem;
-  color: #fff;
-  margin-bottom: 0.8rem;
-  background: linear-gradient(135deg, #0b3b2e, #0e7a56);
-}
-html[data-theme='light'] .vd-sum {
-  background: linear-gradient(135deg, rgb(var(--g6)), rgb(var(--g6)));
-}
-.vd-ring {
-  --p: 0;
-  width: 3.6rem;
-  height: 3.6rem;
-  border-radius: 50%;
-  flex: none;
-  display: grid;
-  place-items: center;
-  background: conic-gradient(#bef264 calc(var(--p) * 1%), rgba(255, 255, 255, 0.2) 0);
-}
-.vd-ring span {
-  width: 2.7rem;
-  height: 2.7rem;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #0b4d38;
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-.vd-sum small {
-  display: block;
-  opacity: 0.8;
-  font-size: 0.72rem;
-}
-.vd-sum b {
-  font-size: 1.2rem;
-}
-.vd-pg {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.2rem;
-  border-top: 1px solid rgb(var(--c-border));
-  cursor: pointer;
-}
-.vd-pgi {
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 0.8rem;
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: rgb(var(--vg) / 0.14);
-  color: rgb(var(--vg));
-}
-.vd-pgm {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-.vd-pgm b {
-  font-size: 0.85rem;
-  color: rgb(var(--c-text));
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.vd-pgm small {
-  font-size: 0.72rem;
-  color: rgb(var(--c-text) / 0.6);
-}
-.vd-bar {
-  display: block;
-  height: 0.35rem;
-  border-radius: 9999px;
-  background: rgb(var(--c-border));
-  overflow: hidden;
-  margin-top: 0.2rem;
-}
-.vd-bar u {
-  display: block;
-  height: 100%;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, rgb(var(--vb)), rgb(var(--vg)));
-}
-.vd-pct {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: rgb(var(--c-text));
-}
-.vd-empty {
-  padding: 0.8rem;
-  text-align: center;
-  font-size: 0.8rem;
-  color: rgb(var(--c-text) / 0.55);
-}
-.hide-vals .vd-pgm small,
-.hide-vals .vd-sum b,
 .hide-vals .vd-chips span {
   filter: blur(7px);
 }
@@ -4146,8 +4018,7 @@ html body #brandLogoM:has(.app-logo-img) {
     height: 2.2rem;
     font-size: 0.85rem;
   }
-  html body #tab-dashboard .vd-acc,
-  html body #tab-dashboard .vd-flow {
+  html body #tab-dashboard .vd-acc {
     display: none !important;
   }
   html body main {
@@ -4175,13 +4046,6 @@ html body #brandLogoM:has(.app-logo-img) {
   }
   html body #tab-dashboard .vd-kpis > div {
     padding: 0.6rem 0.75rem !important;
-  }
-  html body #tab-dashboard .vd-piggy {
-    padding: 0.85rem 1rem;
-  }
-  html body #tab-dashboard .vd-sum {
-    padding: 0.7rem;
-    margin-bottom: 0.5rem;
   }
   html body #tab-dashboard .vd-quick {
     grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -10,7 +10,7 @@ html[data-theme='light']:root:root body input.bg-transparent {
   #tab-dashboard .vd-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 1.25rem !important;
+    gap: var(--space-grid) !important;
     align-items: stretch !important;
   }
   #tab-dashboard .vd-main,
@@ -27,32 +27,18 @@ html[data-theme='light']:root:root body input.bg-transparent {
   #tab-dashboard #ffSug {
     order: 2;
   }
-  #tab-dashboard #ffIns,
-  #tab-dashboard .vd-piggy {
-    grid-column: span 1 !important;
-  }
-  #tab-dashboard #ffIns {
-    order: 3;
-  }
-  #tab-dashboard .vd-piggy {
-    order: 4;
-  }
-  #tab-dashboard .vd-flow {
-    order: 5;
-  }
 }
-#tab-dashboard :is(#ffExec, #ffSug, #ffIns, .vd-piggy, .vd-flow) {
-  border-radius: 1.4rem !important;
-  padding: 1.35rem 1.4rem !important;
+#tab-dashboard :is(#ffExec, #ffSug, #ffIns, .vd-flow) {
+  border-radius: var(--nx-radius) !important;
+  padding: var(--space-panel) !important;
   box-sizing: border-box;
-  height: 100%;
   background: rgb(var(--c-card));
   border: 1px solid rgb(var(--c-border));
   box-shadow:
     0 1px 2px rgb(15 23 42/0.05),
     0 12px 30px -22px rgb(15 23 42/0.28);
 }
-#tab-dashboard :is(#ffExec, #ffSug, #ffIns, .vd-piggy, .vd-flow) :is(h3, h2) {
+#tab-dashboard :is(#ffExec, #ffSug, #ffIns, .vd-flow) :is(h3, h2) {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -61,7 +47,7 @@ html[data-theme='light']:root:root body input.bg-transparent {
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
-#tab-dashboard :is(#ffIns, .vd-piggy, .vd-flow, #ffSug) :is(h3, h2)::before {
+#tab-dashboard :is(#ffIns, .vd-flow, #ffSug) :is(h3, h2)::before {
   font-family: 'Font Awesome 6 Free';
   font-weight: 900;
   font-size: 0.8rem;
@@ -76,9 +62,6 @@ html[data-theme='light']:root:root body input.bg-transparent {
 }
 #tab-dashboard #ffIns h3::before {
   content: '\f0eb';
-}
-#tab-dashboard .vd-piggy h3::before {
-  content: '\f4d3';
 }
 #tab-dashboard .vd-flow h3::before {
   content: '\e0e3';
@@ -107,7 +90,7 @@ html[data-theme='light']:root:root body input.bg-transparent {
 #ffD .r2 > .cd:first-child .hd h3::before {
   content: '\f362';
 }
-#ffD .r2 > .cd:last-child .hd h3::before {
+#ffD .r2 > .cd:nth-child(2) .hd h3::before {
   content: '\f200';
 }
 #ffD .ic i,

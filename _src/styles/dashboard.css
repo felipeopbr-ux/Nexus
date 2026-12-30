@@ -1,3 +1,4 @@
+body.ffd-on .cf-page-head,
 #tab-dashboard .vd-top,
 #tab-dashboard .ffdup {
   display: none !important;
@@ -13,7 +14,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-grid);
-  margin-bottom: 1.25rem;
+  container: dashboard / inline-size;
 }
 @media (min-width: 768px) {
   body.ffd-on div:has(> div > #pageTitle) {
@@ -65,13 +66,27 @@
 }
 #ffD .r1 {
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-grid);
 }
 #ffD .r2 {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: var(--space-grid);
+}
+@container dashboard (width < 1060px) {
+  #ffD .r1 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #ffD .nx-balance {
+    grid-column: 1/-1;
+  }
+}
+@container dashboard (width < 680px) {
+  #ffD .r1,
+  #ffD .r2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 #ffD .cd {
   border-radius: var(--nx-radius);
@@ -90,13 +105,13 @@
   color: var(--on);
   box-shadow: 0 22px 44px -26px rgb(var(--g6) / 0.8);
 }
-#ffD .or .tl {
+#ffD .r1 .tl {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
 }
-#ffD .or .tt {
+#ffD .r1 .tt {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -104,7 +119,7 @@
   font-size: 0.92rem;
   opacity: 0.92;
 }
-#ffD .or .tt svg {
+#ffD .r1 .tt svg {
   width: 1.1rem;
   height: 1.1rem;
 }
@@ -128,7 +143,7 @@
   margin-top: 0.55rem;
 }
 #ffD .bal b {
-  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  font-size: clamp(1.55rem, 2.35vw, 2.1rem);
   font-weight: 800;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
@@ -229,6 +244,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 0.6rem;
 }
+#ffD .nx-open-goals,
 #ffD .ba button {
   height: 2.6rem;
   border-radius: 0.8rem;
@@ -243,6 +259,7 @@
   justify-content: center;
   gap: 0.45rem;
 }
+#ffD .nx-open-goals:hover,
 #ffD .ba button:hover {
   background: color-mix(in srgb, var(--on) 24%, transparent);
 }
@@ -409,13 +426,6 @@
   }
 }
 @media (max-width: 900px) {
-  #ffD .r1,
-  #ffD .r2 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #ffD .cd {
-    padding: 1.1rem;
-  }
   #ffD .am {
     min-width: 0;
   }
