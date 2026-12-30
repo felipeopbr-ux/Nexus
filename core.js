@@ -425,18 +425,22 @@ appState.templates.splice(i,1);saveData();quickAdd()}function initSmart(){appSta
 c","expCategory","expense"]].forEach(([d,c,t])=>document.getElementById(d).addEventListener("change",()=>{const v=suggestCat(document.getElementById(d).value,t),
 sel=document.getElementById(c);if(v&&[...sel.options].some(o=>o.value===v))sel.value=v}));updateDashboard()}const BANK_INI={"Banco do Brasil":"BB","Mercado Pago":"\
 MP","Dinheiro (carteira)":"$","C6 Bank":"C6",Itaú:"It",Nubank:"Nu",Caixa:"CX",Bradesco:"Br",Santander:"St",Inter:"In",PicPay:"Pp"};function logoHTML(a,size=40){
-if(a.logo)return`<img src="${esc(a.logo)}" alt="" style="width:${size}px;height:${size}px" class="rounded-xl object-cover bg-white">`;const ini=BANK_INI[a.name]||
-a.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();const h=(a.color||"#0A84FF").replace("#",""),lum=(parseInt(h.slice(0,2),16)*299+parseInt(
-h.slice(2,4),16)*587+parseInt(h.slice(4,6),16)*114)/1e3;return`<span style="width:${size}px;height:${size}px;background:${esc(a.color)};color:${lum>150?"#111":"\
-#fff"}" class="rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0">${esc(ini)}</span>`}function pickLogo(i){const inp=document.createElement(
-"input");inp.type="file";inp.accept="image/png,image/jpeg,image/webp,image/svg+xml";inp.onchange=()=>{const f=inp.files[0];if(!f)return;const url=URL.createObjectURL(
-f),img=new Image;img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d"),r=Math.max(96/img.width,96/img.height);
-x.fillStyle="#fff";x.fillRect(0,0,96,96);x.drawImage(img,(96-img.width*r)/2,(96-img.height*r)/2,img.width*r,img.height*r);appState.accounts[i].logo=c.toDataURL(
-"image/png");URL.revokeObjectURL(url);saveData();renderAccounts();showToast("Logo atualizado!")};img.onerror=()=>showToast("Não consegui ler essa imagem.","err\
-or");img.src=url};inp.click()}function rmLogo(i){delete appState.accounts[i].logo;saveData();renderAccounts()}function undoDelete(){const t=window._undo;if(!t)return;
-appState.transactions.push(t);window._undo=null;saveData();refreshAll();document.getElementById("toast").classList.add("hidden");showToast("Registro restaurado!")}
-;(function(){const EXP_CATS=["Alimentação","Transporte","Lazer","Compras","Compras Online","Assinaturas","Estudos","Saúde","Família","Contas","Outros"];const INC_CATS=[
-"Salário","YouTube","Serviços Extras","Presentes","Reembolsos","Outros"];const KW={Alimentação:/ifood|restaurante|lanchonete|lanche|padaria|mercado|supermerc|a[çc]ougue|pizza|burger|rappi|a[çc]a[ií]|caf[ée]|sorvete/i,
+const dim=Math.max(16,Math.min(96,Number(size)||40));if(a.logo&&/^data:image\/(png|jpeg|webp);base64,/.test(a.logo))return`<img src="${esc(a.logo)}" alt="" styl\
+e="width:${dim}px;height:${dim}px" class="nx-bank-mark rounded-xl object-cover">`;const name=String(a.name||"Conta").trim();const key=name.toLowerCase();const initials=/nubank/.
+test(key)?"Nu":/mercado pago/.test(key)?"MP":BANK_INI[name]||name.split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase();const color=/^#[0-9a-f]{6}$/i.
+test(a.color||"")?a.color:"#315a9c";const symbol=/mercado pago/.test(key)?'<path d="M7 16l5-4 4 2 4-2 5 4-7 6-5-2-3 1z" fill="none" stroke="white" stroke-width=\
+"1.5" stroke-linejoin="round"/>':/nubank/.test(key)?'<path d="M8 23V13l5 3 5-5 6 3v9" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-\
+linejoin="round"/>':"";return`<span class="nx-bank-mark" aria-hidden="true" style="width:${dim}px;height:${dim}px;--mark:${color}"><svg viewBox="0 0 32 32" widt\
+h="100%" height="100%" focusable="false">${symbol||'<text x="16" y="21" text-anchor="middle" fill="white" font-size="13" font-weight="750" font-family="system-u\
+i,sans-serif">'+esc(initials)+"</text>"}</svg></span>`}function pickLogo(i){const inp=document.createElement("input");inp.type="file";inp.accept="image/png,imag\
+e/jpeg,image/webp,image/svg+xml";inp.onchange=()=>{const f=inp.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image;img.onload=()=>{const c=document.
+createElement("canvas");c.width=c.height=96;const x=c.getContext("2d"),r=Math.max(96/img.width,96/img.height);x.fillStyle="#fff";x.fillRect(0,0,96,96);x.drawImage(
+img,(96-img.width*r)/2,(96-img.height*r)/2,img.width*r,img.height*r);appState.accounts[i].logo=c.toDataURL("image/png");URL.revokeObjectURL(url);saveData();renderAccounts();
+showToast("Logo atualizado!")};img.onerror=()=>showToast("Não consegui ler essa imagem.","error");img.src=url};inp.click()}function rmLogo(i){delete appState.accounts[i].
+logo;saveData();renderAccounts()}function undoDelete(){const t=window._undo;if(!t)return;appState.transactions.push(t);window._undo=null;saveData();refreshAll();
+document.getElementById("toast").classList.add("hidden");showToast("Registro restaurado!")};(function(){const EXP_CATS=["Alimentação","Transporte","Lazer","Co\
+mpras","Compras Online","Assinaturas","Estudos","Saúde","Família","Contas","Outros"];const INC_CATS=["Salário","YouTube","Serviços Extras","Presentes","Reem\
+bolsos","Outros"];const KW={Alimentação:/ifood|restaurante|lanchonete|lanche|padaria|mercado|supermerc|a[çc]ougue|pizza|burger|rappi|a[çc]a[ií]|caf[ée]|sorvete/i,
 Transporte:/uber|99 ?app|99pop|posto |combust|estacionamento|sem parar|ped[áa]gio|metr[ôo]|[ôo]nibus|bilhete/i,Assinaturas:/netflix|spotify|youtube ?premium|prime ?video|disney|hbo|apple\.com|google ?(one|play)|icloud|assinatura/i,
 Lazer:/cinema|ingresso|steam|playstation|xbox|teatro|show /i,Compras:/loja/i,Estudos:/curso|udemy|alura|faculdade|escola|livro/i,Saúde:/farm[áa]cia|farma|drog|rem[ée]dio|m[ée]dic|consulta|cl[ií]nica|dentista|hospital|exame|laborat[óo]rio|plano de sa/i,
 Família:/\bm[ãa]e\b|\bpai\b|irm[ãa]o?|filh[oa]|fam[ií]lia|mesada/i,Contas:/energia|cpfl|enel|[áa]gua|sabesp|internet|vivo|claro|aluguel|condom[íi]nio|boleto|fatura|seguro|iptu|ipva/i};

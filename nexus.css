@@ -1637,3 +1637,33 @@ html body #ffD .nx-annual {
     animation: none !important;
   }
 }
+
+/* Insígnias e movimento compartilhados */
+.nx-bank-mark {
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+  border-radius: 30%;
+  overflow: hidden;
+  background: linear-gradient(145deg, #ffffff42, transparent 48%, #00000030), var(--mark, #315a9c);
+  box-shadow: inset 0 1px 1px #ffffff70, 0 4px 8px -3px #0005;
+}
+.nx-bank-mark svg { display: block; }
+#ffD .nx-bank-mark { transition: transform 240ms cubic-bezier(.2,.75,.2,1); }
+#ffD .nx-bank:is(:hover,:focus-visible) .nx-bank-mark { transform: translateZ(8px) rotate(-5deg); }
+#ffD .nx-face { background:
+  radial-gradient(ellipse at 95% 5%, #ffffff30, transparent 45%),
+  radial-gradient(ellipse at 0 110%, #00000035, transparent 55%),
+  linear-gradient(115deg, var(--base), var(--glow)); }
+.an-chart svg, .nx-chart svg { animation: nx-chart-in 280ms ease-out both; transform-origin: center bottom; }
+@keyframes nx-chart-in { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .an-chart svg, .nx-chart svg { animation: none !important; }
+  #ffD .nx-bank-mark { transition: none !important; transform: none !important; }
+}
+html[data-noanim] .an-chart svg, html[data-noanim] .nx-chart svg { animation: none !important; }
+
+#brandLogo .app-logo-img, #brandLogoM .app-logo-img {
+  background: url('./assets/nexus-mark.svg') center / contain no-repeat;
+}
+#brandLogo, #brandLogoM { background: none !important; box-shadow: none !important; border: 0 !important; }

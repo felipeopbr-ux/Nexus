@@ -64,7 +64,7 @@ var mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
 window.__applyTheme=function(s){
 s=s||{}; var t=s.theme||'dark', h=document.documentElement;
 if(t==='system') t=(mq&&mq.matches)?'light':'dark'; if(t!=='light') t='dark';
-h.setAttribute('data-theme',t); if(!s.skin2){s.accent='mint';s.skin2=1;} if(!s.skin3){s.accent='laranja';s.theme='light';t='light';s.skin3=1;h.setAttribute('data-theme','light');} h.setAttribute('data-accent',s.accent||'mint');
+h.setAttribute('data-theme',t); h.setAttribute('data-accent',s.accent||'laranja');
 if(s.compact) h.setAttribute('data-compact',''); else h.removeAttribute('data-compact');
 if(s.noAnim) h.setAttribute('data-noanim',''); else h.removeAttribute('data-noanim');
 h.classList.toggle('dark',t!=='light'); h.style.colorScheme=(t==='light')?'light':'dark';
@@ -94,7 +94,7 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
 :where(.nx-flows b){display:block}
 :where(.nx-face[aria-hidden="true"]){visibility:hidden}
 </style>
-<link rel="stylesheet" href="./nexus.css?v=d6ab8a92fd09">
+<link rel="stylesheet" href="./nexus.css?v=ffbd74baf65b">
 <link rel="stylesheet" href="./views.css?v=e0fb35b3bec9">
 </head>
 <body class="bg-dark-bg text-gray-100 min-h-screen flex flex-col md:flex-row antialiased selection:bg-gold-500 selection:text-black"><div id="waiting" role="status"><span class="nx-loader"></span>Carregando Nexus…<button onclick="location.reload()">Recarregar</button></div>
@@ -694,7 +694,7 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
         </div>
     </div>
     <!-- JAVASCRIPT LOGIC -->
-    <script src="./core.js?v=9fcbc7a31b47"></script>
+    <script src="./core.js?v=9e13ca40ff0a"></script>
 
 <!-- nuvem-supabase -->
 <script src="./supabase.js?v=99a354a7e380"></script>

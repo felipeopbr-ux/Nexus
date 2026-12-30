@@ -323,5 +323,25 @@ for (const engine of ['chromium', 'webkit'])
       );
       assert.ok(await p.evaluate(() => document.querySelector('main').scrollWidth <= innerWidth + 1), id);
     }
+    const themes = await p.evaluate(() => {
+      const root = document.documentElement;
+      const results = [];
+      for (const theme of ['light', 'dark', 'system']) {
+        for (const accent of ['blue', 'green', 'purple', 'pink', 'orange', 'mint', 'neon', 'mono', 'graphite', 'laranja']) {
+          const settings = { theme, accent };
+          window.__applyTheme(settings);
+          results.push([theme, accent, root.dataset.theme, root.dataset.accent, settings.theme, getComputedStyle(root).getPropertyValue('--g5').trim()]);
+        }
+      }
+      window.__applyTheme(appState.settings);
+      return results;
+    });
+    for (const [theme, accent, actual, color, savedTheme, primary] of themes) {
+      assert.ok(['light', 'dark'].includes(actual));
+      if (theme !== 'system') assert.equal(actual, theme);
+      assert.equal(color, accent);
+      assert.equal(savedTheme, theme);
+      assert.ok(primary);
+    }
     assert.deepEqual(errors, []);
   });

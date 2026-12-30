@@ -73,25 +73,22 @@ const BANK_INI = {
   Inter: 'In',
   PicPay: 'Pp'
 };
+// Insígnias vetoriais para contas sem imagem personalizada.
 function logoHTML(a, size = 40) {
-  if (a.logo)
-    return `<img src="${esc(a.logo)}" alt="" style="width:${size}px;height:${size}px" class="rounded-xl object-cover bg-white">`;
-  const ini =
-    BANK_INI[a.name] ||
-    a.name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((w) => w[0])
-      .join('')
-      .toUpperCase();
-  const h = (a.color || '#0A84FF').replace('#', ''),
-    lum =
-      (parseInt(h.slice(0, 2), 16) * 299 +
-        parseInt(h.slice(2, 4), 16) * 587 +
-        parseInt(h.slice(4, 6), 16) * 114) /
-      1000;
-  return `<span style="width:${size}px;height:${size}px;background:${esc(a.color)};color:${lum > 150 ? '#111' : '#fff'}" class="rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0">${esc(ini)}</span>`;
+  const dim = Math.max(16, Math.min(96, Number(size) || 40));
+  if (a.logo && /^data:image\/(png|jpeg|webp);base64,/.test(a.logo))
+    return `<img src="${esc(a.logo)}" alt="" style="width:${dim}px;height:${dim}px" class="nx-bank-mark rounded-xl object-cover">`;
+  const name = String(a.name || 'Conta').trim();
+  const key = name.toLowerCase();
+  const initials = /nubank/.test(key) ? 'Nu' : /mercado pago/.test(key) ? 'MP' :
+    BANK_INI[name] || name.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+  const color = /^#[0-9a-f]{6}$/i.test(a.color || '') ? a.color : '#315a9c';
+  const symbol = /mercado pago/.test(key)
+    ? '<path d="M7 16l5-4 4 2 4-2 5 4-7 6-5-2-3 1z" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>'
+    : /nubank/.test(key)
+      ? '<path d="M8 23V13l5 3 5-5 6 3v9" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+      : '';
+  return `<span class="nx-bank-mark" aria-hidden="true" style="width:${dim}px;height:${dim}px;--mark:${color}"><svg viewBox="0 0 32 32" width="100%" height="100%" focusable="false">${symbol || '<text x="16" y="21" text-anchor="middle" fill="white" font-size="13" font-weight="750" font-family="system-ui,sans-serif">' + esc(initials) + '</text>'}</svg></span>`;
 }
 function pickLogo(i) {
   const inp = document.createElement('input');
