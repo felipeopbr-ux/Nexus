@@ -14,14 +14,13 @@ No Safari, use Compartilhar e Adicionar à Tela de Início. A barra inferior ofe
 
 ## Manutenção
 
-- index.html reúne telas, regras financeiras, autenticação e sincronização.
-- nexus.css e nexus.js complementam o layout, a navegação e o movimento.
-- O manifesto e os ícones definem o atalho. sw.js apenas retira o cache legado.
-- O cliente Supabase está incluído em supabase.js. O manifesto npm registra a versão para alertas do Dependabot. Ao atualizar a versão, rode npm ci --ignore-scripts, atualize o bundle UMD preservando a licença e confira o diff.
-- O Pages publica a raiz da branch main. Teste login, gravação, conflitos e falha de rede em ambiente isolado antes de publicar. Nunca use dados reais em testes automatizados.
-- Após editar nexus.css ou nexus.js, execute node version-assets.cjs e inclua index.html no commit. Antes de publicar, valide com node version-assets.cjs --check.
+Use Node 24 e Chrome instalados. Execute `npm ci` e `npx playwright install webkit` para preparar os testes.
 
-### Interface e fluxo mensal
-- As superfícies usam variáveis CSS compartilhadas em nexus.css. A camada nexusSurface resolve conflitos com regras antigas do HTML. Preserve o tema e o movimento reduzido.
-- Barras e linhas SVG usam a mesma escala e a mesma série anual. A seleção do gráfico é local e independente do filtro global. O diálogo nexusMonth filtra a mesma lista em memória, sem persistência.
-- Antes de publicar, confira os dois modos do gráfico, mês vazio, alternância pelo teclado e filtro por tipo. Valide também node quick-amount.test.cjs e node version-assets.cjs --check.
+- Edite a estrutura em `index.html`, as regras em `_src/core`, as telas em `_src/features` e os estilos em `_src/styles`. A ordem dos arquivos está em `_src/order.json`. A navegação, os gráficos e a apresentação compartilhada também usam `nexus.js` e `nexus.css`.
+- Execute `npm run build` e inclua no commit o HTML atualizado, os recursos em `assets` e os arquivos gerados `base.css`, `views.css`, `core.js` e `features.js`. O comando verifica o cliente Supabase contra a versão instalada. Preserve o aviso de licença ao atualizar o cliente.
+- Rode `npm test`. A suíte verifica a geração dos arquivos, analisa o código e testa os fluxos com dados fictícios e Supabase simulado no Chrome e WebKit. Use `node _tests/performance.cjs` para medir o painel separadamente.
+- O GitHub Pages serve a raiz da branch main. Antes de publicar, revise o diff, execute `npm audit` e confira as telas afetadas. Nunca inclua dados pessoais nos testes.
+
+O gráfico anual usa a mesma série nos dois modos. O detalhe mensal filtra a lista em memória. O manifesto e os ícones configuram o atalho. O arquivo `sw.js` apenas retira o cache legado.
+
+Consulte o [registro de auditoria](AUDITORIA.md) para medições, limitações e recuperação.
