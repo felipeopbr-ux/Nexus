@@ -139,8 +139,8 @@
       .join('');
   }
   function bars(W, mon, s, e, mode) {
-    var H = 190,
-      L = 38,
+    var H = W < 440 ? 190 : 238,
+      L = 48,
       R = 6,
       T = 10,
       B = 22,
@@ -185,7 +185,12 @@
       },
       g = '';
     var ts = [];
-    for (var t = lo; t <= hi + 1e-6; t += mode === 'r' ? 50 : st) ts.push(t);
+    // Limita a quantidade de rótulos mesmo com percentuais negativos muito altos.
+    const tickStep = mode === 'r' ? Math.max(50, Math.ceil((hi - lo) / 250) * 50) : st;
+    for (let i = 0; i <= 6; i++) {
+      const tick = mode === 'r' ? hi - i * tickStep : lo + i * tickStep;
+      if (tick >= lo && tick <= hi + 1e-6) ts.push(tick);
+    }
     ts.forEach(function (t) {
       var y = Math.round(Y(t)) + 0.5;
       g +=
@@ -203,8 +208,8 @@
         (L - 6) +
         '" y="' +
         (y + 3) +
-        '" text-anchor="end" font-size="10" opacity=".55">' +
-        (mode === 'r' ? t + '%' : cmp(t)) +
+        '" text-anchor="end" font-size="11" opacity=".78">' +
+        (mode === 'r' ? cmp(t) + '%' : cmp(t)) +
         '</text>';
     });
     var bw = Math.min(22, gw * (mode === 'r' ? 0.5 : 0.32));
@@ -232,7 +237,8 @@
         E(tip) +
         '"/>';
       if (mode === 'r') {
-        var r = v.r == null ? 0 : v.r,
+        if (v.r == null) return;
+        var r = v.r,
           y0 = Y(0),
           y1 = Y(r);
         g +=
@@ -243,9 +249,9 @@
           '" width="' +
           bw +
           '" height="' +
-          Math.max(2, Math.abs(y1 - y0)) +
+          Math.abs(y1 - y0) +
           '" rx="4" fill="' +
-          (r >= 0 ? 'rgb(var(--g5))' : '#F0524A') +
+          (r >= 0 ? 'rgb(var(--g5))' : 'var(--chart-out)') +
           '" pointer-events="none"/>';
       } else {
         var yi = Y(v.i),
@@ -260,7 +266,7 @@
           bw +
           '" height="' +
           Math.max(0, y0b - yi) +
-          '" rx="4" fill="rgb(var(--g5))" pointer-events="none"/><rect x="' +
+          '" rx="4" fill="var(--chart-in)" pointer-events="none"/><rect x="' +
           (cx + 1) +
           '" y="' +
           ye +
@@ -268,15 +274,15 @@
           bw +
           '" height="' +
           Math.max(0, y0b - ye) +
-          '" rx="4" fill="#F0524A" opacity=".9" pointer-events="none"/>';
+          '" rx="4" fill="var(--chart-out)" opacity=".9" pointer-events="none"/>';
       }
-      if (n <= 6 || j % 2 === (n - 1) % 2)
+      if (gw >= 34 || j % Math.ceil(32 / gw) === (n - 1) % Math.ceil(32 / gw))
         g +=
           '<text x="' +
           cx +
           '" y="' +
           (H - 6) +
-          '" text-anchor="middle" font-size="10" opacity=".55">' +
+          '" text-anchor="middle" font-size="11" opacity=".78">' +
           lab +
           '</text>';
     });
@@ -317,7 +323,7 @@
         '" width="' +
         bw +
         '" height="' +
-        Math.max(2, h) +
+        h +
         '" rx="5" fill="' +
         (d === im ? 'rgb(var(--g5))' : 'rgb(var(--c-text))') +
         '" opacity="' +
@@ -326,7 +332,7 @@
         cx +
         '" y="' +
         (H - 6) +
-        '" text-anchor="middle" font-size="10.5" opacity=".6">' +
+        '" text-anchor="middle" font-size="11" opacity=".8">' +
         WD[d] +
         '</text>';
     });
@@ -451,14 +457,14 @@
         '" height="' +
         hh +
         '" rx="6" fill="' +
-        (v >= 0 ? 'rgb(var(--g5))' : '#F0524A') +
+        (v >= 0 ? 'rgb(var(--g5))' : 'var(--chart-out)') +
         '" opacity="' +
         (i === 5 ? 1 : 0.45) +
         '" pointer-events="none"/><text x="' +
         (x + bw / 2) +
         '" y="' +
         (H - 2) +
-        '" text-anchor="middle" font-size="9.5" opacity=".55">' +
+        '" text-anchor="middle" font-size="10.5" opacity=".76">' +
         MS[ks[i] % 12] +
         '</text>';
     });
@@ -532,11 +538,11 @@
   function view() {
     var r = range(),
       o = agg(r.s, r.e),
-      W = Math.max(280, $('ffAnBody') ? $('ffAnBody').clientWidth : 340),
+      W = Math.max(260, $('ffAnBody') ? $('ffAnBody').clientWidth : 340),
       v = S.v,
       h = '';
     var none = !o.I && !o.E;
-    if (none && v !== 'cmp')
+    if (none && v !== 'cmp' && v !== 'evo')
       return '<div class="an-c an-em">Sem lançamentos em ' + LB[S.p].toLowerCase() + '.</div>';
     if (v === 'ov') {
       var H = hl(o, agg(r.s - r.l, r.s - 1), r);
@@ -550,7 +556,11 @@
             H.map(function (x) {
               return (
                 '<div class="an-r" style="grid-template-columns:auto 1fr;gap:.8rem;align-items:center;padding:.7rem .9rem;border:0;border-radius:.9rem;background:rgb(var(--c-text)/.04);margin-bottom:.45rem"><i style="width:.55rem;height:.55rem;border-radius:50%;margin-top:0;background:' +
-                (x[1] === 'bad' ? '#F0524A' : x[1] === 'good' ? 'rgb(var(--g5))' : 'rgb(var(--c-text)/.35)') +
+                (x[1] === 'bad'
+                  ? 'var(--chart-out)'
+                  : x[1] === 'good'
+                    ? 'rgb(var(--g5))'
+                    : 'rgb(var(--c-text)/.35)') +
                 '"></i><span>' +
                 E(x[0]) +
                 '</span></div>'
@@ -643,7 +653,7 @@
       h =
         '<div class="an-c an-chart"><h3>Receitas × despesas</h3><div class="sb">Últimos 12 meses</div>' +
         bars(W - 40, m12.mon, s12, e12, 'v') +
-        '<div class="sb" style="margin:.6rem 0 0"><span style="color:rgb(var(--g5))">●</span> Receitas &nbsp; <span style="color:#F0524A">●</span> Despesas</div></div><div class="an-c an-chart"><h3>Taxa de poupança</h3><div class="sb">Quanto da receita sobrou em cada mês</div>' +
+        '<div class="an-legend"><span style="color:var(--chart-in)">●</span> Receitas &nbsp; <span style="color:var(--chart-out)">●</span> Despesas</div></div><div class="an-c an-chart"><h3>Taxa de poupança</h3><div class="sb">Quanto da receita sobrou em cada mês</div>' +
         bars(W - 40, m12.mon, s12, e12, 'r') +
         '</div>';
     } else if (v === 'pad') {
@@ -697,6 +707,7 @@
     if (!el) {
       el = document.createElement('div');
       el.id = 'ffAn';
+      chartEvents(el);
       t.insertBefore(el, t.firstChild);
     }
     var VS = [
@@ -707,7 +718,7 @@
       ['cmp', 'Comparar']
     ];
     el.innerHTML =
-      '<div class="an-bar"><div class="an-seg">' +
+      '<div class="an-bar"><div class="an-seg" role="group" aria-label="Tipo de análise">' +
       VS.map(function (x) {
         return (
           '<button data-v="' + x[0] + '" class="' + (S.v === x[0] ? 'on' : '') + '">' + x[1] + '</button>'
@@ -716,7 +727,7 @@
       '</div>' +
       (S.v === 'cmp' || S.v === 'evo'
         ? ''
-        : '<div class="an-per">' +
+        : '<div class="an-per" role="group" aria-label="Período da análise">' +
           Object.keys(LB)
             .map(function (k) {
               return (
@@ -726,6 +737,8 @@
             .join('') +
           '</div>') +
       '</div><div id="ffAnBody" style="display:flex;flex-direction:column;gap:1rem;min-width:0"></div><div class="an-tip" id="anTip"></div>';
+    for (const button of el.querySelectorAll('.an-bar button'))
+      button.setAttribute('aria-pressed', String(button.classList.contains('on')));
     var nb = $('nb-analysis');
     if (nb) nb.style.display = S.v === 'cmp' ? '' : 'none';
     t.dataset.v = S.v;
@@ -734,6 +747,20 @@
     });
     var b = $('ffAnBody');
     b.innerHTML = S.v === 'cmp' ? '' : view();
+    for (const plot of b.querySelectorAll('.an-chart svg')) {
+      const bars = plot.querySelectorAll('rect[data-t]');
+      if (!bars.length) continue;
+      plot.setAttribute('role', 'group');
+      plot.setAttribute(
+        'aria-label',
+        plot.closest('.an-c')?.querySelector('h3')?.textContent || 'Economia mensal'
+      );
+      bars.forEach((bar, i) => {
+        bar.setAttribute('role', 'img');
+        bar.setAttribute('aria-label', bar.dataset.t);
+        bar.setAttribute('tabindex', i === 0 ? '0' : '-1');
+      });
+    }
     var f = $('anFlow');
     if (f && window.ffSankey) {
       var r = range(),
@@ -760,37 +787,75 @@
       S.open = null;
     } else if (b.dataset.p) S.p = b.dataset.p;
     else S.open = S.open === b.dataset.k ? null : b.dataset.k;
+    const focused = b.matches(':focus-visible');
     render();
+    const selected = b.dataset.k
+      ? [...a.querySelectorAll('[data-k]')].find((x) => x.dataset.k === b.dataset.k)
+      : a.querySelector(b.dataset.p ? '.an-per .on' : '.an-seg .on');
+    if (focused && selected) selected.focus({ preventScroll: true });
+    if (selected?.parentElement.scrollWidth > selected?.parentElement.clientWidth)
+      selected.parentElement.scrollLeft =
+        selected.offsetLeft - selected.parentElement.clientWidth / 2 + selected.offsetWidth / 2;
   });
-  var tp = function (e) {
-    var t = e.target.closest && e.target.closest('#ffAn [data-t]'),
-      tip = $('anTip');
-    if (!tip) return;
-    if (!t) {
-      tip.style.opacity = 0;
-      return;
-    }
-    tip.textContent = t.getAttribute('data-t');
+  function dismissTip() {
+    const tip = $('anTip');
+    if (tip) tip.style.opacity = 0;
+  }
+  function showTip(bar, x, y) {
+    const tip = $('anTip');
+    if (!tip || !bar) return dismissTip();
+    tip.textContent = bar.dataset.t;
     tip.style.opacity = 1;
-    var w = tip.offsetWidth;
-    tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, e.clientX - w / 2)) + 'px';
-    tip.style.top = Math.max(6, e.clientY - tip.offsetHeight - 14) + 'px';
-  };
-  document.addEventListener('pointermove', tp);
-  document.addEventListener('pointerdown', tp);
+    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, x - tip.offsetWidth / 2)) + 'px';
+    tip.style.top = Math.max(8, y - tip.offsetHeight - 12) + 'px';
+  }
+  function chartEvents(el) {
+    const barFor = (event) => event.target.closest('rect[data-t]');
+    const pointer = (event) => showTip(barFor(event), event.clientX, event.clientY);
+    el.addEventListener('pointermove', pointer);
+    el.addEventListener('pointerdown', pointer);
+    el.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') dismissTip();
+    });
+    el.addEventListener('focusin', (e) => {
+      const bar = barFor(e);
+      if (!bar) return;
+      const rect = bar.getBoundingClientRect();
+      showTip(bar, rect.left + rect.width / 2, rect.top + rect.height / 3);
+    });
+    el.addEventListener('focusout', dismissTip);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') return dismissTip();
+      const bar = barFor(e);
+      if (!bar || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      const bars = [...bar.closest('svg').querySelectorAll('rect[data-t]')];
+      const index = bars.indexOf(bar);
+      const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: bars.length - 1 }[e.key];
+      if (!bars[next]) return;
+      bar.setAttribute('tabindex', '-1');
+      bars[next].setAttribute('tabindex', '0');
+      bars[next].focus({ preventScroll: true });
+    });
+    document.querySelector('main').addEventListener('scroll', dismissTip, { passive: true });
+  }
   function sync() {
-
     var t = $('tab-analysis');
     if (t && !t.classList.contains('hidden') && !t.dataset.on) {
       t.dataset.on = 1;
       render();
     } else if (t && t.classList.contains('hidden')) delete t.dataset.on;
   }
-  window.addEventListener('load',()=>{
-    const section=$('tab-analysis');
-    if(section)new MutationObserver(sync).observe(section,{attributes:true,attributeFilter:['class']});
-    sync();
-  },{once:true});
+  window.addEventListener(
+    'load',
+    () => {
+      const section = $('tab-analysis');
+      if (section)
+        new MutationObserver(sync).observe(section, { attributes: true, attributeFilter: ['class'] });
+      sync();
+    },
+    { once: true }
+  );
   function place() {
     var b = $('nav-analysis'),
       x = $('nav-history') || $('nav-expenses');

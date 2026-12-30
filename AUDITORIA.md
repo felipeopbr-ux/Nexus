@@ -28,3 +28,16 @@ Os tempos medem a chamada de renderização local. Rede e pintura completa da p�
 Chrome e WebKit com autenticação e API simuladas. Cobertura das 12 abas, saldos, transferências, cofrinhos, importações, exportações, sessão, conflito, perda de rede e edição durante gravação. Conferência adicional em seis dimensões de tela. Pendente validação física no iPhone e com a conta real.
 
 O npm audit não encontrou vulnerabilidades conhecidas. A busca por padrões de chaves administrativas, tokens GitHub e chaves privadas no histórico local e nas alterações não encontrou correspondências. As políticas RLS do ambiente real não foram verificadas nesta etapa.
+
+## Revisão de interface a partir de 9464bb0
+
+O ponto de recuperação do código é `desenvolvimento/backup-9464bb0.bundle`, verificado antes da revisão. Não houve migração de banco nem alteração intencional das fórmulas financeiras.
+
+- As dez paletas compartilham as variáveis em `_src/styles/palettes.css`. Os gráficos usam essas cores tanto no SVG quanto no Canvas.
+- Configurações reúne seis categorias com busca. Os controles reaproveitam as funções de sincronização, notificações, importação e recuperação. Tema e paleta são escolhas independentes.
+- A revisão das 12 guias incluiu telas estreitas, texto a 125%, modo paisagem e conferência dos saldos, tabelas e gráficos em Contas e Patrimônio.
+- Os testes em `_tests/regression.cjs` usam dados fictícios. Incluem troca de paleta e modo, horário dos avisos, navegação nas seis categorias, preferência de abertura após recarregar e gráficos pelo teclado.
+
+### Próxima conferência
+
+Validar em um iPhone físico o teclado em Configurações, o toque nos gráficos e a rotação com texto ampliado. Na conta real, conferir a sincronização de preferências entre aparelhos. A verificação automatizada usa Supabase simulado e não cobre permissões reais de notificações ou políticas do banco.

@@ -78,6 +78,7 @@
       b.setAttribute('aria-label', n ? 'Notificações (' + n + ' não lidas)' : 'Notificações');
     });
   }
+  window.refreshNotificationBadge = badge;
   function sys(title, body, key) {
     if (!prefs().browser || !('Notification' in window) || Notification.permission !== 'granted') return;
     var o = { body: body, tag: key, icon: window.APP_LOGO_URI, badge: window.APP_LOGO_URI };
@@ -206,7 +207,10 @@
           wr(NK, []);
           badge();
           refreshPanel();
-        } else if (act === 'cfg') go('settings');
+        } else if (act === 'cfg') {
+          go('settings');
+          ffSetTab('avisos');
+        }
         return;
       }
       if (it) {
@@ -224,7 +228,7 @@
     document.addEventListener('keydown', keyEsc);
   };
   function check() {
-    if(!window.nexusReady)return;
+    if (!window.nexusReady) return;
     var S = appState;
     if (!S || !Array.isArray(S.transactions)) return;
     if (document.getElementById('pinLock') || document.documentElement.classList.contains('locked')) return;
@@ -366,6 +370,7 @@
     p[k] = k === 'dailyHour' ? Number(v) : !!v;
     wr(PK, p);
     if (k === 'daily' || k === 'dailyHour') check();
+    if (k === 'daily') renderSettingsIfOpen();
     showToast('Preferência salva!');
   };
   window.ffNfBrowser = function (on) {
@@ -406,20 +411,9 @@
     );
     if (ok) showToast('Teste enviado. Veja o sino.');
   };
-  function cfgCard() {
+  function cfgCard(row, card) {
     var p = prefs(),
       perm = 'Notification' in window ? Notification.permission : 'unsupported';
-    var row = function (l, c, h) {
-      return (
-        '<div class="flex items-center justify-between gap-3 py-2 border-b border-dark-border/40 last:border-0"><div class="min-w-0"><div class="text-xs text-gray-200">' +
-        l +
-        '</div>' +
-        (h ? '<div class="text-[10px] text-gray-500 mt-0.5">' + h + '</div>' : '') +
-        '</div><div class="shrink-0">' +
-        c +
-        '</div></div>'
-      );
-    };
     var cb = function (k) {
       return (
         '<input type="checkbox" class="w-4 h-4" ' +
@@ -451,37 +445,42 @@
           : '<input type="checkbox" class="w-4 h-4" ' +
             (p.browser && perm === 'granted' ? 'checked' : '') +
             ' onchange="ffNfBrowser(this.checked)">';
-    return (
-      '<div id="ffNfCard" class="bg-dark-card border border-dark-border rounded-2xl p-5"><div class="flex items-center gap-2 mb-3"><span class="w-7 h-7 rounded-lg bg-gold-500/10 text-gold-500 flex items-center justify-center text-xs"><i class="fa-solid fa-bell"></i></span><h3 class="text-sm font-bold text-white">Notificações</h3></div>' +
+    return card(
+      'fa-bell',
+      'Notificações',
       row('Lembrete de backup', cb('backup'), 'Usa o intervalo definido em Backup') +
-      row('Gastos acima das entradas', cb('negative'), 'Avisa quando o mês fica no vermelho ou perto disso') +
-      row('Saldo negativo em contas', cb('accounts')) +
-      row('Metas e prazos', cb('goals'), 'Meta alcançada, prazo chegando ou vencido') +
-      row('Lançamentos automáticos', cb('recurring'), 'Quando recorrências e parcelas são criadas') +
-      row('Lembrete diário de lançar gastos', cb('daily'), 'Só se ainda não houver lançamento no dia') +
-      (p.daily
-        ? row(
-            'Horário do lembrete',
-            '<select class="' +
-              IN +
-              '" onchange="ffNfPref(\'dailyHour\',this.value)">' +
-              hours.join('') +
-              '</select>'
-          )
-        : '') +
-      row(
-        'Avisos do navegador',
-        browser,
-        'Também mostra o aviso fora do app. Funciona com o app aberto ou instalado; não há envio com o app totalmente fechado.'
-      ) +
-      '<div class="flex flex-wrap gap-2 pt-3"><button onclick="ffNfTest()" class="' +
-      B1 +
-      '"><i class="fa-solid fa-paper-plane mr-1"></i>Enviar teste</button></div></div>'
+        row(
+          'Gastos acima das entradas',
+          cb('negative'),
+          'Avisa quando o mês fica no vermelho ou perto disso'
+        ) +
+        row('Saldo negativo em contas', cb('accounts')) +
+        row('Metas e prazos', cb('goals'), 'Meta alcançada, prazo chegando ou vencido') +
+        row('Lançamentos automáticos', cb('recurring'), 'Quando recorrências e parcelas são criadas') +
+        row('Lembrete diário de lançar gastos', cb('daily'), 'Só se ainda não houver lançamento no dia') +
+        (p.daily
+          ? row(
+              'Horário do lembrete',
+              '<select class="' +
+                IN +
+                '" onchange="ffNfPref(\'dailyHour\',this.value)">' +
+                hours.join('') +
+                '</select>'
+            )
+          : '') +
+        row(
+          'Avisos do navegador',
+          browser,
+          'Também mostra o aviso fora do app. Funciona com o app aberto ou instalado; não há envio com o app totalmente fechado.'
+        ) +
+        '<div class="flex flex-wrap gap-2 pt-3"><button onclick="ffNfTest()" class="' +
+        B1 +
+        '"><i class="fa-solid fa-paper-plane mr-1"></i>Enviar teste</button></div>'
     );
   }
   (window.ffCards = window.ffCards || {}).notify = cfgCard;
   afterEdit(check, 2500);
-  window.addEventListener('nexus:loaded',check);
+  window.addEventListener('nexus:loaded', check);
   window.addEventListener('load', function () {
     badge();
 

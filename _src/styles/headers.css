@@ -34,17 +34,15 @@ html:root {
     box-shadow: none !important;
   }
 
-  /* 4 · FAIXA DE KPIs (Entradas, Gastos, Histórico) — mesma superfície dos demais cards */
-  & .vs-strip :is(.vs-hero, .vs-s) {
+  /* Indicadores secundários */
+  & .vs-strip .vs-s {
     background: rgb(var(--cf-surface)) !important;
     background-image: none !important;
     border: 1px solid rgb(var(--cf-border)) !important;
     border-radius: var(--cf-r-lg) !important;
     box-shadow: var(--cf-sh-sm) !important;
   }
-  & .vs-strip .vs-hero {
-    border-color: rgb(var(--cf-primary) / 0.35) !important;
-  }
+
 
   /* 5 · BOTÃO DE OLHO (ocultar valores) — mesmo formato circular do sino */
   & .vd-eye {

@@ -10,10 +10,9 @@
   order: -10 !important;
 }
 #ffD {
-  order: -10;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--space-grid);
   margin-bottom: 1.25rem;
 }
 @media (min-width: 768px) {
@@ -67,16 +66,16 @@
 #ffD .r1 {
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  gap: 1.25rem;
+  gap: var(--space-grid);
 }
 #ffD .r2 {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 1.25rem;
+  gap: var(--space-grid);
 }
 #ffD .cd {
-  border-radius: 1.4rem;
-  padding: 1.35rem 1.4rem;
+  border-radius: var(--nx-radius);
+  padding: var(--space-panel);
   background: rgb(var(--c-card));
   border: 1px solid rgb(var(--c-border));
   box-shadow:
@@ -494,13 +493,13 @@
   display: flex;
   align-items: center;
   gap: 0.2rem;
-  margin-left: 1rem;
+  margin-left: clamp(0px,1vw,16px);
   flex: 1;
   min-width: 0;
 }
 #ffTop nav button {
-  height: 2.4rem;
-  padding: 0 0.95rem;
+  height: 44px;
+  padding: 0 .95rem;
   border-radius: 9999px;
   border: 0;
   background: none;
@@ -518,8 +517,8 @@
   color: rgb(var(--c-text));
 }
 #ffTop nav button.on {
-  background: rgb(var(--g5));
-  color: var(--mint-ink, #fff);
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 #ffTop .rt {
   display: flex;
@@ -528,8 +527,8 @@
 }
 #ffTop .ib {
   position: relative;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 44px;
+  height: 44px;
   border-radius: 9999px;
   border: 1px solid rgb(var(--c-border));
   background: rgb(var(--c-card));
@@ -546,7 +545,7 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  height: 2.5rem;
+  height: 44px;
   padding: 0 0.8rem 0 0.3rem;
   border-radius: 9999px;
   border: 1px solid rgb(var(--c-border));

@@ -139,9 +139,7 @@ html body :is(.da-t, .ac-h) {
   font-weight: 700;
   margin-top: 0.3rem;
   letter-spacing: -0.015em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .ex-k em {
   display: block;

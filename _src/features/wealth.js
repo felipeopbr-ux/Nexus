@@ -391,20 +391,20 @@
         y(0).toFixed(1) +
         '" y2="' +
         y(0).toFixed(1) +
-        '" stroke="#FF453A" stroke-dasharray="4 4" stroke-width="1" vector-effect="non-scaling-stroke"/>';
-    s += '<polygon points="' + area + '" fill="#0A84FF" fill-opacity=".12"/>';
+        '" stroke="var(--chart-out)" stroke-dasharray="4 4" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    s += '<polygon points="' + area + '" fill="var(--brand)" fill-opacity=".12"/>';
     if (dash.length > 1)
       s +=
         '<polyline points="' +
         dash.join(' ') +
-        '" fill="none" stroke="#0A84FF" stroke-width="2" stroke-dasharray="5 4" stroke-opacity=".7" vector-effect="non-scaling-stroke"/>';
+        '" fill="none" stroke="var(--brand)" stroke-width="2" stroke-dasharray="5 4" stroke-opacity=".7" vector-effect="non-scaling-stroke"/>';
     s +=
       '<polyline points="' +
       solid.join(' ') +
-      '" fill="none" stroke="#0A84FF" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+      '" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
     return (
       s +
-      '<div class="nb-mut" style="display:flex;justify-content:space-between;font-size:.7rem;margin-top:.35rem"><span>' +
+      '<div class="nb-mut nx-chart-range"><span>' +
       fd(pts[0].d) +
       '</span><span>mín ' +
       M(mn) +
@@ -1115,17 +1115,17 @@
         y(avg) +
         '" y2="' +
         y(avg) +
-        '" stroke="#FFD60A" stroke-dasharray="5 4" stroke-width="1.2"/><rect x="' +
+        '" stroke="var(--brand)" stroke-dasharray="5 4" stroke-width="1.2"/><rect x="' +
         (W - R) +
         '" y="' +
         (y(avg) - 8) +
         '" width="' +
         R +
-        '" height="16" fill="#FFD60A"/><text x="' +
+        '" height="16" fill="var(--brand)"/><text x="' +
         (W - R + 4) +
         '" y="' +
         (y(avg) + 4) +
-        '" font-size="10" fill="#000">PM ' +
+        '" font-size="10" fill="var(--mint-ink)">PM ' +
         fa(avg) +
         '</text>';
     g +=
@@ -1867,14 +1867,6 @@
           '"></div></section>'
       );
     });
-    $('tab-settings').insertAdjacentHTML(
-      'afterbegin',
-      '<div class="nb-card" id="fxAnBox" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap"><div><b style="font-size:.85rem">Análises</b><div class="nb-mut" style="font-size:.72rem">Compare meses e encontre gastos fora do padrão</div></div><button class="nb-b" onclick="switchTab(\'analysis\')">Abrir análises</button></div>'
-    );
-    $('tab-analysis').insertAdjacentHTML(
-      'afterbegin',
-      '<button id="fxAnBack" class="nb-b" onclick="switchTab(\'settings\')">← Configurações</button>'
-    );
     var sw = window.switchTab;
     window.switchTab = function (id) {
       sw.apply(this, arguments);

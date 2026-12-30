@@ -1,19 +1,6 @@
 /* 1 · TOKENS ------------------------------------------------------------- */
 /* Cores como tripletos "R G B" (mesmo formato do app) → rgb(var(--cf-x) / .12) */
 html:root[data-theme='light'] {
-  --cf-bg: 244 245 247;
-  --cf-surface: 255 255 255;
-  --cf-surface-2: 247 248 250;
-  --cf-border: 230 232 236;
-  --cf-hover: 243 244 246;
-  --cf-text: 17 24 39;
-  --cf-text-soft: 91 100 114;
-  --cf-primary: 250 98 14; /* destaque: fills, barras, anéis (≥3:1 sobre branco) */
-  --cf-primary-2: 255 138 61; /* brilho do gradiente */
-  --cf-primary-3: 255 90 0;
-  --cf-primary-deep: 212 66 0; /* fundo de botão com texto branco (4,6:1) */
-  --cf-link: 194 65 12; /* texto laranja sobre claro (5,2:1) */
-  --cf-on-primary: 255 255 255;
   --cf-success: 21 128 61;
   --cf-error: 185 28 28;
   --cf-warning: 180 83 9;
@@ -24,19 +11,6 @@ html:root[data-theme='light'] {
   --cf-sh-c: 0.22;
 }
 html:root[data-theme='dark'] {
-  --cf-bg: 18 19 22;
-  --cf-surface: 27 29 34;
-  --cf-surface-2: 33 36 42;
-  --cf-border: 42 45 52;
-  --cf-hover: 36 39 45;
-  --cf-text: 243 244 246;
-  --cf-text-soft: 154 163 178;
-  --cf-primary: 255 138 61;
-  --cf-primary-2: 255 106 26;
-  --cf-primary-3: 255 90 0;
-  --cf-primary-deep: 212 66 0;
-  --cf-link: 255 138 61;
-  --cf-on-primary: 255 255 255;
   --cf-success: 74 222 128;
   --cf-error: 248 113 113;
   --cf-warning: 251 191 36;
@@ -47,8 +21,6 @@ html:root[data-theme='dark'] {
   --cf-sh-c: 0.55;
 }
 html:root {
-  --cf-grad-a: 232 82 0;
-  --cf-grad-b: 212 66 0;
   --cf-grad: linear-gradient(135deg, rgb(var(--cf-grad-a)), rgb(var(--cf-grad-b)));
   --cf-r-sm: 10px;
   --cf-r-md: 14px;
@@ -69,16 +41,6 @@ html:root {
   --cf-dur-slow: 0.5s;
   --cf-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --cf-ring: 0 0 0 3px rgb(var(--cf-primary)/0.28);
-  /* ponte: o app (e o desenho dos gráficos em canvas) lê --c-* e --g* */
-  --c-bg: var(--cf-bg);
-  --c-card: var(--cf-surface);
-  --c-border: var(--cf-border);
-  --c-hover: var(--cf-hover);
-  --c-text: var(--cf-text);
-  --g4: var(--cf-primary-2);
-  --g5: var(--cf-primary);
-  --g6: var(--cf-primary-deep);
-  --mint-ink: rgb(var(--cf-on-primary));
 }
 
 /* Tudo abaixo ganha da pilha de camadas antigas (inclusive as com !important) */
@@ -128,7 +90,7 @@ html:root {
     transform: none;
   }
 
-  /* 3b · CARD HERO (.cf-hero) — saldo/visão geral em laranja */
+  /* Destaque do saldo */
   & body :is(.cf-hero, #ffV .vc) {
     --ln: rgb(var(--cf-on-primary));
     --cf: rgb(var(--cf-grad-a));
@@ -643,7 +605,7 @@ html:root {
       linear-gradient(
         180deg,
         rgb(var(--cf-primary-deep)) 0%,
-        color-mix(in srgb, rgb(var(--cf-primary-deep)) 58%, #160800) 100%
+        color-mix(in srgb, rgb(var(--cf-primary-deep)) 90%, rgb(var(--ink))) 100%
       ) !important;
     color: #fff !important;
     border-color: rgba(255, 255, 255, 0.12) !important;
@@ -872,9 +834,10 @@ html:root {
     scrollbar-width: none;
   }
   & #monthBar .mb-pill {
-    min-height: 40px;
-    padding: 0 1rem;
-    border-radius: var(--cf-r-pill) !important;
+    min-height: 44px;
+    flex: 1 0 auto;
+    padding: 0 .8rem;
+    border-radius: var(--nx-control) !important;
     white-space: nowrap;
     font-size: 0.8125rem;
     font-weight: 700;
@@ -1080,19 +1043,6 @@ html:root {
       background: var(--cf-grad);
       border-color: transparent;
       color: rgb(var(--cf-on-primary));
-    }
-    & #setBody [role='tablist'] button {
-      min-height: 44px;
-      border-radius: var(--cf-r-pill) !important;
-      font-weight: 700;
-    }
-    & #setBody [role='tablist'] button[aria-selected='true'] {
-      background: var(--cf-grad) !important;
-      color: rgb(var(--cf-on-primary)) !important;
-      border-color: transparent !important;
-    }
-    & #setBody [role='tablist'] button[aria-selected='true'] * {
-      color: rgb(var(--cf-on-primary)) !important;
     }
     & body :is(.ac-tbl, .nb-tbl) th {
       text-transform: none;

@@ -140,15 +140,15 @@
       );
     };
     box.innerHTML =
-      '<div class="bg-dark-card border border-dark-border rounded-2xl p-5 space-y-3"><h3 class="font-bold text-white text-sm">Nova observação</h3>' +
-      '<select id="obsTx" class="' +
+      '<div class="bg-dark-card border border-dark-border rounded-2xl p-5 hx-editor"><h3 class="font-bold text-white text-sm">Nova observação</h3>' +
+      '<label>Lançamento<select id="obsTx" class="' +
       IN +
       '">' +
       (opts || '<option value="">Sem lançamentos</option>') +
-      '</select>' +
-      '<textarea id="obsTxt" rows="2" maxlength="300" class="' +
+      '</select></label>' +
+      '<label>Observação<textarea id="obsTxt" rows="3" maxlength="300" class="' +
       IN +
-      '" placeholder="Ex.: provavelmente será reembolsado, lembrar de remover"></textarea>' +
+      '" placeholder="Ex.: pedir o comprovante desta compra"></textarea></label>' +
       '<button class="' +
       B +
       ' !bg-gold-500/10 !text-gold-500" onclick="ffNoteAdd()">Salvar observação</button></div>' +

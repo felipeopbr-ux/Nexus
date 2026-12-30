@@ -106,7 +106,7 @@
   function gridY(ctx, L, w, R, base, ph, ticks, fmt) {
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.font = '10px Inter,sans-serif';
+    ctx.font = '10px "Plus Jakarta Sans",system-ui,sans-serif';
     ticks.forEach((v, k) => {
       const y = base - (ph * k) / (ticks.length - 1);
       ctx.strokeStyle = k === 0 ? tc('border') : tc('border', 0.55);
@@ -140,7 +140,7 @@
       ctx.lineWidth = lw;
       ctx.stroke();
       ctx.fillStyle = tc('text', 0.5);
-      ctx.font = '12px Inter,sans-serif';
+      ctx.font = '12px "Plus Jakarta Sans",system-ui,sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(o.empty || 'Sem dados', cx, cy);
@@ -168,10 +168,10 @@
       inner = (R - lw) * 2 - 14;
     const fit = (txt, size, weight) => {
       let s = size;
-      ctx.font = `${weight} ${s}px Inter,sans-serif`;
+      ctx.font = `${weight} ${s}px "Plus Jakarta Sans",system-ui,sans-serif`;
       while (s > 9 && ctx.measureText(txt).width > inner) {
         s--;
-        ctx.font = `${weight} ${s}px Inter,sans-serif`;
+        ctx.font = `${weight} ${s}px "Plus Jakarta Sans",system-ui,sans-serif`;
       }
     };
     ctx.textAlign = 'center';
@@ -245,7 +245,7 @@
     const any = data.some((d) => d.i || d.e),
       mx = niceMax(Math.max(...data.map((d) => Math.max(d.i, d.e)), 0));
     const ticks = [0, 1, 2, 3, 4].map((k) => (mx * k) / 4);
-    ctx.font = '10px Inter,sans-serif';
+    ctx.font = '10px "Plus Jakarta Sans",system-ui,sans-serif';
     const L = Math.ceil(Math.max(...ticks.map((v) => ctx.measureText(compact(v)).width))) + 14,
       R = 6,
       T = 8,
@@ -270,24 +270,24 @@
       const hi = (d.i / mx) * ph,
         he = (d.e / mx) * ph;
       let gr = ctx.createLinearGradient(0, base - hi, 0, base);
-      gr.addColorStop(0, gold());
-      gr.addColorStop(1, gold(0.7));
+      gr.addColorStop(0, tc('in'));
+      gr.addColorStop(1, tc('in', 0.74));
       ctx.fillStyle = gr;
       topRound(ctx, cx - bw - 1, base - hi, bw, hi, 4);
       gr = ctx.createLinearGradient(0, base - he, 0, base);
-      gr.addColorStop(0, '#FF7A6E');
-      gr.addColorStop(1, '#F0524A');
+      gr.addColorStop(0, tc('out'));
+      gr.addColorStop(1, tc('out', 0.74));
       ctx.fillStyle = gr;
       topRound(ctx, cx + 1, base - he, bw, he, 4);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = sel ? gold() : tc('text', i === hov ? 0.9 : 0.5);
-      ctx.font = (sel ? '700 ' : '500 ') + '10px Inter,sans-serif';
+      ctx.font = (sel ? '700 ' : '500 ') + '10px "Plus Jakarta Sans",system-ui,sans-serif';
       ctx.fillText(months[i], cx, h - 8);
     });
     if (!any) {
       ctx.fillStyle = tc('text', 0.45);
-      ctx.font = '12px Inter,sans-serif';
+      ctx.font = '12px "Plus Jakarta Sans",system-ui,sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('Sem movimentações em ' + year, L + pw / 2, T + ph / 2);
@@ -296,7 +296,7 @@
     if (act.length > 1) {
       const avg = act.reduce((s, d) => s + d.e, 0) / act.length,
         ya = base - (avg / mx) * ph;
-      ctx.strokeStyle = 'rgba(255,69,58,.55)';
+      ctx.strokeStyle = tc('out', 0.55);
       ctx.lineWidth = 1;
       ctx.setLineDash([5, 4]);
       ctx.beginPath();
@@ -306,17 +306,17 @@
       ctx.setLineDash([]);
       {
         const tx = 'média ' + compact(avg);
-        ctx.font = '600 9px Inter,sans-serif';
+        ctx.font = '600 9px "Plus Jakarta Sans",system-ui,sans-serif';
         const tw = ctx.measureText(tx).width + 10,
           ry = Math.max(T, ya - 18);
         ctx.fillStyle = tc('card');
         ctx.beginPath();
         ctx.roundRect ? ctx.roundRect(L + 4, ry, tw, 15, 7) : ctx.rect(L + 4, ry, tw, 15);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255,90,80,.5)';
+        ctx.strokeStyle = tc('out', 0.5);
         ctx.setLineDash([]);
         ctx.stroke();
-        ctx.fillStyle = '#FF6B5E';
+        ctx.fillStyle = tc('out');
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillText(tx, L + 9, ry + 8);
@@ -355,7 +355,7 @@
           p = pos(cv, e);
         showTip(
           cv,
-          `<div class="t">${MN[i]} ${gm.year}</div><div class="r"><span><i style="background:#30D158"></i>Entradas</span><b>${esc(money(d.i))}</b></div><div class="r"><span><i style="background:#FF453A"></i>Gastos</span><b>${esc(money(d.e))}</b></div><div class="r"><span><i style="background:${gold()}"></i>Resultado</span><b style="color:${net >= 0 ? '#30D158' : '#FF453A'}">${net < 0 ? '- ' : ''}${esc(money(Math.abs(net)))}</b></div>`,
+          `<div class="t">${MN[i]} ${gm.year}</div><div class="r"><span><i style="background:var(--chart-in)"></i>Entradas</span><b>${esc(money(d.i))}</b></div><div class="r"><span><i style="background:var(--chart-out)"></i>Gastos</span><b>${esc(money(d.e))}</b></div><div class="r"><span><i style="background:${gold()}"></i>Resultado</span><b style="color:${net >= 0 ? 'var(--chart-in)' : 'var(--chart-out)'}">${net < 0 ? '- ' : ''}${esc(money(Math.abs(net)))}</b></div>`,
           p.x,
           p.y
         );
@@ -436,7 +436,7 @@
     hi += pv;
     if (lo < 0) lo -= pv;
     const ticks = [0, 1, 2, 3].map((k) => lo + ((hi - lo) * k) / 3);
-    ctx.font = '10px Inter,sans-serif';
+    ctx.font = '10px "Plus Jakarta Sans",system-ui,sans-serif';
     const L = Math.ceil(Math.max(...ticks.map((v) => ctx.measureText(compact(v)).width))) + 14,
       R = 16,
       T = 10,
@@ -480,6 +480,9 @@
       ctx.lineTo(X(hov), base);
       ctx.stroke();
     }
+    ctx.font = '500 10px "Plus Jakarta Sans",system-ui,sans-serif';
+    const maxLabel = pts.reduce((size, p) => Math.max(size, ctx.measureText(p.label).width), 0);
+    const step = Math.max(1, Math.ceil((maxLabel + 10) / Math.max(1, X(1) - X(0))));
     pts.forEach((p, i) => {
       const big = i === pts.length - 1 || i === hov;
       ctx.beginPath();
@@ -492,8 +495,7 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = tc('text', i === hov ? 0.9 : 0.5);
-      ctx.font = '500 10px Inter,sans-serif';
-      ctx.fillText(p.label, X(i), h - 8);
+      if (i % step === (pts.length - 1) % step) ctx.fillText(p.label, X(i), h - 8);
     });
     cv._geo = { X, pts, n: pts.length };
     if (!cv._wired) {
@@ -520,7 +522,7 @@
           dl = prev ? cur.value - prev.value : null;
         showTip(
           cv,
-          `<div class="t">${esc(cur.full || cur.label)}</div><div class="r"><span>Saldo nas contas</span><b>${esc(money(cur.value))}</b></div>${dl == null ? '' : `<div class="r"><span>Variação</span><b style="color:${dl >= 0 ? '#30D158' : '#FF453A'}">${dl < 0 ? '- ' : '+ '}${esc(money(Math.abs(dl)))}</b></div>`}`,
+          `<div class="t">${esc(cur.full || cur.label)}</div><div class="r"><span>Saldo nas contas</span><b>${esc(money(cur.value))}</b></div>${dl == null ? '' : `<div class="r"><span>Variação</span><b style="color:${dl >= 0 ? 'var(--chart-in)' : 'var(--chart-out)'}">${dl < 0 ? '- ' : '+ '}${esc(money(Math.abs(dl)))}</b></div>`}`,
           gm.X(best),
           p.y
         );

@@ -72,6 +72,7 @@
     frame = 0;
     if (
       reduce.matches ||
+      document.documentElement.hasAttribute('data-noanim') ||
       document.hidden ||
       document.documentElement.classList.contains('locked') ||
       document.body.classList.contains('hide-vals')
@@ -91,7 +92,9 @@
     const start = performance.now();
     function tick(now) {
       const t =
-        reduce.matches || document.body.classList.contains('hide-vals')
+        reduce.matches ||
+        document.documentElement.hasAttribute('data-noanim') ||
+        document.body.classList.contains('hide-vals')
           ? 1
           : Math.min(1, (now - start) / 300);
       for (const item of items) {
@@ -158,7 +161,12 @@
   document.addEventListener(
     'pointermove',
     (event) => {
-      if (event.pointerType !== 'mouse' || reduced.matches) return;
+      if (
+        event.pointerType !== 'mouse' ||
+        reduced.matches ||
+        document.documentElement.hasAttribute('data-noanim')
+      )
+        return;
       const card = event.target.closest('.nx-bank');
       if (!card) return;
       const box = card.getBoundingClientRect();

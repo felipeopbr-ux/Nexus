@@ -1,12 +1,9 @@
 #ffAn {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-grid);
   min-width: 0;
   color: rgb(var(--c-text));
-}
-#tab-analysis #fxAnBack {
-  display: none;
 }
 .an-h {
   display: flex;
@@ -21,7 +18,7 @@
 }
 .an-h small {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -35,7 +32,7 @@
   margin: 0.3rem 0 0.6rem;
 }
 .an-h .l b.neg {
-  color: #f0524a;
+  color: var(--chart-out);
 }
 .an-h .cp {
   display: flex;
@@ -55,7 +52,7 @@
 }
 .an-h .cp .dn {
   background: rgba(240, 82, 74, 0.14);
-  color: #f0524a;
+  color: var(--chart-out);
 }
 .an-h .r small {
   margin-top: 0.35rem;
@@ -66,7 +63,7 @@
 .an-g3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
+  gap: var(--space-grid);
 }
 @media (max-width: 560px) {
   .an-h .l b {
@@ -144,21 +141,21 @@
   opacity: 1;
 }
 .an-c {
-  border-radius: 1.25rem;
-  padding: 1.15rem 1.25rem;
+  border-radius: var(--nx-radius);
+  padding: var(--space-panel);
   background: rgb(var(--c-card));
   border: 1px solid rgb(var(--c-border));
   min-width: 0;
   box-sizing: border-box;
 }
 .an-c h3 {
-  font-size: 0.95rem;
-  font-weight: 650;
+  font-size: 1rem;
+  font-weight: 720;
   letter-spacing: -0.01em;
 }
 .an-c .sb {
-  font-size: 0.74rem;
-  opacity: 0.6;
+  font-size: 0.8125rem;
+  color: var(--subtle);
   margin: 0.15rem 0 0.8rem;
 }
 .an-g {
@@ -174,7 +171,7 @@
 .an-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: var(--space-grid);
 }
 @media (max-width: 900px) {
   .an-2 {
@@ -217,7 +214,7 @@
   font-size: 0.7rem;
 }
 .an-up {
-  color: #f0524a;
+  color: var(--chart-out);
 }
 .an-dn {
   color: rgb(var(--g5));
@@ -228,10 +225,21 @@
   opacity: 0.8;
   padding: 0.2rem 0 0;
 }
+.an-legend {
+  margin: 14px 0 0;
+  color: var(--subtle);
+  font-size: 0.815rem;
+  font-weight: 600;
+  text-align: center;
+}
+.an-chart svg[viewBox] rect[data-t]:is(:hover, :focus-visible) {
+  fill: var(--brand-soft);
+}
 .an-chart svg {
   width: 100%;
   display: block;
   overflow: visible;
+  height: auto;
 }
 .an-chart svg text {
   font-family: inherit;
@@ -239,6 +247,8 @@
 }
 .an-tip {
   position: fixed;
+  max-width: calc(100vw - 16px);
+  overflow-wrap: anywhere;
   pointer-events: none;
   z-index: 90;
   padding: 0.4rem 0.6rem;
@@ -263,7 +273,7 @@
 }
 .an-st small {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 650;
   opacity: 0.6;
   letter-spacing: 0.05em;
@@ -279,4 +289,53 @@
   padding: 1.5rem;
   font-size: 0.85rem;
   opacity: 0.65;
+}
+
+@media (max-width: 600px) {
+  .an-per {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .an-per button {
+    min-height: 44px;
+    padding: 6px 3px;
+  }
+  .an-seg {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-radius: var(--nx-radius);
+    gap: 3px;
+  }
+  .an-seg button {
+    min-height: 44px;
+    grid-column: span 2;
+    white-space: normal;
+    line-height: 1.3;
+    font-size: 12px;
+    padding: 6px 2px;
+    border-radius: var(--nx-control);
+  }
+  .an-seg button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .an-seg button.on {
+    scroll-margin-inline: 4px;
+  }
+}
+.nx-chart-range {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.75rem;
+  margin-top: 8px;
+}
+@media (max-width: 480px) {
+  .nx-chart-range span:nth-child(2) {
+    order: 1;
+    width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
 }

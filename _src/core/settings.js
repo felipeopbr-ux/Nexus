@@ -70,15 +70,14 @@
           updateDashboard();
         } catch (_) {}
       }, 50);
-    if (['theme', 'accent', 'compact', 'noAnim'].includes(k)) window.__applyTheme(S);
-    if (NEW.includes(k))
-      setTimeout(() => {
-        try {
-          updateDashboard();
-        } catch (_) {}
-        renderSettings();
-      }, 30);
-    if (k !== 'name') showToast('Configuração salva!');
+    if (NEW.includes(k)) {
+      window.__applyTheme(S);
+      try {
+        updateDashboard();
+      } catch (_) {}
+      renderSettings();
+    }
+    if (k !== 'name') showToast('Configuração atualizada.');
   };
   function ensureArrays() {
     ['transactions', 'piggybanks', 'piggyLogs', 'accounts', 'transfers', 'templates'].forEach((k) => {
@@ -163,7 +162,7 @@
       .querySelector('main')
       .insertAdjacentHTML(
         'beforeend',
-        '<section id="tab-settings" class="tab-content hidden space-y-6"><div id="setBody"></div></section>'
+        '<section id="tab-settings" class="tab-content hidden"><div id="nxPreferences"></div></section>'
       );
     const orig = window.switchTab;
     window.switchTab = function (id) {

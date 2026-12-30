@@ -92,9 +92,9 @@
       }).join('') +
       '</nav><div class="rt"><button class="ib" id="ffTs" aria-label="Buscar">' +
       IC.s +
-      '</button><button class="ib" id="ffTb" aria-label="Notificações">' +
+      '</button><button class="ib nf-bell" id="ffTb" aria-label="Notificações">' +
       IC.b +
-      '</button><div class="mo"><button class="pf" id="ffTp"><i>' +
+      '<span class="nf-badge"></span></button><div class="mo"><button class="pf" id="ffTp"><i>' +
       E(ini) +
       '</i><span>' +
       E(nm.split(' ')[0]) +
@@ -105,6 +105,7 @@
         return '<button type="button" data-m="' + m[0] + '" data-k="' + m[2] + '">' + m[1] + '</button>';
       }).join('') +
       '</div></div></div>';
+    window.refreshNotificationBadge?.();
     el.onclick = function (e) {
       var b = e.target.closest('button');
       if (!b) return;
@@ -133,8 +134,7 @@
         return;
       }
       if (b.id === 'ffTb') {
-        var n = document.querySelector('.nf-bell');
-        if (n) n.click();
+        window.ffNfToggle(b);
       }
     };
   }
@@ -208,14 +208,19 @@
   function chart(months, selected) {
     const max = Math.max(0, ...months.flat());
     const limit = nice(max || 1);
-    const compact = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
+    const compact = new Intl.NumberFormat(window.__locale?.() || 'pt-BR', {
+      notation: 'compact',
+      maximumFractionDigits: 1
+    });
+    const labels = Array.from({ length: 5 }, (_, k) => compact.format((limit * k) / 4));
+    const gutter = Math.max(38, Math.max(...labels.map((x) => x.length)) * 6.5 + 10);
     const money = months[selected];
     const bars = months
       .map(
         (pair, m) => `
  <div class="nx-month" data-index="${m}" data-active="${m === selected}">
    ${pair.map((v, i) => `<i class="nx-point nx-series-${i}" style="bottom:${(100 * v) / limit}%"></i>`).join('')}
-   <div class="nx-columns">${pair.map((v, i) => `<i class="nx-series-${i}" style="height:${Math.max(0, (100 * v) / limit)}%;animation-delay:${m * 8}ms"></i>`).join('')}</div>
+   <div class="nx-columns" aria-hidden="true">${pair.map((v, i) => `<i class="nx-series-${i}" style="height:${Math.max(0, (100 * v) / limit)}%;animation-delay:${m * 8}ms"></i>`).join('')}</div>
    <span>${MS[m]}</span><small>${MS[m].slice(0, 1)}</small>
  </div>`
       )
@@ -236,11 +241,11 @@
   <div class="nx-totals" aria-live="polite">${['Entradas', 'Gastos'].map((name, i) => `<div><span><i class="nx-series-${i}"></i>${name}</span><b class="acc-val">${$$(money[i])}</b></div>`).join('')}</div>
   ${
     max
-      ? `<div class="nx-plot" tabindex="0" role="slider" aria-label="Mês do fluxo" aria-valuemin="1" aria-valuemax="12" aria-valuenow="${selected + 1}" aria-valuetext="${MS[selected]}">
+      ? `<div class="nx-plot" style="margin-inline-start:${gutter}px" tabindex="0" role="slider" aria-label="Mês do fluxo" aria-valuemin="1" aria-valuemax="12" aria-valuenow="${selected + 1}" aria-valuetext="${MS[selected]}">
    <svg class="nx-lines" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
-    ${[0, 1].map((i) => `<polyline points="${months.map((pair, m) => [(m + 0.5) * 100, 200 - (200 * pair[i]) / limit].join(',')).join(' ')}" vector-effect="non-scaling-stroke" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="${i ? '#ffaf73' : '#70e7df'}"/>`).join('')}
+    ${[0, 1].map((i) => `<polyline points="${months.map((pair, m) => [(m + 0.5) * 100, 200 - (200 * pair[i]) / limit].join(',')).join(' ')}" vector-effect="non-scaling-stroke" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="${i ? 'var(--flow-out)' : 'var(--flow-in)'}"/>`).join('')}
    </svg>
-   ${[0, 1, 2, 3, 4].map((k) => `<div class="nx-tick" style="bottom:${k * 25}%"><span>${compact.format((limit * k) / 4)}</span></div>`).join('')}
+   ${[0, 1, 2, 3, 4].map((k) => `<div class="nx-tick" aria-hidden="true" style="bottom:${k * 25}%"><span>${labels[k]}</span></div>`).join('')}
    ${bars}</div>`
       : '<p class="nx-none">O gráfico aparece após o primeiro lançamento do ano.</p>'
   }
@@ -265,7 +270,10 @@
       values.forEach((node, i) => {
         node.textContent = $$(months[m][i]);
       });
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      if (
+        !document.documentElement.hasAttribute('data-noanim') &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
         root.querySelector('.nx-totals').animate?.(
           [
             { opacity: 0.5, transform: 'translateY(3px)' },
@@ -358,7 +366,7 @@
           ? i % 2
             ? 'iris'
             : 'plum'
-          : ['ink', 'sea', 'iris', 'plum'][i];
+          : ['ink', 'sea', 'iris', 'plum'][i % 4];
       const logo = window.logoHTML?.(a, 36) || name[0];
       h +=
         '<button type="button" class="nx-bank ' +
@@ -516,7 +524,7 @@
       IC.s +
       'Pesquisar no app<kbd>Ctrl K</kbd></button><button type="button" class="nx-add" onclick="quickAdd()" aria-keyshortcuts="n">+ Novo lançamento <kbd>N</kbd></button></div>';
     h +=
-      '<div class="r1"><div class="cd or"><div class="tl"><div class="tt">' +
+      '<div class="r1"><div class="cd or nx-balance"><div class="tl"><div class="tt">' +
       IC.g +
       (b.has ? 'Saldo em contas' : 'Resultado do ano') +
       '</div><span class="pill">Ano ' +
@@ -534,7 +542,7 @@
       chart(months, r.m) +
       '</div>';
     h +=
-      '<div class="cd or" style="background:rgb(var(--c-card))!important"><div class="tl"><div class="tt">Minhas contas <span class="pill" style="padding:.15rem .5rem">' +
+      '<div class="cd or nx-accounts"><div class="tl"><div class="tt">Minhas contas <span class="pill" style="padding:.15rem .5rem">' +
       (appState.accounts || []).length +
       '</span></div><button class="pill" onclick="acGo()">' +
       IC.p +

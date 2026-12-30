@@ -101,7 +101,7 @@
   }
   function showLogin() {
     openOv(
-      '<h3><img src="./icon.png" alt="">Nexus</h3>' +
+      '<h3><img src="./assets/nexus-mark.svg" alt="">Nexus</h3>' +
         '<p>Entre para acessar suas finanças.</p>' +
         '<form id="nxLogin" autocomplete="on" method="dialog"><input required name="username" enterkeyhint="next" id="nvEmail" class="nv-in" type="email" aria-label="E-mail" placeholder="E-mail" autocapitalize="none" autocomplete="username">' +
         '<input required name="password" enterkeyhint="go" aria-label="Senha" id="nvPass" class="nv-in" type="password" placeholder="Senha" autocomplete="current-password">' +
@@ -244,8 +244,8 @@
     document.documentElement.classList.remove('locked');
     closeOv();
     if (!appState.settings) appState.settings = { theme: 'light' };
-    window.__applyTheme(appState.settings);
     applySettings(true);
+    window.__applyTheme(appState.settings);
     fillAccSelects();
     initYearFilter();
     initPiggyMonthFilter();

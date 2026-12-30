@@ -12,7 +12,7 @@ html:root:root body :is(#brandLogo#brandLogo, #brandLogoM#brandLogoM, #ffTop#ffT
   box-shadow: none !important;
 }
 html:root body #ffTop .lo:focus-visible {
-  outline-color: #2777e5 !important;
+  outline-color: var(--brand) !important;
 }
 html:root body .app-logo-img {
   background-size: cover !important;
@@ -24,8 +24,8 @@ html body #nxSync {
   bottom: 22px;
   padding: 10px 16px;
   color: white;
-  background: #183659;
-  border: 1px solid #486688;
+  background: var(--nx-ink);
+  border: 1px solid rgb(var(--night)/.28);
   border-radius: 24px;
   font-weight: 600;
   font-size: 13px;
@@ -84,7 +84,7 @@ html body #nvOv.nv-gate p {
   opacity: 0.75;
 }
 html body #nvOv.nv-gate input:focus-visible {
-  outline: 3px solid #2777e5 !important;
+  outline: 3px solid var(--brand) !important;
 }
 html body #nvOv #nvIn {
   background: #1459cd !important;

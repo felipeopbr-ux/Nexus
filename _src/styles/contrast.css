@@ -1,9 +1,4 @@
 /* contraste: fundo cinza-azulado, cartões brancos com borda e sombra visíveis, campos levemente tingidos */
-html[data-theme='light'] {
-  --c-bg: 232 235 241;
-  --c-border: 211 216 226;
-  --c-hover: 241 243 247;
-}
 html[data-theme='light'] body {
   background: rgb(var(--c-bg)) !important;
 }

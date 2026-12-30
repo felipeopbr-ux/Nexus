@@ -448,18 +448,7 @@
     };
   }
   window.ffDados = { integ: verIntegridade, dup: verDuplicados, log: verLog };
-  function cartao() {
-    var row = function (l, c, h) {
-      return (
-        '<div class="flex items-center justify-between gap-3 py-2 border-b border-dark-border/40 last:border-0"><div class="min-w-0"><div class="text-xs text-gray-200">' +
-        l +
-        '</div>' +
-        (h ? '<div class="text-[10px] text-gray-500 mt-0.5">' + h + '</div>' : '') +
-        '</div><div class="shrink-0">' +
-        c +
-        '</div></div>'
-      );
-    };
+  function cartao(row, card) {
     var inf = typeof window.__nvInfo === 'function' ? window.__nvInfo() : null,
       nuv;
     if (!inf) nuv = row('Nuvem', '<button onclick="nuvemMenu()" class="' + B1 + '">Abrir</button>');
@@ -483,24 +472,26 @@
         B1 +
         '"><i class="fa-solid fa-right-from-bracket mr-1"></i>Sair da conta</button></div>';
     return (
-      '<div id="ffDadosCard" class="bg-dark-card border border-dark-border rounded-2xl p-5"><div class="flex items-center gap-2 mb-3"><span class="w-7 h-7 rounded-lg bg-gold-500/10 text-gold-500 flex items-center justify-center text-xs"><i class="fa-solid fa-shield-halved"></i></span><h3 class="text-sm font-bold text-white">Dados e confiança</h3></div>' +
-      nuv +
-      row(
-        'Verificar integridade',
-        '<button onclick="ffDados.integ()" class="' + B1 + '">Verificar</button>',
-        'Acha ligações quebradas entre contas, cofrinhos e transferências'
-      ) +
-      row(
-        'Achar duplicados',
-        '<button onclick="ffDados.dup()" class="' + B1 + '">Procurar</button>',
-        'Útil depois de várias importações'
-      ) +
-      row(
-        'Registro de alterações',
-        '<button onclick="ffDados.log()" class="' + B1 + '">Ver</button>',
-        'O que mudou e quando, nesta sessão'
-      ) +
-      '</div>'
+      card('fa-shield-halved', 'Conta e sincronização', nuv) +
+      card(
+        'fa-list-check',
+        'Integridade e atividade',
+        row(
+          'Verificar integridade',
+          '<button onclick="ffDados.integ()" class="' + B1 + '">Verificar</button>',
+          'Acha ligações quebradas entre contas, cofrinhos e transferências'
+        ) +
+          row(
+            'Achar duplicados',
+            '<button onclick="ffDados.dup()" class="' + B1 + '">Procurar</button>',
+            'Útil depois de várias importações'
+          ) +
+          row(
+            'Registro de alterações',
+            '<button onclick="ffDados.log()" class="' + B1 + '">Ver</button>',
+            'O que mudou e quando, nesta sessão'
+          )
+      )
     );
   }
   (window.ffCards = window.ffCards || {}).cloud = cartao;

@@ -194,15 +194,15 @@
       card('A receber', toRecv, 'text-emerald-400') +
       card('Já recebido', got, 'text-white') +
       '</div>' +
-      '<div class="bg-dark-card border border-dark-border rounded-2xl p-5 space-y-3"><h3 class="font-bold text-white text-sm">Novo reembolso esperado</h3>' +
-      '<select id="rbTx" class="' +
+      '<div class="bg-dark-card border border-dark-border rounded-2xl p-5 hx-editor"><h3 class="font-bold text-white text-sm">Novo reembolso esperado</h3>' +
+      '<label>Gasto<select id="rbTx" class="' +
       IN +
       '">' +
       (opts || '<option value="">Sem gastos</option>') +
-      '</select>' +
-      '<input id="rbVal" class="' +
+      '</select></label>' +
+      '<label>Valor ou percentual a receber<input id="rbVal" class="' +
       IN +
-      '" placeholder="Quanto vai voltar? Ex.: 70%  ou  46,90  (100% = tudo)">' +
+      '" placeholder="Ex.: 70% ou 46,90"></label>' +
       '<button class="' +
       B +
       ' !bg-gold-500/10 !text-gold-500" onclick="ffRbAdd()">Salvar</button></div>' +

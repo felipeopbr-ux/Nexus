@@ -50,15 +50,6 @@ html:root {
   }
 
   /* 6 · CONFIGURAÇÕES — cards no mesmo raio (antes 24px) e resumo do perfil como card */
-  & #setBody .grid > div {
-    border-radius: var(--cf-r-lg) !important;
-  }
-  & #ffSetHero {
-    background: rgb(var(--cf-surface)) !important;
-    border: 1px solid rgb(var(--cf-border)) !important;
-    border-radius: var(--cf-r-lg) !important;
-    box-shadow: var(--cf-sh-sm) !important;
-  }
   /* 7 · ACABAMENTOS — sem barrinha decorativa nos títulos; topo de Cofrinhos igual à faixa de KPIs das outras abas */
   & main h3::before {
     content: none !important;

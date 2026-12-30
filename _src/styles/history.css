@@ -20,16 +20,18 @@
   color: rgb(var(--c-text) / 0.7);
   background: transparent;
   cursor: pointer;
-  transition: 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 .hc-chip:hover {
   background: rgb(var(--c-hover));
   color: rgb(var(--c-text));
 }
 .hc-chip.on {
-  background: rgba(255, 214, 10, 0.12);
-  border-color: rgba(255, 214, 10, 0.35);
-  color: #ffd60a;
+  background: var(--brand-soft);
+  border-color: rgb(var(--g5) / 0.36);
+  color: var(--brand);
 }
 .hc-chip .hc-n {
   font-size: 10px;
@@ -45,4 +47,67 @@
 .hc-chip[data-t='obs'] .hc-n {
   background: rgba(255, 159, 10, 0.2);
   color: #ff9f0a;
+}
+
+@media (max-width: 580px) {
+  .hc-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .hc-chip {
+    min-width: 0;
+    justify-content: center;
+    padding: 6px 3px;
+    line-height: 1.28;
+    font-size: 12px;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.hx-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-grid);
+}
+.hx-editor h3 {
+  grid-column: 1/-1;
+}
+.hx-editor label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--subtle);
+}
+.hx-editor :is(input, select, textarea) {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--on-surface);
+  width: 100%;
+  min-width: 0;
+}
+.hx-editor textarea {
+  resize: vertical;
+  min-height: 90px;
+  line-height: 1.45;
+}
+.hx-editor button {
+  grid-column: 1/-1;
+  justify-self: end;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+@media (max-width: 760px) {
+  .hx-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hx-editor button {
+    justify-self: stretch;
+  }
 }

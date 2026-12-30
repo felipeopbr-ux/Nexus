@@ -29,10 +29,7 @@ html body #ffFilterRow #filterMonth {
 html body #ffFilterRow > div:first-child {
   padding: 0 5px !important;
 }
-html body .ff-acc {
-  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
-  width: min(100%, 460px);
-}
+
 html body :focus-visible {
   outline: 3px solid rgb(var(--g5)) !important;
   outline-offset: 2px;
@@ -221,5 +218,38 @@ html body #ffFilterRow#ffFilterRow select option {
     min-width: 62px !important;
     border-left: 1px solid rgb(var(--c-border)) !important;
     border-radius: 0 !important;
+  }
+}
+
+@container (max-width:150px) {
+  .ac-lbl {
+    font-size: 0.68rem;
+    letter-spacing: 0.035em;
+    gap: 4px;
+    align-items: start;
+  }
+  .ac-lbl .ac-ico {
+    font-size: 0.75rem;
+  }
+  .ac-sub {
+    line-height: 1.44;
+  }
+}
+@media (max-width: 360px) {
+  html body .ac-tiles {
+    gap: 10px;
+  }
+  html body .ac-tiles .ac-lbl {
+    min-height: 36px;
+    flex-wrap: wrap;
+  }
+  html body .ac-tiles .ac-lbl .ac-ico {
+    display: none;
+  }
+  html body .ac-tiles .ac-big {
+    font-size: clamp(14px, 11cqi, 17px);
+  }
+  .ac-hero-act button {
+    font-size: 12px;
   }
 }

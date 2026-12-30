@@ -47,12 +47,12 @@ const volatileUI=(()=>{
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <meta name="msapplication-TileColor" content="#060D18">
-<meta name="msapplication-TileImage" content="icons/mstile-150.png">
-<meta name="application-name" content="Finanças">
-<link rel="stylesheet" href="./base.css?v=0da8aecd596c">
+<meta name="msapplication-TileImage" content="./icon-192.png">
+<meta name="application-name" content="Nexus">
+<link rel="stylesheet" href="./base.css?v=2ba9d4ca417c">
 <script>
 (function(){
-var u='./assets/66fc7bc7372dc28a.png';
+var u='./assets/nexus-mark.svg';
 window.APP_LOGO_URI=u;
 document.documentElement.style.setProperty('--app-logo','url("'+u+'")');
 })();
@@ -75,7 +75,7 @@ window.__applyTheme(st);
 if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(typeof appState!=='undefined'&&appState.settings)||st;if(c.theme==='system'){window.__applyTheme(c);try{updateDashboard();}catch(_){}}}catch(e){}});
 })();
 </script>
-    <title>Finanças Pessoais</title>
+    <title>Nexus | Finanças Pessoais</title>
     <!-- Tailwind CSS CDN -->
 
 
@@ -94,14 +94,14 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
 :where(.nx-flows b){display:block}
 :where(.nx-face[aria-hidden="true"]){visibility:hidden}
 </style>
-<link rel="stylesheet" href="./nexus.css?v=ffbd74baf65b">
-<link rel="stylesheet" href="./views.css?v=e0fb35b3bec9">
+<link rel="stylesheet" href="./nexus.css?v=dad0314956d5">
+<link rel="stylesheet" href="./views.css?v=011ce6f950c6">
 </head>
 <body class="bg-dark-bg text-gray-100 min-h-screen flex flex-col md:flex-row antialiased selection:bg-gold-500 selection:text-black"><div id="waiting" role="status"><span class="nx-loader"></span>Carregando Nexus…<button onclick="location.reload()">Recarregar</button></div>
     <!-- Mobile Header -->
     <div id="mobileHeader" class="md:hidden flex items-center justify-between p-4 bg-dark-card border-b border-dark-border sticky top-0 z-50">
         <div class="flex items-center space-x-3">
-            <div id="brandLogoM" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-blue-400 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/20" role="img" aria-label="Super Dashboard"><span class="app-logo-img"></span></div>
+            <div id="brandLogoM" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-blue-400 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/20" role="img" aria-label="Nexus"><span class="app-logo-img"></span></div>
             <div>
                 <h1 class="font-bold text-base text-white leading-tight">Visitante</h1>
                 <p class="text-xs text-gold-500 font-medium">Finanças Pessoais</p>
@@ -196,7 +196,6 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
 
             <!-- Global Month/Year Filter -->
             <div class="flex items-center gap-2 self-start sm:self-auto">
-            <button type="button" class="nf-bell hidden md:inline-flex" onclick="ffNfToggle(this)" aria-label="Notificações"><i class="fa-regular fa-bell"></i><span class="nf-badge"></span></button>
             <div class="flex items-center space-x-2 bg-dark-card border border-dark-border p-1.5 rounded-xl">
                 <i class="fa-regular fa-calendar text-gold-500 pl-2 text-sm"></i>
                 <select id="filterMonth" aria-label="Mês" onchange="updateDashboard()" class="bg-transparent text-xs text-gray-200 focus:outline-none cursor-pointer pr-1">
@@ -694,11 +693,11 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
         </div>
     </div>
     <!-- JAVASCRIPT LOGIC -->
-    <script src="./core.js?v=9e13ca40ff0a"></script>
+    <script src="./core.js?v=b338e57abb19"></script>
 
 <!-- nuvem-supabase -->
 <script src="./supabase.js?v=99a354a7e380"></script>
-<script src="./features.js?v=6bc9985ff8f4"></script>
+<script src="./features.js?v=f52141a1a0b4"></script>
 
 <div id="ffOffline">Sem internet. Alterações ainda não enviadas podem ser perdidas.</div>
 
@@ -710,5 +709,5 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
 
 <button type="button" hidden id="nxSync" aria-live="polite"></button>
 
-<script src="./nexus.js?v=2d96d0f02e60"></script>
+<script src="./nexus.js?v=b11fe157483a"></script>
 </body></html>

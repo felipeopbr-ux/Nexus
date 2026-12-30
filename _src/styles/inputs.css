@@ -176,3 +176,25 @@ html:root #nb-pig2 .pg-hero .pg-new {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+html[data-theme] body main .tab-content select:not(.bg-transparent) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 32px !important;
+  background-color: rgb(var(--c-hover)) !important;
+  color: var(--on-surface) !important;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--subtle) 50%),
+    linear-gradient(135deg, var(--subtle) 50%, transparent 50%) !important;
+  background-position:
+    calc(100% - 18px) 52%,
+    calc(100% - 13px) 52% !important;
+  background-size: 5px 5px !important;
+  background-repeat: no-repeat !important;
+}
+@media (forced-colors: active) {
+  html[data-theme] body main .tab-content select:not(.bg-transparent) {
+    appearance: auto;
+    background-image: none !important;
+  }
+}

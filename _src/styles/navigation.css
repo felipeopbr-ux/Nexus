@@ -64,7 +64,7 @@ html:root[data-theme='light'] body #accBody .ac-panel :is([class*='empty'], p:on
 }
 html:root[data-theme='light'] body #accBody .ac-tile > i,
 html:root body #accBody .ac-tile [class*='ico'] {
-  background: #eef2f8 !important;
+  background: var(--brand-soft) !important;
   color: rgb(var(--g5)) !important;
   border-radius: 12px !important;
   box-shadow: none !important;

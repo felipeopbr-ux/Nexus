@@ -12,9 +12,6 @@ html:root {
     padding-left: clamp(1rem, 2.2vw, 2.5rem) !important;
     padding-right: clamp(1rem, 2.2vw, 2.5rem) !important;
   }
-  & #setBody {
-    max-width: none !important;
-  }
 
   /* 2 · LEGIBILIDADE — fundo do hero mais profundo e textos do gráfico em branco pleno */
   & #ffD .cd.or {

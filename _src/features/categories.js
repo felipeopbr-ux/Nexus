@@ -146,6 +146,7 @@
   function applyIdentity() {
     const e = E();
     document.documentElement.setAttribute('data-icons', e.icons);
+    const image = /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(e.logo);
     const logos = [...document.querySelectorAll('.bg-gradient-to-tr')].filter(
       (el) => el.classList.contains('shadow-lg') && el.classList.contains('items-center')
     );
@@ -153,13 +154,13 @@
     logos.forEach((el) => {
       if (el.id === 'brandLogo' || el.id === 'brandLogoM') {
         el.innerHTML =
-          e.logo && e.logo.startsWith('data:')
+          image
             ? `<img src="${e.logo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
             : BRAND_SVG.replace(/__ID__/g, el.id);
         return;
       }
       if (e.logo)
-        el.innerHTML = e.logo.startsWith('data:')
+        el.innerHTML = image
           ? `<img src="${e.logo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
           : esc(e.logo);
       else if (el.querySelector('img')) {
@@ -288,15 +289,6 @@
     ]
       .map((c) => `<option value="${esc(c)}">`)
       .join('');
-    const identRows =
-      `<div class="ff-row"><span>Subtítulo</span><input value="${esc(e.sub)}" maxlength="30" placeholder="Finanças Pessoais" oninput="ffSet('sub',this.value)" class="${IN} w-44"></div>` +
-      `<div class="ff-row"><span>Estilo dos ícones</span><select onchange="ffSet('icons',this.value)" class="${IN}">${[
-        ['color', 'Coloridos'],
-        ['simple', 'Simples'],
-        ['none', 'Sem ícones']
-      ]
-        .map(([v, l]) => `<option value="${v}" ${e.icons === v ? 'selected' : ''}>${l}</option>`)
-        .join('')}</select></div>`;
     const rules = sub(
       'Regras do extrato',
       `<p class="text-[11px] text-gray-500 mb-2">Ao importar o extrato, se a descrição contiver o texto, usa a categoria escolhida.</p>` +
@@ -337,21 +329,7 @@
             `<div class="pt-3"><button class="${B1}" onclick="ffAsk('Esvaziar a lixeira?').then(function(o){if(o)ffPurge()})">Esvaziar lixeira</button></div>`
           : '<p class="text-xs text-gray-500">Vazia.</p>')
     );
-    const v = vers();
-    const ver = sub(
-      'Versões do backup',
-      `<p class="text-[11px] text-gray-500 mb-2">Guarda as últimas 10 versões (automática a cada 12h, ao exportar ou manual).</p>` +
-        (v.length
-          ? v
-              .map(
-                (x, i) =>
-                  `<div class="ff-row"><span>${fmt(x.t)} <span class="text-gray-500">· ${esc(x.l)} · ${x.n} lanç.</span></span><span class="flex gap-1 shrink-0"><button class="${B1}" onclick="ffRestoreVer(${i})">Restaurar</button><button class="${B1}" onclick="ffDelVer(${i})" aria-label="Excluir"><i class="fa-solid fa-xmark"></i></button></span></div>`
-              )
-              .join('')
-          : '<p class="text-xs text-gray-500">Nenhuma versão ainda.</p>') +
-        `<div class="pt-3"><button class="${BP}" onclick="ffSnap()"><i class="fa-solid fa-camera mr-1"></i>Salvar versão agora</button></div>`
-    );
-    return { identRows, rules, tags, trash, ver };
+    return { rules, tags, trash };
   }
   (window.ffCards = window.ffCards || {}).extra = cards;
   window.addEventListener('load', () => {

@@ -22,24 +22,51 @@
     'Novembro',
     'Dezembro'
   ];
-  var TABS = [
-    ['geral', 'Geral', 'fa-sliders'],
-    ['seg', 'Segurança', 'fa-shield-halved'],
-    ['dados', 'Dados', 'fa-database'],
-    ['pers', 'Personalização', 'fa-wand-magic-sparkles']
+  const TABS = [
+    ['geral', 'Perfil e início', 'fa-user', 'nome subtítulo idioma data moeda tela inicial período'],
+    [
+      'visual',
+      'Aparência',
+      'fa-palette',
+      'tema cor estilo modo escuro claro automático texto densidade ícones animações movimento'
+    ],
+    [
+      'pers',
+      'Organização',
+      'fa-tags',
+      'categorias etiquetas extrato regras contas transferências mês evolução'
+    ],
+    ['avisos', 'Avisos', 'fa-bell', 'lembretes prazos gastos metas notificações diário'],
+    [
+      'seg',
+      'Segurança',
+      'fa-shield-halved',
+      'privacidade ocultar valores sincronizar nuvem sair integridade duplicados registro'
+    ],
+    [
+      'dados',
+      'Backup e dados',
+      'fa-database',
+      'exportar importar csv versões cópias restaurar redefinir apagar lixeira'
+    ]
   ];
-  var TK = 'ff_set_tab';
-  var THEMES = [
-    ['dark', 'Escuro', '#0C1838'],
-    ['light', 'Claro', '#EEF3FF'],
-    ['system', 'Automático', 'linear-gradient(90deg,#0C1838 50%,#EEF3FF 50%)']
+  const TK = 'ff_set_tab';
+  const THEMES = [
+    ['light', 'Claro', 'fa-sun'],
+    ['dark', 'Escuro', 'fa-moon'],
+    ['system', 'Automático', 'fa-desktop']
   ];
-  var ACC = [
-    ['mint', 'Menta', '#8FE9A9'],
-    ['neon', 'Azul Neon', '#3D8EFF'],
-    ['mono', 'Minimalista', '#16161A'],
-    ['graphite', 'Dark Premium', '#849ECC'],
-    ['laranja', 'Laranja', '#FF8A24']
+  const ACC = [
+    ['laranja', 'Laranja'],
+    ['mint', 'Menta'],
+    ['neon', 'Azul Neon'],
+    ['mono', 'Minimalista'],
+    ['graphite', 'Grafite'],
+    ['blue', 'Azul'],
+    ['green', 'Esmeralda'],
+    ['purple', 'Violeta'],
+    ['pink', 'Rosa'],
+    ['orange', 'Âmbar']
   ];
   var PREF_KEYS = [
     'theme',
@@ -89,93 +116,29 @@
       '\',this.checked)">'
     );
   }
-  function row(l, c, h) {
-    return (
-      '<div class="ff-row"><div class="min-w-0"><div class="text-xs text-gray-200">' +
-      l +
-      '</div>' +
-      (h ? '<div class="text-[10px] text-gray-500 mt-0.5">' + h + '</div>' : '') +
-      '</div><div class="shrink-0">' +
-      c +
-      '</div></div>'
-    );
+  function row(label, control, hint = '') {
+    const form = /<(?:select|input)\b/.test(control);
+    const type = /type="checkbox"/.test(control) ? ' toggle' : form ? ' field' : '';
+    const tag = form ? 'label' : 'div';
+    return `<${tag} class="prefs-row${type}"><span class="prefs-label">${label}${hint ? `<small>${hint}</small>` : ''}</span><span class="prefs-control">${control}</span></${tag}>`;
   }
-  function card(ic, t, body, sub) {
-    return (
-      '<div class="bg-dark-card border border-dark-border rounded-2xl p-5"><div class="flex items-center gap-2 mb-3"><span class="w-7 h-7 rounded-lg bg-gold-500/10 text-gold-500 flex items-center justify-center text-xs"><i class="fa-solid ' +
-      ic +
-      '"></i></span><div><h3 class="text-sm font-bold text-white">' +
-      t +
-      '</h3>' +
-      (sub ? '<p class="text-[10px] text-gray-500">' + sub + '</p>' : '') +
-      '</div></div>' +
-      body +
-      '</div>'
-    );
+  function card(icon, title, body, hint = '') {
+    return `<section class="prefs-card"><header><i class="fa-solid ${icon}" aria-hidden="true"></i><div><h3>${title}</h3>${hint ? `<p>${hint}</p>` : ''}</div></header>${body}</section>`;
   }
-  function themePick(cur) {
-    return (
-      '<div class="flex gap-2">' +
-      THEMES.map(function (t) {
-        return (
-          '<button type="button" onclick="ffPref(\'theme\',\'' +
-          t[0] +
-          '\')" class="flex flex-col items-center gap-1 text-[10px] ' +
-          (cur === t[0] ? 'text-gold-500 font-semibold' : 'text-gray-400') +
-          '"><span class="w-10 h-7 rounded-lg border-2 ' +
-          (cur === t[0] ? 'border-gold-500' : 'border-dark-border') +
-          '" style="background:' +
-          t[2] +
-          '"></span><span>' +
-          t[1] +
-          '</span></button>'
-        );
-      }).join('') +
-      '</div>'
-    );
+  function themePick(current) {
+    return `<div class="prefs-choice"><strong>Modo de exibição</strong><div class="prefs-modes" role="group" aria-label="Modo de exibição">${THEMES.map(
+      ([key, label, icon]) =>
+        `<button type="button" data-mode-key="${key}" aria-pressed="${key === current}" onclick="ffPref('theme','${key}')"><i class="fa-solid ${icon}" aria-hidden="true"></i>${label}</button>`
+    ).join('')}</div>
+    <small>O modo automático acompanha o tema do aparelho.</small></div>`;
   }
-  function accPick(cur) {
-    var PV = {
-      mint: ['#0b0c0b', '#1a1c1b', '#8FE9A9'],
-      neon: ['#030816', '#0a1a3c', '#3D8EFF'],
-      mono: ['#f6f6f7', '#ffffff', '#16161A'],
-      graphite: ['#0d0f13', '#1b1f27', '#849ECC'],
-      laranja: ['#0c0907', '#1f1610', '#FF8A24']
-    };
-    return (
-      '<div class="ff-acc">' +
-      ACC.map(function (a) {
-        var p = PV[a[0]],
-          on = cur === a[0],
-          th =
-            a[0] === 'mono'
-              ? "ffPref('theme','light');"
-              : a[0] === 'graphite'
-                ? "ffPref('theme','dark');"
-                : '';
-        return (
-          '<button type="button" aria-label="' +
-          a[1] +
-          '" onclick="' +
-          th +
-          "ffPref('accent','" +
-          a[0] +
-          '\')" class="ffa' +
-          (on ? ' on' : '') +
-          '"><span class="pv" style="background:' +
-          p[0] +
-          '"><i style="background:' +
-          p[1] +
-          '"></i><b style="background:' +
-          p[2] +
-          '"></b></span><em>' +
-          a[1] +
-          '</em></button>'
-        );
-      }).join('') +
-      '</div>'
-    );
+  function accPick(current) {
+    return `<div class="prefs-choice"><strong>Paleta de cores</strong><div class="prefs-swatches" role="group" aria-label="Paleta de cores">${ACC.map(
+      ([key, label]) =>
+        `<button type="button" data-swatch="${key}" aria-pressed="${key === current}" onclick="ffPref('accent','${key}')"><span class="prefs-sample" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></span><span>${label}</span></button>`
+    ).join('')}</div></div>`;
   }
+
   function kb(s) {
     return String(s || '').length / 1024;
   }
@@ -207,7 +170,11 @@
         } catch (e) {}
       }
       renderSettings();
-      showToast('Preferência salva!');
+      showToast('Preferência atualizada.');
+      return;
+    }
+    if (k === 'icons') {
+      ffSet('icons', v);
       return;
     }
     setPref(k, v);
@@ -233,7 +200,7 @@
   window.ffResetPrefs = async function () {
     if (
       !(await ffAsk(
-        'Redefinir apenas as preferências de Geral (tema, cor, texto, idioma, moeda, data, tela inicial e nome)?\n\nLançamentos, contas, cofrinhos, regras e avisos não serão alterados.'
+        'Redefinir as preferências do perfil e da aparência (tema, cor, texto, idioma, moeda, data, tela inicial e nome)?\n\nLançamentos, contas, cofrinhos, regras e avisos não serão alterados.'
       ))
     )
       return;
@@ -345,7 +312,6 @@
       .join('');
     if (!h) h = '<p class="text-xs text-gray-500 py-2">Nenhuma versão guardada ainda.</p>';
     return (
-      '<h4 class="text-[11px] uppercase tracking-wider font-bold text-gray-400 mt-4 mb-2">Versões da sessão (últimas 10)</h4>' +
       h +
       '<div class="flex flex-wrap gap-2 pt-3"><button class="' +
       B1 +
@@ -354,34 +320,40 @@
       '</div>'
     );
   }
+  function chips() {
+    try {
+      var a = appState,
+        kb = Math.round(JSON.stringify(a).length / 1024),
+        c = function (n, s, p) {
+          return '<span>' + n.toLocaleString('pt-BR') + ' ' + (n === 1 ? s : p) + '</span>';
+        };
+      return (
+        '<div class="prefs-counts">' +
+        c((a.transactions || []).length, 'lançamento', 'lançamentos') +
+        c((a.accounts || []).length, 'conta', 'contas') +
+        c((a.piggybanks || []).length, 'cofrinho', 'cofrinhos') +
+        '<span>' +
+        kb +
+        ' KB de dados</span></div>'
+      );
+    } catch (e) {
+      return '';
+    }
+  }
   window.renderSettings = function () {
-    var el = $('setBody');
+    const el = $('nxPreferences');
     if (!el) return;
-    var s = S(),
+    const s = S(),
       X = window.ffCards || {},
-      ex = X.extra ? X.extra() : {},
       e = s.ext || {};
-    var hasPrev = !!volatileUI.getItem(STORAGE_KEY + '_prev');
-    var last = Number(volatileUI.getItem(STORAGE_KEY + '_last')) || 0;
-
-    var tab = 'geral';
-    try {
-      tab = volatileUI.getItem(TK) || 'geral';
-    } catch (x) {}
-    if (tab === 'contas') tab = 'pers';
-    if (
-      !TABS.some(function (t) {
-        return t[0] === tab;
-      })
-    )
-      tab = 'geral';
-    var sample = '';
-    try {
-      sample = formatCurr(1234.5) + ' · ' + formatDate('2026-11-06');
-    } catch (x) {}
-
-    var P = {
-      geral:
+    const hasPrev = !!volatileUI.getItem(STORAGE_KEY + '_prev'),
+      last = Number(volatileUI.getItem(STORAGE_KEY + '_last')) || 0;
+    const sample = formatCurr(1234.5) + ' · ' + formatDate('2026-11-06');
+    const requested = volatileUI.getItem(TK);
+    const tab = TABS.find((t) => t[0] === requested)?.[0] || 'geral';
+    const ex = ['pers', 'dados'].includes(tab) && X.extra ? X.extra() : {};
+    const panels = {
+      geral: () =>
         card(
           'fa-user',
           'Perfil',
@@ -392,7 +364,7 @@
               '" placeholder="Visitante" maxlength="40" oninput="setPref(\'name\',this.value)" class="' +
               IN +
               ' w-40">',
-            'Menu, aba do navegador e relatórios'
+            'Mostrado na página inicial e nos relatórios'
           ) +
             row(
               'Subtítulo',
@@ -401,82 +373,6 @@
                 '" maxlength="30" placeholder="Finanças Pessoais" oninput="ffSet(\'sub\',this.value)" class="' +
                 IN +
                 ' w-40">'
-            )
-        ) +
-        card(
-          'fa-palette',
-          'Aparência',
-          row('Tema', themePick(s.theme || 'dark'), 'Automático segue o aparelho') +
-            row('Estilo do app', accPick(s.accent || 'blue')) +
-            row(
-              'Tamanho do texto',
-              sel(
-                'fontPct',
-                [
-                  [90, 'Pequeno'],
-                  [100, 'Normal'],
-                  [110, 'Grande'],
-                  [125, 'Maior']
-                ],
-                s.fontPct || 100
-              )
-            ) +
-            row(
-              'Densidade',
-              sel(
-                'compact',
-                [
-                  [0, 'Confortável'],
-                  [1, 'Compacta']
-                ],
-                s.compact ? 1 : 0
-              )
-            ) +
-            '' +
-            ''
-        ) +
-        card(
-          'fa-globe',
-          'Idioma, moeda e data',
-          row(
-            'Idioma',
-            sel(
-              'lang',
-              [
-                ['pt', 'Português'],
-                ['en', 'English'],
-                ['es', 'Español']
-              ],
-              s.lang || 'pt'
-            ),
-            'Traduz menus e títulos; alguns textos podem continuar em português'
-          ) +
-            row(
-              'Moeda',
-              sel(
-                'currency',
-                [
-                  ['BRL', 'Real (R$)'],
-                  ['USD', 'Dólar (US$)'],
-                  ['EUR', 'Euro (€)'],
-                  ['GBP', 'Libra (£)']
-                ],
-                s.currency || 'BRL'
-              ),
-              'Muda símbolo e formato; valores não são convertidos'
-            ) +
-            row(
-              'Formato da data',
-              sel(
-                'dateFmt',
-                [
-                  ['dmy', 'DD/MM/AAAA'],
-                  ['mdy', 'MM/DD/AAAA'],
-                  ['ymd', 'AAAA-MM-DD']
-                ],
-                s.dateFmt || 'dmy'
-              ),
-              'Exemplo: ' + sample
             )
         ) +
         card(
@@ -508,33 +404,139 @@
                 ],
                 s.startPeriod || 'month'
               )
+            )
+        ) +
+        card(
+          'fa-globe',
+          'Idioma, moeda e data',
+          row(
+            'Idioma',
+            sel(
+              'lang',
+              [
+                ['pt', 'Português'],
+                ['en', 'English'],
+                ['es', 'Español']
+              ],
+              s.lang || 'pt'
+            ),
+            'Aplica-se aos menus e títulos disponíveis.'
+          ) +
+            row(
+              'Moeda',
+              sel(
+                'currency',
+                [
+                  ['BRL', 'Real (R$)'],
+                  ['USD', 'Dólar (US$)'],
+                  ['EUR', 'Euro (€)'],
+                  ['GBP', 'Libra (£)']
+                ],
+                s.currency || 'BRL'
+              ),
+              'Apenas o formato muda. Os valores permanecem iguais.'
             ) +
-            ''
+            row(
+              'Formato da data',
+              sel(
+                'dateFmt',
+                [
+                  ['dmy', 'DD/MM/AAAA'],
+                  ['mdy', 'MM/DD/AAAA'],
+                  ['ymd', 'AAAA-MM-DD']
+                ],
+                s.dateFmt || 'dmy'
+              ),
+              sample
+            )
         ),
-      seg:
+      visual: () =>
+        card('fa-palette', 'Aparência', themePick(s.theme || 'dark') + accPick(s.accent || 'blue')) +
+        card(
+          'fa-sliders',
+          'Leitura e movimento',
+          row(
+            'Tamanho do texto',
+            sel(
+              'fontPct',
+              [
+                [90, 'Pequeno'],
+                [100, 'Normal'],
+                [110, 'Grande'],
+                [125, 'Maior']
+              ],
+              s.fontPct || 100
+            )
+          ) +
+            row(
+              'Densidade',
+              sel(
+                'compact',
+                [
+                  [0, 'Confortável'],
+                  [1, 'Compacta']
+                ],
+                s.compact ? 1 : 0
+              )
+            ) +
+            row(
+              'Estilo dos ícones',
+              sel(
+                'icons',
+                [
+                  ['color', 'Coloridos'],
+                  ['simple', 'Simples'],
+                  ['none', 'Sem ícones']
+                ],
+                e.icons || 'color'
+              )
+            ) +
+            row(
+              'Reduzir movimento',
+              chk('noAnim', s.noAnim),
+              'Desativa animações. O Nexus também respeita a preferência do aparelho.'
+            )
+        ),
+      pers: () =>
+        card(
+          'fa-calendar-days',
+          'Organização mensal',
+          row(
+            'Evolução mensal começa em',
+            sel(
+              'evolStart',
+              MONTHS.map(function (m, i) {
+                return [i, m];
+              }),
+              s.evolStart != null ? s.evolStart : 8
+            ),
+            'Tabela de evolução na aba Cofrinhos'
+          )
+        ) +
+        card('fa-tags', 'Categorias e etiquetas', (ex.rules || '') + (ex.tags || '')) +
+        card(
+          'fa-building-columns',
+          'Contas',
+          '<button class="ac-btn" onclick="acGo()">Gerenciar contas e transferências</button>'
+        ),
+      avisos: () => X.notify(row, card),
+      seg: () =>
         card(
           'fa-eye-slash',
           'Privacidade',
           row(
             'Ocultar valores ao abrir',
             chk('hideVals', s.hideVals),
-            'Borra os números do Dashboard. O botão "Ocultar valores" do menu alterna a qualquer momento.'
+            'Use o ícone de olho para voltar a mostrá-los.'
           )
-        ) +
-        (X.cloud ? X.cloud() : '') +
-        card(
-          'fa-trash-can',
-          'Proteção contra exclusão acidental',
-          ex.trash || '<p class="text-xs text-gray-500">Lixeira vazia.</p>',
-          'Lançamentos apagados ficam 30 dias na lixeira'
-        ),
-      dados:
+        ) + X.cloud(row, card),
+      dados: () =>
         card(
           'fa-floppy-disk',
           'Backup, importação e exportação',
           row(
-            'Último backup completo',
-            '<span class="text-xs text-gray-300">' + (last ? fmt(last) : 'Nunca') + '</span>'
+            'Última exportação completa',
+            '<span class="text-xs text-gray-300">' + (last ? fmt(last) : 'Nenhuma') + '</span>'
           ) +
             row(
               'Lembrar de fazer backup',
@@ -555,8 +557,13 @@
             B1 +
             '"><i class="fa-solid fa-upload mr-1"></i>Importar</button><button onclick="exportCSV()" class="' +
             B1 +
-            '"><i class="fa-solid fa-file-csv mr-1"></i>CSV</button></div>' +
-            backupList(hasPrev)
+            '"><i class="fa-solid fa-file-csv mr-1"></i>CSV</button></div>'
+        ) +
+        card(
+          'fa-clock-rotate-left',
+          'Versões desta sessão',
+          backupList(hasPrev),
+          'As últimas 10 cópias ficam disponíveis enquanto o app está aberto.'
         ) +
         card(
           'fa-database',
@@ -565,103 +572,108 @@
             'Banco de dados',
             'Supabase',
             'As alterações só estão salvas quando o banco confirma. As cópias de desfazer duram apenas nesta sessão.'
-          ) + row('Versão', 'Nexus 4.0')
+          ) + chips()
+        ) +
+        card(
+          'fa-trash-can',
+          'Lixeira',
+          ex.trash || '<p class="text-xs text-gray-500">Lixeira vazia.</p>',
+          'Lançamentos apagados ficam 30 dias na lixeira'
         ) +
         card(
           'fa-triangle-exclamation',
-          'Zona de risco',
+          'Redefinir e apagar',
           row(
-            'Restaurar configurações padrão',
-            '<button onclick="ffResetSettings()" class="' + B1 + '">Restaurar</button>',
-            'Todas as configurações voltam ao padrão. Dados financeiros ficam intactos'
+            'Redefinir perfil e aparência',
+            '<button onclick="ffResetPrefs()" class="' + B1 + '">Redefinir</button>',
+            'Inclui idioma, moeda, datas e tela inicial.'
           ) +
+            row(
+              'Restaurar todas as configurações',
+              '<button onclick="ffResetSettings()" class="' + B1 + '">Restaurar</button>',
+              'Todas as configurações voltam ao padrão. Dados financeiros ficam intactos'
+            ) +
             row(
               'Apagar todos os dados',
               '<button onclick="wipeAll()" class="' + BD + '">Apagar tudo</button>',
-              'Pede dupla confirmação e guarda uma cópia para restaurar'
+              'Revise o backup antes de confirmar a exclusão.'
             )
-        ),
-      pers:
-        card(
-          'fa-calendar-days',
-          'Organização mensal',
-          row(
-            'Evolução mensal começa em',
-            sel(
-              'evolStart',
-              MONTHS.map(function (m, i) {
-                return [i, m];
-              }),
-              s.evolStart != null ? s.evolStart : 8
-            ),
-            'Tabela de evolução na aba Cofrinhos'
-          )
-        ) +
-        card('fa-tags', 'Categorias e etiquetas', (ex.rules || '') + (ex.tags || '')) +
-        (X.notify ? X.notify() : '') +
-        card(
-          'fa-building-columns',
-          'Contas',
-          '<button class="ac-btn" onclick="acGo()">Gerenciar contas e transferências</button>'
         )
     };
-    var bar =
-      '<div class="flex gap-2 overflow-x-auto pb-1 mb-4" role="tablist">' +
-      TABS.map(function (t) {
-        return (
-          '<button role="tab" aria-selected="' +
-          (t[0] === tab) +
-          '" onclick="ffSetTab(\'' +
-          t[0] +
-          '\')" style="display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap" class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold border transition ' +
-          (t[0] === tab
-            ? 'bg-gold-500/10 text-gold-500 border-gold-500/40'
-            : 'border-dark-border text-gray-400 hover:text-white') +
-          '"><i class="fa-solid ' +
-          t[2] +
-          '" style="width:1rem;text-align:center"></i><span>' +
-          t[1] +
-          '</span></button>'
-        );
-      }).join('') +
-      '</div>';
-    el.innerHTML =
-      bar +
-      '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">' +
-      P[tab] +
-      '</div><p class="text-[11px] text-gray-500 mt-4 text-center">Os dados da conta são salvos no Supabase. Aguarde a confirmação antes de fechar.</p>';
-    (X.hooks || []).forEach(function (h) {
-      try {
-        h();
-      } catch (x) {
-        console.warn(x);
+    const previous = el.querySelector('[data-page][aria-current]');
+    const changed = previous && previous.dataset.page !== tab;
+    const focused = el.contains(document.activeElement) ? document.activeElement : null;
+    const keyboard = focused?.matches(':focus-visible');
+    const index = focused ? [...el.querySelectorAll('button,input,select')].indexOf(focused) : -1;
+    const menu = TABS.map(
+      ([key, label, icon, keywords]) =>
+        `<button data-page="${key}" data-words="${label} ${keywords}" ${tab === key ? 'aria-current="page"' : ''} onclick="ffSetTab('${key}')"><i class="fa-solid ${icon}" aria-hidden="true"></i>${label}</button>`
+    ).join('');
+    el.innerHTML = `<aside class="prefs-side"><div class="prefs-profile"><span aria-hidden="true"></span><div><strong></strong><small></small></div></div>
+      <div class="prefs-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" autocomplete="off" placeholder="Buscar configuração" aria-label="Filtrar categorias de configuração"></div>
+      <div class="prefs-menu" role="group" aria-label="Configurações">${menu}</div><p class="prefs-empty" role="status" hidden>Nenhuma categoria encontrada.</p></aside>
+      <div class="prefs-content" tabindex="-1">${panels[tab]()}</div>`;
+    window.nxProfile();
+    const search = el.querySelector('input[type="search"]');
+    const norm = (t) =>
+      t
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    search.oninput = () => {
+      const q = norm(search.value);
+      for (const btn of el.querySelectorAll('[data-page]')) btn.hidden = !norm(btn.dataset.words).includes(q);
+      el.querySelector('.prefs-empty').hidden = !!el.querySelector('[data-page]:not([hidden])');
+    };
+    search.onkeydown = (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        el.querySelector('[data-page]:not([hidden])')?.click();
       }
-    });
+      if (ev.key === 'Escape') {
+        search.value = '';
+        search.oninput();
+      }
+    };
+    (X.hooks || []).forEach((h) => h());
+    if (changed) {
+      const button = el.querySelector('[data-page][aria-current]');
+      if (keyboard) button.focus({ preventScroll: true });
+      if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
+    } else if (index >= 0 && keyboard)
+      el.querySelectorAll('button,input,select')[index]?.focus({ preventScroll: true });
   };
-  window.addEventListener('load', function () {
-    try {
-      volatileUI.removeItem('ff_pin_v1');
-    } catch (e) {}
-    setTimeout(function () {
-      var s = appState.settings || {};
-      if (s.ext && s.ext.logo) {
-        s.ext.logo = '';
-        saveData();
-        try {
-          applySettings(false);
-        } catch (e) {}
-      }
-      if (s.startPeriod === 'all' && $('filterMonth')) {
-        $('filterMonth').value = 'all';
-        try {
+  window.nxProfile = function () {
+    const profile = document.querySelector('#nxPreferences .prefs-profile');
+    if (!profile) return;
+    const settings = S(),
+      name = settings.name?.trim() || 'Visitante';
+    profile.querySelector('strong').textContent = name;
+    profile.querySelector('small').textContent = settings.ext?.sub || 'Finanças Pessoais';
+    profile.querySelector('span').textContent = name
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join('')
+      .toUpperCase();
+  };
+
+  // As preferências podem chegar depois do carregamento da página.
+  window.addEventListener(
+    'nexus:loaded',
+    () => {
+      const start = () => {
+        const s = S();
+        if (s.startPeriod === 'all' && $('filterMonth')) {
+          $('filterMonth').value = 'all';
           updateDashboard();
-        } catch (e) {}
-      }
-      if (s.startTab && s.startTab !== 'dashboard' && $('tab-' + s.startTab)) {
-        try {
-          switchTab(s.startTab);
-        } catch (e) {}
-      }
-    }, 600);
-  });
+        }
+        if (s.startTab && s.startTab !== 'dashboard' && $('tab-' + s.startTab)) switchTab(s.startTab);
+      };
+      if (document.readyState === 'complete') start();
+      else window.addEventListener('load', start, { once: true });
+    },
+    { once: true }
+  );
 })();

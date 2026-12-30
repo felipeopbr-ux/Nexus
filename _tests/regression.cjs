@@ -11,13 +11,14 @@ const types = {
   css: 'text/css',
   html: 'text/html',
   png: 'image/png',
+  svg: 'image/svg+xml',
   woff2: 'font/woff2',
   webmanifest: 'application/manifest+json'
 };
 function serve(req, res) {
   const file = req.url.split('?')[0].slice(1) || 'index.html';
   if (
-    !/^(?:index.html|[a-z0-9-]+\.(?:js|css|png|webmanifest)|assets\/[a-z0-9.-]+\.(?:woff2|png|mjs|js))$/.test(
+    !/^(?:index.html|[a-z0-9-]+\.(?:js|css|png|webmanifest)|assets\/[a-z0-9.-]+\.(?:woff2|png|mjs|js|svg))$/.test(
       file
     ) ||
     !fs.existsSync(path.join(root, file))
@@ -262,6 +263,60 @@ for (const engine of ['chromium', 'webkit'])
     assert.equal(await p.locator('#stBody tr').count(), 1);
     assert.match(await p.locator('#stBody').innerText(), /1\.234,50/);
     await p.click('#stmtModal header button');
+    await tab('settings');
+    assert.equal(await p.locator('.nf-bell:visible').count(), 1);
+    await p.click('.nf-bell:visible');
+    await p.click('#nfPanel [data-a="cfg"]');
+    assert.equal(await p.locator('.prefs-menu [aria-current]').getAttribute('data-page'), 'avisos');
+    const daily = p.locator('.toggle').filter({ hasText: 'Lembrete diário' }).locator('input');
+    await daily.check();
+    await p.selectOption('.prefs-card select', '17');
+    assert.equal(await p.evaluate(() => ffNfPrefs().dailyHour), 17);
+    await daily.uncheck();
+    await p.fill('.prefs-search input', 'aparencia');
+    assert.equal(await p.locator('.prefs-menu button:visible').count(), 1);
+    await p.press('.prefs-search input', 'Enter');
+    await p.click('[data-mode-key=dark]');
+    await p.click('[data-swatch=mono]');
+    assert.equal(await p.getAttribute('html', 'data-theme'), 'dark');
+    await p.click('[data-mode-key=light]');
+    await p.click('[data-swatch=graphite]');
+    assert.equal(await p.getAttribute('html', 'data-theme'), 'light');
+    await p.click('[data-swatch=mint]');
+    await p.locator('.prefs-row.toggle input').check();
+    await p.click('.prefs-menu [data-page=geral]');
+    await p.selectOption('select[onchange*="startTab"]', 'history');
+    await p.selectOption('select[onchange*="startPeriod"]', 'all');
+    await saved();
+    assert.equal(row.conteudo.settings.noAnim, true);
+    assert.equal(row.conteudo.settings.accent, 'mint');
+    await p.reload();
+    await p.waitForFunction(() => window.nexusReady);
+    assert.equal(await p.getAttribute('html', 'data-theme'), 'light');
+    assert.equal(await p.getAttribute('html', 'data-accent'), 'mint');
+    await p.waitForSelector('#tab-history', { state: 'visible' });
+    assert.equal(await p.inputValue('#filterMonth'), 'all');
+    await tab('settings');
+    for (const page of ['geral', 'visual', 'pers', 'avisos', 'seg', 'dados']) {
+      await p.click('.prefs-menu [data-page=' + page + ']');
+      assert.ok((await p.locator('.prefs-card').count()) > 0, page);
+      assert.ok(await p.evaluate(() => document.querySelector('main').scrollWidth <= innerWidth + 1), page);
+    }
+    await tab('analysis');
+    for (const section of ['evo', 'pad', 'cat', 'cmp', 'ov']) {
+      await p.click('#ffAn .an-seg [data-v=' + section + ']');
+      await p.waitForFunction((v) => document.getElementById('tab-analysis').dataset.v === v, section);
+      if (section === 'evo') {
+        const bars = p.locator('.an-chart svg').first().locator('rect[data-t]');
+        assert.equal(await bars.count(), 12);
+        await bars.first().focus();
+        await p.keyboard.press('End');
+        assert.equal(await bars.last().getAttribute('tabindex'), '0');
+        assert.equal(await p.locator('#anTip').textContent(), await bars.last().getAttribute('data-t'));
+      }
+    }
+    await tab('dashboard');
+
     const pending = { started: Promise.withResolvers(), release: Promise.withResolvers() };
     gate = pending;
     const rename = (name) =>
@@ -327,10 +382,28 @@ for (const engine of ['chromium', 'webkit'])
       const root = document.documentElement;
       const results = [];
       for (const theme of ['light', 'dark', 'system']) {
-        for (const accent of ['blue', 'green', 'purple', 'pink', 'orange', 'mint', 'neon', 'mono', 'graphite', 'laranja']) {
+        for (const accent of [
+          'blue',
+          'green',
+          'purple',
+          'pink',
+          'orange',
+          'mint',
+          'neon',
+          'mono',
+          'graphite',
+          'laranja'
+        ]) {
           const settings = { theme, accent };
           window.__applyTheme(settings);
-          results.push([theme, accent, root.dataset.theme, root.dataset.accent, settings.theme, getComputedStyle(root).getPropertyValue('--g5').trim()]);
+          results.push([
+            theme,
+            accent,
+            root.dataset.theme,
+            root.dataset.accent,
+            settings.theme,
+            getComputedStyle(root).getPropertyValue('--g5').trim()
+          ]);
         }
       }
       window.__applyTheme(appState.settings);
