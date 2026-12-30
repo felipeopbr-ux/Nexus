@@ -1,0 +1,92 @@
+:is(#ffFlow, #anFlow),
+#ffSug {
+  border-radius: 1.25rem;
+  padding: 1.15rem 1.25rem;
+  background: rgb(var(--c-card));
+  border: 1px solid rgb(var(--c-border));
+  color: rgb(var(--c-text));
+  min-width: 0;
+  box-sizing: border-box;
+}
+:is(#ffFlow, #anFlow) h3,
+#ffSug h3 {
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+:is(#ffFlow, #anFlow) .sb,
+#ffSug .sb {
+  font-size: 0.74rem;
+  opacity: 0.6;
+  margin: 0.15rem 0 0.7rem;
+}
+:is(#ffFlow, #anFlow) svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+:is(#ffFlow, #anFlow) svg text {
+  font-family: inherit;
+  fill: rgb(var(--c-text));
+}
+:is(#ffFlow, #anFlow) .fl {
+  opacity: 1;
+  transition: opacity 0.15s;
+}
+:is(#ffFlow, #anFlow) .nd {
+  transition: opacity 0.15s;
+}
+:is(#ffFlow, #anFlow) svg.hv .fl,
+:is(#ffFlow, #anFlow) svg.hv .nd,
+:is(#ffFlow, #anFlow) svg.hv .lb {
+  opacity: 0.18;
+}
+:is(#ffFlow, #anFlow) svg.hv .on {
+  opacity: 1 !important;
+}
+:is(#ffFlow, #anFlow) svg.hv .fl.on {
+  opacity: 1 !important;
+}
+:is(#ffFlow, #anFlow) [data-i] {
+  cursor: pointer;
+}
+.sg-it {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid rgb(var(--c-border) / 0.6);
+}
+.sg-it:first-of-type {
+  border-top: 0;
+}
+.sg-m {
+  flex: 1;
+  min-width: 0;
+}
+.sg-m b {
+  display: block;
+  font-size: 0.86rem;
+}
+.sg-m small {
+  display: block;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  margin-top: 0.1rem;
+}
+.sg-it button {
+  border: 0;
+  border-radius: 9999px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sg-ok {
+  background: rgb(var(--g5));
+  color: var(--mint-ink, #06150c);
+}
+.sg-no {
+  background: rgb(var(--c-text) / 0.08);
+  color: rgb(var(--c-text));
+}

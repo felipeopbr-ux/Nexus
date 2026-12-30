@@ -1,0 +1,48 @@
+#nav-obs,
+#nav-reimb {
+  display: none !important;
+}
+.hc-bar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.hc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgb(var(--c-border));
+  color: rgb(var(--c-text) / 0.7);
+  background: transparent;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.hc-chip:hover {
+  background: rgb(var(--c-hover));
+  color: rgb(var(--c-text));
+}
+.hc-chip.on {
+  background: rgba(255, 214, 10, 0.12);
+  border-color: rgba(255, 214, 10, 0.35);
+  color: #ffd60a;
+}
+.hc-chip .hc-n {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0.05rem 0.4rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.hc-chip[data-t='reimb'] .hc-n {
+  background: rgba(48, 209, 88, 0.2);
+  color: #30d158;
+}
+.hc-chip[data-t='obs'] .hc-n {
+  background: rgba(255, 159, 10, 0.2);
+  color: #ff9f0a;
+}

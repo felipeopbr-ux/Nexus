@@ -1,0 +1,116 @@
+html:root body :is(#brandLogo, #brandLogoM, #ffTop .lo i, #nvOv h3 img, .app-logo-img) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  border: none !important;
+  overflow: hidden !important;
+  border-radius: 24% !important;
+}
+html:root:root body :is(#brandLogo#brandLogo, #brandLogoM#brandLogoM, #ffTop#ffTop .lo i) {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html:root body #ffTop .lo:focus-visible {
+  outline-color: #2777e5 !important;
+}
+html:root body .app-logo-img {
+  background-size: cover !important;
+}
+html body #nxSync {
+  position: fixed;
+  z-index: 9500;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: 22px;
+  padding: 10px 16px;
+  color: white;
+  background: #183659;
+  border: 1px solid #486688;
+  border-radius: 24px;
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: 0 6px 24px #041c3426;
+}
+#nxSync[data-kind='err'] {
+  background: #a02237 !important;
+}
+html body #nxSync[data-kind='ok'] {
+  pointer-events: none;
+  background: #075748;
+  animation: nxFade 3s forwards;
+}
+@keyframes nxFade {
+  0%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+html body #nvOv.nv-gate {
+  background: radial-gradient(ellipse at 30% 0%, #183b68, transparent 65%), #080f20 !important;
+  overflow: auto;
+  align-items: safe center;
+  padding: 16px;
+}
+html body #nvOv.nv-gate .nv-card {
+  max-width: 410px;
+  border: 1px solid #91aece52;
+  border-radius: 26px;
+  padding: clamp(19px, 5vw, 32px);
+  box-shadow: 0 22px 80px #030c2070;
+}
+html body #nvOv.nv-gate h3 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 26px;
+  letter-spacing: -0.8px;
+  margin-bottom: 18px;
+}
+html body #nvOv.nv-gate h3 img {
+  margin: 0;
+}
+html body #nvOv.nv-gate p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+#nvOv.nv-gate small {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.75;
+}
+html body #nvOv.nv-gate input:focus-visible {
+  outline: 3px solid #2777e5 !important;
+}
+html body #nvOv #nvIn {
+  background: #1459cd !important;
+  color: white !important;
+  border: 0 !important;
+}
+html body #nvOv #nvForgot {
+  width: 100%;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+#nvOv .nv-msg:empty {
+  display: none;
+}
+@media (max-width: 767px) {
+  html body #nxSync {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    max-width: 94vw;
+  }
+  html body #nvOv.nv-gate .nv-card {
+    max-height: calc(var(--visible-height, 100dvh) - 32px);
+  }
+  html body #nvOv.nv-gate {
+    height: var(--visible-height, 100dvh);
+    top: var(--visible-top, 0px);
+    bottom: auto;
+  }
+}

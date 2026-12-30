@@ -1,0 +1,61 @@
+html:root {
+  /* 1 · ÍCONES — uma única família: tudo em estilo sólido (antes misturava regular + sólido) */
+  & .fa-regular {
+    font-weight: 900;
+  }
+
+  /* 2 · CABEÇALHO DE PÁGINA — o mesmo tile de ícone em todas as abas
+      (o JS troca as cores por aba: verde, âmbar, dourado… aqui ficam todas iguais) */
+  & #pageHeaderLogo {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: var(--cf-r-md) !important;
+    background: rgb(var(--cf-primary) / 0.12) !important;
+    border: 1px solid rgb(var(--cf-primary) / 0.22) !important;
+    color: rgb(var(--cf-link)) !important;
+    box-shadow: none !important;
+    font-size: 1.05rem !important;
+  }
+  & #pageTitle {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: rgb(var(--cf-text)) !important;
+  }
+  & #pageSubtitle {
+    font-size: 0.8125rem;
+    color: rgb(var(--cf-text-soft)) !important;
+  }
+
+  /* 3 · TILES DE ÍCONE dentro dos cards — mesmo raio, sem brilho colorido */
+  & main :is(.w-10.h-10, .w-9.h-9, .w-8.h-8).rounded-xl {
+    border-radius: var(--cf-r-sm) !important;
+    box-shadow: none !important;
+  }
+
+  /* 4 · FAIXA DE KPIs (Entradas, Gastos, Histórico) — mesma superfície dos demais cards */
+  & .vs-strip :is(.vs-hero, .vs-s) {
+    background: rgb(var(--cf-surface)) !important;
+    background-image: none !important;
+    border: 1px solid rgb(var(--cf-border)) !important;
+    border-radius: var(--cf-r-lg) !important;
+    box-shadow: var(--cf-sh-sm) !important;
+  }
+  & .vs-strip .vs-hero {
+    border-color: rgb(var(--cf-primary) / 0.35) !important;
+  }
+
+  /* 5 · BOTÃO DE OLHO (ocultar valores) — mesmo formato circular do sino */
+  & .vd-eye {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--cf-r-pill);
+    background: rgb(var(--cf-surface)) !important;
+    border: 1px solid rgb(var(--cf-border)) !important;
+    color: rgb(var(--cf-text-soft)) !important;
+  }
+}

@@ -1,0 +1,18 @@
+* text=auto
+*.js text eol=lf
+*.cjs text eol=lf
+*.css text eol=lf
+*.mjs text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.woff2 binary
+*.png binary
+assets/*.js linguist-vendored
+assets/*.mjs linguist-vendored
+core.js linguist-generated
+features.js linguist-generated
+views.css linguist-generated
+base.css linguist-generated
+
+assets/*.js -whitespace
+*.md text eol=lf

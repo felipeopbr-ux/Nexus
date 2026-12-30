@@ -2,7 +2,24 @@
   "name": "nexus-financas",
   "private": true,
   "scripts": {
-    "atualizar-cliente": "node -e \"require('fs').copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','supabase.js')\""
+    "atualizar-cliente": "node -e \"require('fs').copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','supabase.js')\"",
+    "build": "node version-assets.cjs",
+    "check": "node version-assets.cjs --check && node _tests/static.cjs && node quick-amount.test.cjs",
+    "test": "npm run check && node --test _tests/regression.cjs"
   },
-  "dependencies": {"@supabase/supabase-js": "2.121.0"}
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "html2canvas": "1.4.1",
+    "jspdf": "4.2.1",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "playwright": "1.66.1",
+    "postcss": "8.5.35",
+    "prettier": "3.10.3"
+  }
 }

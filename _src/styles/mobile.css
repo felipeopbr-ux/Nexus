@@ -1,0 +1,186 @@
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+button,
+a,
+select,
+label,
+[onclick] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 767px) {
+  html
+    body
+    :is(
+      input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+      select,
+      textarea
+    ) {
+    font-size: 16px !important;
+  }
+  html
+    body
+    main
+    :is(
+      button,
+      select,
+      a.nb-b,
+      .nb-b,
+      .nb-tabs button,
+      .an-seg button,
+      #monthBar button,
+      [onclick]:is(button, a)
+    ):not(.ffnt) {
+    min-height: 44px;
+  }
+  html body main :is(button, [role='button']):not(.ffnt):not(.pg-ic) {
+    min-width: 44px;
+  }
+  html
+    body
+    main
+    :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']), select):not(
+      .bg-transparent
+    ) {
+    min-height: 44px;
+  }
+  html:root:root body :is(#monthBar button, #filterYear, #filterMonth, #monthBar + *button) {
+    min-height: 44px !important;
+    min-width: 44px;
+  }
+  html:root:root body #filterYear {
+    min-width: 80px;
+  }
+  @media (max-width: 767px) {
+    html:root:root body .sk-arr {
+      width: 44px;
+      height: 44px;
+      min-height: 44px !important;
+    }
+    html:root:root body #tab-settings button {
+      min-height: 44px;
+    }
+  }
+  html:root:root body :is([data-theme-btn], button[onclick*='setPref']) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  html body main input[type='checkbox'],
+  html body main input[type='radio'] {
+    width: 22px;
+    height: 22px;
+  }
+  html,
+  body {
+    height: 100%;
+    min-height: 0;
+  }
+  body {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    flex-direction: column;
+  }
+  #mobileHeader {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  #mobileHeader > .flex.items-center.space-x-3 {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  #mobileHeader > .flex.items-center.space-x-3 > div:last-child {
+    flex: 1;
+    min-width: 0;
+  }
+  #brandLogoM {
+    flex: 0 0 auto;
+  }
+  #mobileHeader h1,
+  #mobileHeader p {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #mobileHeader > .flex.items-center.gap-1 {
+    flex: 0 0 auto;
+    gap: 0.3rem;
+  }
+  #sidebar {
+    min-height: 0 !important;
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior-y: contain;
+    justify-content: flex-start !important;
+  }
+  html body #sidebar > div:first-child {
+    display: flex;
+    flex: 1 1 auto !important;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  html body #sidebar nav {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.35rem;
+    justify-content: flex-start;
+    min-height: 0;
+    overflow-x: hidden !important;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #sidebar .nav-group {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  #sidebar .nav-group-title {
+    display: block !important;
+  }
+  html body #sidebar .nav-group + .nav-group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  html body #backupBox {
+    flex: 0 0 auto !important;
+  }
+  #bottomNav {
+    display: grid;
+    order: 2;
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0 0.7rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  }
+  main {
+    order: 1;
+    flex: 1 1 0%;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  html body main {
+    padding: 0.9rem max(1rem, env(safe-area-inset-right, 0px)) 0.9rem
+      max(1rem, env(safe-area-inset-left, 0px)) !important;
+  }
+  main::after {
+    height: 0;
+  }
+  html body :is(.ffd-ov, .fixed.inset-0) > * {
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}

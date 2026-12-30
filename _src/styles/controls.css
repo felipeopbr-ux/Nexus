@@ -1,0 +1,54 @@
+.da-head {
+  align-items: center !important;
+  gap: 0.75rem !important;
+}
+.da-head > *:last-child {
+  flex: none;
+  white-space: nowrap;
+}
+.da-head > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.da-card,
+.ac-panel,
+.vd-main > section,
+#ffIns {
+  box-sizing: border-box;
+}
+html body #tab-dashboard .vd-grid {
+  gap: 1rem;
+}
+@media (min-width: 900px) {
+  html body #tab-dashboard .vd-grid {
+    align-items: start;
+  }
+}
+html body .vd-main,
+html body .vd-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+canvas {
+  max-width: 100%;
+}
+html {
+  overscroll-behavior-y: none;
+}
+@media (max-width: 767px) {
+  html body input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+  html body select,
+  html body textarea {
+    font-size: 16px !important;
+  }
+}
+button,
+[role='button'],
+a {
+  touch-action: manipulation;
+}
+img {
+  content-visibility: auto;
+}

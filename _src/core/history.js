@@ -1,0 +1,112 @@
+function renderHistoryTable() {
+  const tbody = document.getElementById('historyTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  const search = document.getElementById('histSearch').value.toLowerCase();
+  const filterType = document.getElementById('histTypeFilter').value;
+  const catSel = document.getElementById('histCatFilter');
+  const cats = [...new Set(appState.transactions.map((t) => t.category).filter(Boolean))].sort();
+  const prevCat = catSel.value;
+  catSel.innerHTML =
+    '<option value="all">Todas as Categorias</option>' +
+    cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  catSel.value = cats.includes(prevCat) ? prevCat : 'all';
+  const catF = catSel.value;
+  let items = [];
+  appState.transactions.forEach((t) => {
+    items.push({
+      id: t.id,
+      source: 'tx',
+      catRaw: t.category,
+      type: t.type,
+      desc: t.desc,
+      category: t.category + (t.method ? ` (${t.method})` : ''),
+      date: t.date,
+      amount: t.amount
+    });
+  });
+  if (filterType === 'all' || filterType === 'piggy') {
+    appState.piggyLogs.forEach((l) => {
+      const piggy = appState.piggybanks.find((p) => p.id === l.piggyId);
+      items.push({
+        id: l.id,
+        source: 'piggy',
+        type: 'piggy',
+        desc: `${l.desc} [${piggy ? piggy.name : 'Cofrinho'}]`,
+        category: `Cofrinho (${piggyTypeLabel(l.type)})`,
+        date: l.date,
+        amount: l.amount
+      });
+    });
+  }
+  const fM = document.getElementById('filterMonth').value,
+    fY = document.getElementById('filterYear').value;
+  items = items.filter((i) => {
+    if (i.date) {
+      const d = new Date(i.date + 'T00:00:00');
+      if (d.getFullYear().toString() !== fY.toString()) return false;
+      if (fM !== 'all' && d.getMonth().toString() !== fM.toString()) return false;
+    }
+    const matchSearch = i.desc.toLowerCase().includes(search) || i.category.toLowerCase().includes(search);
+    const matchType = filterType === 'all' || i.type === filterType;
+    return matchSearch && matchType && (catF === 'all' || i.catRaw === catF);
+  });
+  items.sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (items.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-gray-500">Nenhum registro neste período.</td></tr>`;
+    return;
+  }
+  items.forEach((i) => {
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-dark-hover transition';
+    let badge = '';
+    let amountClass = '';
+    let prefix = '';
+    if (i.type === 'income') {
+      badge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><i class="fa-solid fa-arrow-down text-[9px]"></i><span>Entrada</span></span>`;
+      amountClass = 'text-emerald-400';
+      prefix = '+ ';
+    } else if (i.type === 'expense') {
+      badge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20"><i class="fa-solid fa-arrow-up text-[9px]"></i><span>Gasto</span></span>`;
+      amountClass = 'text-rose-400';
+      prefix = '- ';
+    } else {
+      badge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20"><i class="fa-solid fa-piggy-bank text-[9px]"></i><span>Cofrinho</span></span>`;
+      amountClass = 'text-blue-400';
+      prefix = '• ';
+    }
+    tr.innerHTML = `
+<td class="p-3">${badge}</td>
+<td class="p-3 font-medium text-white">${esc(i.desc)}${tagsHTML(i)}</td>
+<td class="p-3 text-gray-400">${i.type === 'income' || i.type === 'expense' ? categoryChipHTML(i.category, i.type) : esc(i.category)}</td>
+<td class="p-3 text-gray-400">${formatDate(i.date)}</td>
+<td class="p-3 text-right font-semibold ${amountClass}">${prefix}${formatCurr(i.amount)}</td>
+<td class="p-3 text-center">
+${i.source === 'tx' ? `<button aria-label="Editar" onclick="editTransaction('${i.id}')" class="text-gray-500 hover:text-gold-500 p-1 transition"><i class="fa-solid fa-pen"></i></button><button aria-label="Excluir" onclick="deleteTransaction('${i.id}')" class="text-gray-500 hover:text-rose-400 p-1"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-gray-600">-</span>'}
+</td>
+`;
+    tbody.appendChild(tr);
+  });
+}
+function esc(v) {
+  return String(v ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+  );
+}
+function uid() {
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+function localToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function refreshAll() {
+  renderIncomesTable();
+  renderExpensesTable();
+  renderHistoryTable();
+  renderPiggybanks();
+  updateDashboard();
+}

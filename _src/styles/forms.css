@@ -1,0 +1,74 @@
+html:root {
+  /* 1 · TÍTULOS DE CARD — um só tamanho/peso em todas as abas */
+  & main :is(h3.text-base, h3.text-lg, h4.text-base) {
+    font-size: 1rem;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: rgb(var(--cf-text)) !important;
+  }
+
+  /* 2 · CAIXA DE VALOR (Nova Entrada / Novo Gasto) — neutra, sem fundo pastel */
+  & :has(> :is(#incAmount, #expAmount)) {
+    background: rgb(var(--cf-surface-2)) !important;
+    background-image: none !important;
+    border: 1px solid rgb(var(--cf-border)) !important;
+    border-radius: var(--cf-r-lg) !important;
+    box-shadow: none !important;
+  }
+
+  /* 3 · FILTROS EM PÍLULA (Histórico: Todos / Observações / Reembolsos) — ativo na cor primária, não amarelo */
+  & .hc-chip.on {
+    background: rgb(var(--cf-primary) / 0.12) !important;
+    border-color: rgb(var(--cf-primary) / 0.35) !important;
+    color: rgb(var(--cf-link)) !important;
+  }
+  & #tab-obs button.rounded-lg,
+  & #nb-obs button.rounded-lg {
+    border-radius: var(--cf-r-pill) !important;
+  }
+
+  /* 4 · CONTAS — mesmo raio dos demais cards e ícone em laranja suave (antes cinza) */
+  & #accBody :is(.ac-hero, .ac-tile, .ac-panel, .ac-card) {
+    border-radius: var(--cf-r-lg) !important;
+  }
+  & #accBody .ac-tile > i,
+  & #accBody .ac-tile [class*='ico'] {
+    background: rgb(var(--cf-primary) / 0.12) !important;
+    color: rgb(var(--cf-link)) !important;
+    border-radius: var(--cf-r-sm) !important;
+  }
+
+  /* 5 · COFRINHOS — blocos de resumo no padrão */
+  & #tab-piggybanks .vp-stats > div {
+    border-radius: var(--cf-r-lg) !important;
+  }
+  & #piggyMonthlySummary > div {
+    background: rgb(var(--cf-surface-2)) !important;
+    border: 1px solid rgb(var(--cf-border)) !important;
+    border-radius: var(--cf-r-md) !important;
+  }
+
+  /* 6 · CONFIGURAÇÕES — cards no mesmo raio (antes 24px) e resumo do perfil como card */
+  & #setBody .grid > div {
+    border-radius: var(--cf-r-lg) !important;
+  }
+  & #ffSetHero {
+    background: rgb(var(--cf-surface)) !important;
+    border: 1px solid rgb(var(--cf-border)) !important;
+    border-radius: var(--cf-r-lg) !important;
+    box-shadow: var(--cf-sh-sm) !important;
+  }
+  /* 7 · ACABAMENTOS — sem barrinha decorativa nos títulos; topo de Cofrinhos igual à faixa de KPIs das outras abas */
+  & main h3::before {
+    content: none !important;
+    display: none !important;
+  }
+  & .pg-hero {
+    background: rgb(var(--cf-surface)) !important;
+    background-image: none !important;
+    border: 1px solid rgb(var(--cf-primary) / 0.35) !important;
+    border-radius: var(--cf-r-lg) !important;
+    box-shadow: var(--cf-sh-sm) !important;
+  }
+}

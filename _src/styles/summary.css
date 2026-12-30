@@ -1,0 +1,225 @@
+:root {
+  --ex-r: 1.25rem;
+  --ex-sh: 0 1px 2px rgba(16, 24, 40, 0.05), 0 10px 28px -14px rgba(16, 24, 40, 0.12);
+}
+html[data-theme='dark'] {
+  --ex-sh: none;
+}
+body {
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html body .vd-hero {
+  display: none !important;
+}
+html body :is(.da-card, .ac-panel, #ffIns, #ffExec, .vd-main > section, .vd-side > section) {
+  border-radius: var(--ex-r) !important;
+  border: 1px solid rgb(var(--c-border)) !important;
+  box-shadow: var(--ex-sh) !important;
+  background-image: none !important;
+}
+html body :is(.da-t, .ac-h) {
+  font-size: 0.95rem !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em;
+}
+.ex-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.ex-top small,
+.ex-k small {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.ex-big {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-top: 0.3rem;
+}
+.ex-eye {
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  border: 0;
+  background: rgb(var(--c-text) / 0.07);
+  color: rgb(var(--c-text));
+  cursor: pointer;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+.ex-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 650;
+  padding: 0.22rem 0.55rem;
+  border-radius: 9999px;
+}
+.ex-chip.up {
+  background: rgb(var(--g5) / 0.14);
+  color: rgb(var(--g5));
+}
+.ex-chip.dn {
+  background: rgba(255, 90, 80, 0.13);
+  color: #f0524a;
+}
+.ex-sub {
+  font-size: 0.74rem;
+  font-weight: 650;
+  opacity: 0.65;
+  margin-bottom: -0.5rem;
+}
+.ex-rng {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.55;
+  padding-top: 0.2rem;
+  white-space: nowrap;
+}
+.ex-chart {
+  position: relative;
+  height: 11rem;
+  margin: 0 -0.2rem;
+}
+.ex-chart canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ex-tip {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+  transform: translate(-50%, -110%);
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.7rem;
+  background: rgb(var(--c-text));
+  color: rgb(var(--c-card));
+  font-size: 0.72rem;
+  font-weight: 650;
+  white-space: nowrap;
+  z-index: 2;
+}
+.ex-tip i {
+  display: block;
+  font-style: normal;
+  font-weight: 500;
+  opacity: 0.7;
+  font-size: 0.66rem;
+}
+.ex-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.ex-k {
+  padding: 0.8rem 0.9rem;
+  border-radius: 1rem;
+  background: rgb(var(--c-text) / 0.045);
+  min-width: 0;
+}
+.ex-k b {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin-top: 0.3rem;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ex-k em {
+  display: block;
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 600;
+  margin-top: 0.2rem;
+  opacity: 0.8;
+}
+.ex-k em.up {
+  color: rgb(var(--g5));
+}
+.ex-k em.dn {
+  color: #f0524a;
+}
+.ex-k em.mu {
+  opacity: 0.55;
+}
+.ex-bar {
+  height: 0.3rem;
+  border-radius: 9px;
+  background: rgb(var(--c-text) / 0.1);
+  margin-top: 0.5rem;
+  overflow: hidden;
+}
+.ex-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: rgb(var(--g5));
+}
+.ex-empty {
+  text-align: center;
+  padding: 1.6rem 1rem;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.ex-empty button {
+  margin-top: 0.7rem;
+  padding: 0.55rem 1.1rem;
+  border: 0;
+  border-radius: 9999px;
+  font-weight: 700;
+  background: rgb(var(--g5));
+  color: var(--mint-ink, #06150c);
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .ex-big {
+    font-size: 1.4rem;
+  }
+  .ex-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ex-chart {
+    height: 8rem;
+  }
+}
+@keyframes ffRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+canvas#barChartCanvas,
+canvas#donutChartCanvas {
+  animation: ffRise 0.5s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  canvas {
+    animation: none !important;
+  }
+}
+
+#tab-dashboard .vd-quick {
+  display: none !important;
+}

@@ -1,0 +1,50 @@
+body {
+  font-variant-numeric: tabular-nums;
+}
+html:root[data-theme='light'] body {
+  background: #f4f6fa !important;
+}
+html:root[data-theme='light'] body :is(main .bg-dark-card, .vd-card, .vd-quick, .vd-kpis > div, .vs-s) {
+  background: #fff !important;
+  border: 1px solid #e3e8f0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgb(15 23 42/0.06) !important;
+}
+html:root[data-theme='light'] body :is(.vd-hero.vd-hero, .vs-hero.vs-hero) {
+  background: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6)) 60%, rgb(var(--g6))) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 24px -14px rgb(20 85 245/0.7) !important;
+}
+html:root[data-theme='light']
+  body
+  :is(.vd-hero, .vs-hero)
+  :is(small, b, p, h3, .text-2xl, .text-gray-400, .text-gray-500) {
+  color: #fff !important;
+}
+html:root[data-theme='light']
+  body
+  :is(#accBody .ac-tile, .vs-hero.vs-hero, .vd-hero, .vd-card, .vd-kpis > div)::after {
+  display: none !important;
+}
+html:root[data-theme='light'] body #accBody :is(.ac-tile, .ac-hero, .ac-card, .ac-empty) {
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgb(15 23 42/0.06) !important;
+}
+html:root[data-theme='light']
+  body
+  main
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
+  border-radius: 12px !important;
+  min-height: 42px;
+}
+html:root[data-theme='light'] body main :is(form button[type='submit'], .vc-chips button, .vc-seg button) {
+  border-radius: 12px !important;
+}
+html:root[data-theme='light'] body :is(.text-gray-400, .text-gray-500, .text-gray-600) {
+  color: #5b677d !important;
+}
+html:root[data-theme='light'] body .vd-hero .vd-chips span.vi {
+  background: #bef264 !important;
+  color: #14532d !important;
+}

@@ -1,16 +1,66 @@
-const fs=require('node:fs');
-const {createHash}=require('node:crypto');
-const path=require('node:path');
-const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
-const html=read('index.html');
-let updated=html;
-for(const name of ['nexus.css','nexus.js']){
-  const version=createHash('sha256').update(read(name).replaceAll('\r\n','\n')).digest('hex').slice(0,12);
-  const tag=new RegExp('"(\\./'+name.replace('.','\\.')+')(?:\\?v=[a-f0-9]+)?"');
-  if(!tag.test(updated))throw Error(name+' ausente em index.html');
-  updated=updated.replace(tag, '"./'+name+'?v='+version+'"');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const acorn = require('acorn');
+const postcss = require('postcss');
+const order = require('./_src/order.json');
+const check = process.argv.includes('--check');
+const read = (file) => fs.readFileSync(path.join(__dirname, file), 'utf8').replaceAll('\r\n', '\n');
+function emit(file, content) {
+  if (fs.existsSync(path.join(__dirname, file)) && read(file) === content) return;
+  if (check) throw Error(file + ' precisa ser atualizado com npm run build');
+  fs.writeFileSync(path.join(__dirname, file), content);
 }
-if(updated!==html){
-  if(process.argv.includes('--check'))throw Error('Execute node version-assets.cjs antes de publicar.');
-  fs.writeFileSync(path.join(__dirname,'index.html'),updated);
+// Recursos grandes só são requisitados ao abrir a ferramenta de PDF.
+const deps = require('./package.json').dependencies;
+for (const [pkg, short, files] of [
+  [
+    'pdfjs-dist',
+    'pdfjs',
+    [
+      ['legacy/build/pdf.min.mjs', 'pdf', 'mjs'],
+      ['legacy/build/pdf.worker.min.mjs', 'pdf-worker', 'mjs']
+    ]
+  ],
+  ['jspdf', 'jspdf', [['dist/jspdf.umd.min.js', 'jspdf', 'js']]],
+  ['html2canvas', 'html2canvas', [['dist/html2canvas.min.js', 'html2canvas', 'js']]]
+]) {
+  const root = 'node_modules/' + pkg + '/';
+  emit('assets/' + short + '-LICENSE.txt', read(root + 'LICENSE'));
+  for (const [from, name, ext] of files) {
+    const destination = 'assets/' + name + '-' + deps[pkg] + '.' + ext;
+    if (
+      !['statement', 'pdf'].some((n) =>
+        read(n === 'statement' ? '_src/core/statement.js' : '_src/features/pdf.js').includes(destination)
+      )
+    )
+      throw Error('Atualize a referência de ' + name);
+    emit(destination, read(root + from));
+  }
 }
+if (!read('supabase.js').includes(read('node_modules/@supabase/supabase-js/dist/umd/supabase.js').trim()))
+  throw Error('Versão divergente do Supabase');
+for (const [file, parts] of Object.entries(order)) {
+  const script = file.endsWith('.js');
+  const out =
+    parts.map((name) => '/* ' + name + ' */\n' + read(name).trim()).join(script ? '\n;\n' : '\n') + '\n';
+  if (script) acorn.parse(out, { ecmaVersion: 'latest' });
+  else postcss.parse(out, { from: file });
+  const compact = script
+    ? require('esbuild').transformSync(out, {
+        minifyWhitespace: true,
+        legalComments: 'inline',
+        lineLimit: 160,
+        charset: 'utf8'
+      }).code
+    : out;
+  emit(file, compact);
+}
+let html = read('index.html');
+for (const name of [...Object.keys(order), 'nexus.css', 'nexus.js', 'supabase.js']) {
+  const hash = createHash('sha256').update(read(name)).digest('hex').slice(0, 12);
+  const tag = new RegExp('"\\./' + name.replace('.', '\\.') + '(?:\\?v=[a-f0-9]+)?"');
+  if (!tag.test(html)) throw Error('Referência ausente: ' + name);
+  html = html.replace(tag, '"./' + name + '?v=' + hash + '"');
+}
+emit('index.html', html);

@@ -1,0 +1,48 @@
+html:root {
+  /* 1 · TELA CHEIA — o app deixa de ficar limitado a 80rem e centralizado */
+  & main {
+    max-width: none !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: clamp(1rem, 2.2vw, 2.5rem) !important;
+    padding-right: clamp(1rem, 2.2vw, 2.5rem) !important;
+  }
+  & #ffTop {
+    padding-left: clamp(1rem, 2.2vw, 2.5rem) !important;
+    padding-right: clamp(1rem, 2.2vw, 2.5rem) !important;
+  }
+  & #setBody {
+    max-width: none !important;
+  }
+
+  /* 2 · LEGIBILIDADE — fundo do hero mais profundo e textos do gráfico em branco pleno */
+  & #ffD .cd.or {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, rgb(var(--g5)) 94%, #000),
+      color-mix(in srgb, rgb(var(--g6)) 88%, #000)
+    ) !important;
+  }
+  & #ffD .ch text {
+    opacity: 1 !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+  }
+  & #ffD .ch line {
+    opacity: 0.3 !important;
+  }
+
+  /* 3 · BOTÕES DE CATEGORIA (Salário etc.) — ativo em cor única, sem degradê laranja→verde */
+  & .vc-chips button.on {
+    background: rgb(var(--cf-primary-deep)) !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    color: rgb(var(--cf-on-primary)) !important;
+  }
+
+  /* 4 · SINO — contorno, igual ao sino da barra superior */
+  & .fa-bell.fa-regular {
+    font-weight: 400;
+  }
+}

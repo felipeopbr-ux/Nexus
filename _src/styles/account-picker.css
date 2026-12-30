@@ -1,0 +1,70 @@
+.ff-acc {
+  display: grid;
+  grid-template-columns: repeat(5, 5.2rem);
+  gap: 0.6rem;
+}
+.ffa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+}
+.ffa .pv {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3.2rem;
+  border-radius: 0.8rem;
+  border: 2px solid rgb(var(--c-border));
+  overflow: hidden;
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+}
+.ffa .pv i {
+  position: absolute;
+  left: 0.35rem;
+  right: 0.35rem;
+  bottom: 0.35rem;
+  height: 1.2rem;
+  border-radius: 0.4rem;
+}
+.ffa .pv b {
+  position: absolute;
+  left: 0.35rem;
+  top: 0.4rem;
+  width: 1.3rem;
+  height: 0.4rem;
+  border-radius: 9px;
+}
+.ffa em {
+  font-style: normal;
+  font-size: 0.66rem;
+  font-weight: 600;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+.ffa.on .pv {
+  border-color: rgb(var(--g5));
+  box-shadow: 0 0 0 3px rgb(var(--g5) / 0.2);
+}
+.ffa.on em {
+  opacity: 1;
+}
+.ffa:hover .pv {
+  transform: translateY(-2px);
+}
+.ff-row:has(.ff-acc) {
+  flex-direction: column;
+  align-items: stretch !important;
+}
+@media (max-width: 560px) {
+  .ff-acc {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

@@ -1,0 +1,157 @@
+html[data-theme='light'] body {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme='light'] #pageTitle {
+  font-size: clamp(22px, 2vw, 28px) !important;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  font-weight: 750;
+}
+html[data-theme='light'] #pageSubtitle {
+  font-size: 13px !important;
+  line-height: 1.5;
+  color: #64748b !important;
+}
+html[data-theme='light'] main :is(h2, h3) {
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+html[data-theme='light'] main :is(.text-gray-400, .text-gray-500) {
+  color: #64748b;
+}
+html[data-theme='light'] main :is(input:not([type='checkbox']):not([type='radio']), select, button) {
+  line-height: 1.4;
+}
+html[data-theme='light'] main :is(td, th) {
+  vertical-align: middle;
+}
+html[data-theme='light'] main th {
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+html[data-theme='light'] #sidebar .nav-btn {
+  font-size: 13px;
+  line-height: 1.4;
+}
+#piggyGrid {
+  gap: 16px !important;
+  align-items: stretch;
+}
+#piggyGrid > div.piggy-refined {
+  padding: 0 !important;
+  border-radius: 20px !important;
+  background: rgb(var(--c-card)) !important;
+  overflow: hidden;
+  min-width: 0;
+  box-shadow: 0 5px 20px #152b4510 !important;
+}
+#piggyGrid > div.piggy-refined::before {
+  display: none;
+}
+.piggy-cover {
+  position: relative;
+  isolation: isolate;
+  min-height: 164px;
+  padding: 20px;
+  background: linear-gradient(135deg, rgb(var(--vb) / 0.09), rgb(var(--vg) / 0.1));
+  overflow: hidden;
+}
+.piggy-cover-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.piggy-cover.has-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #07142740, #071427e8);
+  z-index: -1;
+}
+#piggyGrid .piggy-cover.has-photo :is(h4, .tracking-tight, p) {
+  color: white !important;
+}
+#piggyGrid .piggy-cover .w-12 {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+}
+#piggyGrid .piggy-cover .w-12::before {
+  display: none;
+}
+#piggyGrid .piggy-cover button {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgb(var(--c-card));
+  color: rgb(var(--c-text));
+  font-size: 12px;
+}
+#piggyGrid .piggy-cover h4 {
+  font-size: 16px !important;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  font-weight: 650;
+}
+#piggyGrid .piggy-cover .tracking-tight {
+  font-size: clamp(23px, 2vw, 30px) !important;
+  line-height: 1.2;
+  margin: 0;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.piggy-details {
+  padding: 18px 20px 8px;
+  min-height: 142px;
+}
+#piggyGrid .piggy-details .overflow-hidden {
+  height: 7px !important;
+}
+.piggy-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+.piggy-metrics small {
+  display: block;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.piggy-metrics strong {
+  display: block;
+  font-size: 13px;
+  color: rgb(var(--c-text));
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+#piggyGrid .piggy-refined > div:last-child {
+  padding: 12px 20px 20px;
+  border: 0;
+}
+#piggyGrid .piggy-refined > div:last-child button {
+  min-height: 42px;
+  font-size: 13px !important;
+  border-radius: 12px !important;
+  font-weight: 650;
+}
+.piggy-photo-field img:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 8px 0;
+}
+.piggy-photo-field img[hidden] {
+  display: none;
+}
+#piggyModal > div {
+  max-height: 90dvh;
+  overflow-y: auto;
+}

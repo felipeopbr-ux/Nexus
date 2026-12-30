@@ -1,0 +1,225 @@
+html body main,
+html body #ffTop nav {
+  min-width: 0;
+}
+html body #ffTop nav {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+#ffTop nav button {
+  white-space: nowrap;
+  flex: none;
+}
+html body #ffTop .mm {
+  max-height: calc(100vh - 86px);
+  max-height: calc(100dvh - 86px);
+  overflow: auto;
+}
+html body #ffFilterRow #filterYear,
+html body #ffFilterRow #filterMonth {
+  background: transparent !important;
+  color: rgb(var(--c-text)) !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 18px !important;
+  margin: 0 !important;
+  cursor: pointer;
+}
+html body #ffFilterRow > div:first-child {
+  padding: 0 5px !important;
+}
+html body .ff-acc {
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  width: min(100%, 460px);
+}
+html body :focus-visible {
+  outline: 3px solid rgb(var(--g5)) !important;
+  outline-offset: 2px;
+}
+@media (min-width: 768px) and (max-width: 1150px) {
+  html body #ffTop {
+    gap: 8px;
+    padding-inline: max(10px, env(safe-area-inset-left), env(safe-area-inset-right)) !important;
+  }
+  html body #ffTop nav {
+    margin: 0;
+    gap: 0;
+  }
+  html body #ffTop nav button {
+    padding-inline: clamp(6px, 1vw, 12px);
+    font-size: 13px;
+  }
+  html body #ffTop .lo small {
+    display: none;
+  }
+  html body #ffTop .rt {
+    gap: 4px;
+  }
+  html body #ffTop .lo {
+    font-size: 0;
+    gap: 0;
+  }
+  html body main {
+    padding-left: max(18px, env(safe-area-inset-left)) !important;
+    padding-right: max(18px, env(safe-area-inset-right)) !important;
+  }
+}
+@media (pointer: coarse), (max-width: 767px) {
+  html:root body :is(input, select, textarea):not([type='checkbox']):not([type='radio']) {
+    font-size: 16px !important;
+  }
+  html body #ffTop button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 767px) {
+  html:root body #mobileHeader {
+    padding: calc(6px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right)) 6px
+      max(12px, env(safe-area-inset-left)) !important;
+    border-radius: 0 0 18px 18px !important;
+  }
+  html:root body #mobileHeader button {
+    width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    display: grid !important;
+    place-items: center;
+    flex: none;
+  }
+  html body #mobileHeader > .flex:last-child {
+    gap: 2px !important;
+  }
+  html body #mobileHeader h1 {
+    font-size: 15px !important;
+  }
+  html body #mobileHeader p {
+    display: none;
+  }
+  html body #bottomNav {
+    margin: 4px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom))
+      max(6px, env(safe-area-inset-left)) !important;
+  }
+  html body #bottomNav .bn-btn {
+    gap: 3px;
+    min-width: 0;
+  }
+  html body #bottomNav .bn-btn i {
+    font-size: 17px !important;
+  }
+  html body #ffFilterRow {
+    gap: 5px;
+  }
+  html body #ffFilterRow > div:first-child {
+    height: 46px;
+    flex: 1;
+    min-width: 0;
+    justify-content: space-around;
+  }
+  html body #ffFilterRow #monthBar {
+    display: none !important;
+  }
+  html body #ffFilterRow #filterMonth {
+    display: block !important;
+    min-width: 0;
+    width: 100%;
+    max-width: 174px;
+    padding: 0 3px !important;
+    font-weight: 600;
+  }
+  html body #ffFilterRow #filterYear {
+    min-width: 72px !important;
+    padding: 0 3px !important;
+  }
+  html body #ffFilterRow:has(#monthBar[style*='display: none']) #filterMonth {
+    display: none !important;
+  }
+  html body #ffFilterRow .sk-arr:first-of-type {
+    order: -1;
+  }
+  html body #tab-history .vc-seg {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    border-radius: 20px !important;
+  }
+  html body #tab-history .vc-seg button {
+    width: 100%;
+    padding: 0 4px !important;
+  }
+  html body #sidebar {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@media (max-width: 374px) {
+  html body #mobileHeader #brandLogoM {
+    display: none;
+  }
+  html body #mobileHeader #brandLogoM + div {
+    margin: 0;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  html body #ffTop {
+    height: 50px;
+  }
+  html body #sidebar {
+    overflow-y: auto !important;
+  }
+  html body #sidebar > div:first-child,
+  html body #sidebar nav {
+    flex: none !important;
+    overflow: visible !important;
+  }
+  html body main {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html body #ffFilterRow#ffFilterRow > div:first-child {
+  height: 44px !important;
+}
+html body #ffFilterRow#ffFilterRow select:is(#filterMonth, #filterYear) {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-align: center;
+  text-align-last: center;
+  color: rgb(var(--c-text)) !important;
+  margin: 0 !important;
+  padding: 0 2px !important;
+}
+html body #ffFilterRow#ffFilterRow select option {
+  background: rgb(var(--c-card));
+}
+@media (max-width: 767px) {
+  html body #ffFilterRow#ffFilterRow > div:first-child {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+  }
+  html body #ffFilterRow#ffFilterRow #filterMonth {
+    flex: 1;
+    min-width: 0 !important;
+    width: 0 !important;
+  }
+  html body #ffFilterRow#ffFilterRow #filterYear {
+    flex: none;
+    width: 62px !important;
+    min-width: 62px !important;
+    border-left: 1px solid rgb(var(--c-border)) !important;
+    border-radius: 0 !important;
+  }
+}

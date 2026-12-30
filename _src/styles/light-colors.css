@@ -1,0 +1,114 @@
+/* tema claro: mais definição — fundo cinza médio, cartões brancos bem delimitados, áreas internas tingidas */
+html[data-theme='light'][data-accent]:root {
+  --c-bg: 222 226 234;
+  --c-border: 197 204 218;
+  --c-hover: 233 236 243;
+}
+html:root[data-theme='light'] {
+  --cf-bg: 222 226 234;
+  --cf-surface-2: 236 239 245;
+  --cf-border: 197 204 218;
+  --cf-hover: 233 236 243;
+  --cf-text-soft: 71 80 100;
+}
+html[data-theme='light'] body {
+  background: rgb(var(--c-bg)) !important;
+}
+html[data-theme='light']
+  body
+  :is(
+    .bg-dark-card,
+    .vd-card,
+    .cd,
+    .ac-tile,
+    .ac-card,
+    .ac-panel,
+    .pg-card,
+    .nb-card,
+    #ffIns,
+    #ffSug,
+    #ffExec,
+    .vd-piggy,
+    .vd-flow
+  ) {
+  background: #fff;
+  border: 1px solid rgb(var(--c-border)) !important;
+  box-shadow:
+    0 1px 2px rgb(15 23 42/0.08),
+    0 14px 30px -20px rgb(15 23 42/0.4) !important;
+}
+html:root:root[data-theme='light']
+  body
+  :is(
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.bg-transparent),
+    select:not(.bg-transparent),
+    textarea
+  ) {
+  background-color: rgb(var(--c-hover)) !important;
+  border: 1.5px solid rgb(var(--c-border)) !important;
+}
+html:root:root[data-theme='light'] body :is(input, select, textarea):not(.bg-transparent):focus {
+  background-color: #fff !important;
+  border-color: rgb(var(--g5)) !important;
+  box-shadow: 0 0 0 3px rgb(var(--g5) / 0.18) !important;
+}
+html[data-theme='light'] body :is(.bg-dark-bg, .ct, .ac-io > div, .ac-xsum > div, .pg-ch) {
+  border-color: rgb(var(--c-border));
+}
+html[data-theme='light'] body :is(.bg-dark-bg) {
+  background-color: rgb(var(--c-hover)) !important;
+}
+html[data-theme='light'] body table thead,
+html[data-theme='light'] body table thead tr {
+  background: rgb(var(--c-hover)) !important;
+}
+html[data-theme='light'] body table tbody tr:nth-child(even) {
+  background: rgb(var(--c-hover) / 0.55);
+}
+html[data-theme='light'] body table tbody tr {
+  border-color: rgb(var(--c-border) / 0.7) !important;
+}
+html[data-theme='light'] body :is(.nb-tabs, .ff-sub, .an-seg) {
+  background: rgb(var(--c-hover)) !important;
+  border: 1px solid rgb(var(--c-border)) !important;
+}
+html[data-theme='light'] body :is(button.rounded-full, .chip, .pill-btn):not(.on) {
+  border-color: rgb(var(--c-border));
+}
+html:root[data-theme='light']
+  main
+  :is(
+    .cf-input,
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+    select,
+    textarea
+  ):not(#filterMonth):not(#filterYear):not(#zq1):not(#zq2):not(.bg-transparent) {
+  background: rgb(var(--c-hover)) !important;
+  border: 1.5px solid rgb(var(--c-border)) !important;
+}
+html:root[data-theme='light']
+  main
+  :is(
+    .cf-input,
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+    select,
+    textarea
+  ):not(#filterMonth):not(#filterYear):not(#zq1):not(#zq2):not(.bg-transparent):focus {
+  background: #fff !important;
+  border-color: rgb(var(--g5)) !important;
+}
+html[data-theme='light'] #ffTop {
+  background: #fff;
+  border-bottom: 1px solid rgb(var(--c-border));
+  box-shadow: 0 6px 20px -14px rgb(15 23 42/0.5);
+}
+html[data-theme='light'] #ffD .ct {
+  background: rgb(var(--c-hover));
+  border: 1px solid rgb(var(--c-border));
+}
+html[data-theme='light'] #ffD .tx {
+  border-top-color: rgb(var(--c-border));
+}
+html[data-theme='light'] body :is(.text-gray-400, .text-gray-500) {
+  color: rgb(71 80 100) !important;
+}

@@ -1,0 +1,178 @@
+html[data-theme='light'] body :is(input, select, textarea).bg-transparent {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+/* Cofrinhos */
+.pg-grid {
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) !important;
+  gap: 1.1rem !important;
+}
+.pg-card {
+  position: relative;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+  padding: 1.2rem 1.25rem !important;
+}
+.pg-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -22px rgb(15 23 42/0.45);
+}
+.pg-card .pg-ic {
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 50%;
+  background: conic-gradient(rgb(var(--g5)) calc(var(--p, 0) * 1%), rgb(var(--c-border)) 0);
+  position: relative;
+}
+.pg-card .pg-ic::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: rgb(var(--c-card));
+}
+.pg-card .pg-ic > * {
+  position: relative;
+}
+.pg-card.done {
+  border-color: #18a95766;
+}
+.pg-card.done .pg-ic {
+  background: conic-gradient(#18a957 100%, #18a957 0);
+  color: #18a957;
+}
+.pg-chip {
+  flex: none;
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 0.22rem 0.55rem;
+  border-radius: 9999px;
+  background: rgb(var(--g5) / 0.13);
+  color: rgb(var(--g5));
+  white-space: nowrap;
+}
+.pg-chip.ok {
+  background: #18a95722;
+  color: #18a957;
+}
+.pg-card .pg-val {
+  font-size: 1.6rem;
+}
+.pg-card .nb-bar {
+  height: 8px !important;
+  border-radius: 9999px;
+}
+.pg-card .nb-bar i {
+  border-radius: inherit;
+  transition: width 0.5s;
+}
+.pg-act {
+  gap: 0.4rem;
+}
+.pg-act .nb-b.p {
+  min-width: 0;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+.pg-act .pg-i {
+  width: 2.1rem;
+}
+html:root #nb-pig2 .pg-hero {
+  background: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6))) !important;
+  background-image: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6))) !important;
+  border-color: transparent !important;
+  color: var(--mint-ink, #fff) !important;
+  box-shadow: 0 22px 44px -28px rgb(var(--g6) / 0.85) !important;
+}
+html:root #nb-pig2 .pg-hero .bar {
+  background: color-mix(in srgb, var(--mint-ink, #fff) 25%, transparent) !important;
+}
+html:root #nb-pig2 .pg-hero .bar i {
+  background: var(--mint-ink, #fff) !important;
+}
+html:root #nb-pig2 .pg-hero .pg-new {
+  background: var(--mint-ink, #fff) !important;
+  color: rgb(var(--g6)) !important;
+}
+.pg-ch {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-top: 0.95rem;
+}
+.pg-ch span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.38rem 0.75rem;
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--mint-ink, #fff) 18%, transparent);
+}
+.pg-ch b {
+  font-weight: 800;
+}
+/* Contas */
+.ac-cards {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important;
+}
+.ac-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+  cursor: pointer;
+}
+.ac-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: var(--ac);
+}
+.ac-card:hover {
+  transform: translateY(-2px);
+}
+.ac-card.sel {
+  box-shadow:
+    0 0 0 2px var(--ac),
+    0 16px 32px -22px rgb(15 23 42/0.45) !important;
+}
+.ac-share i {
+  background: var(--ac) !important;
+}
+.ffhc {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.ffhc span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.4rem 0.8rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--mint-ink, #fff) 18%, transparent);
+}
+.ffhc i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 2px #fff8;
+}
+.ffhc small {
+  opacity: 0.8;
+  font-weight: 600;
+}
+@media (max-width: 560px) {
+  .pg-grid,
+  .ac-cards {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

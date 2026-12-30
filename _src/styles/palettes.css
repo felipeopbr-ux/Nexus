@@ -1,0 +1,129 @@
+html[data-theme='dark'][data-accent='neon'] {
+  --g4: 140 200 255;
+  --g5: 61 142 255;
+  --g6: 24 96 240;
+  --h1: 61 142 255;
+  --h2: 24 96 240;
+  --c-bg: 3 8 22;
+  --c-card: 8 18 42;
+  --c-border: 21 46 98;
+  --c-hover: 13 29 64;
+  --c-text: 232 240 255;
+  --mint-ink: #021033;
+  --glow: 0.22;
+}
+html[data-theme='light'][data-accent='neon'] {
+  --g4: 140 190 255;
+  --g5: 22 93 255;
+  --g6: 10 62 205;
+  --h1: 22 93 255;
+  --h2: 10 62 205;
+  --c-bg: 238 243 255;
+  --c-card: 255 255 255;
+  --c-border: 215 226 250;
+  --c-hover: 243 247 255;
+  --c-text: 9 22 62;
+  --mint-ink: #fff;
+  --glow: 0.1;
+}
+html[data-theme='dark'][data-accent='mono'] {
+  --g4: 214 214 218;
+  --g5: 240 240 243;
+  --g6: 170 170 176;
+  --h1: 240 240 243;
+  --h2: 170 170 176;
+  --c-bg: 10 10 11;
+  --c-card: 20 20 22;
+  --c-border: 40 40 44;
+  --c-hover: 30 30 33;
+  --c-text: 245 245 246;
+  --mint-ink: #0b0b0c;
+  --glow: 0;
+}
+html[data-theme='light'][data-accent='mono'] {
+  --g4: 110 110 118;
+  --g5: 22 22 26;
+  --g6: 0 0 0;
+  --h1: 22 22 26;
+  --h2: 0 0 0;
+  --c-bg: 246 246 247;
+  --c-card: 255 255 255;
+  --c-border: 229 229 233;
+  --c-hover: 243 243 245;
+  --c-text: 16 16 19;
+  --mint-ink: #fff;
+  --glow: 0;
+}
+html[data-theme='dark'][data-accent='graphite'] {
+  --g4: 176 194 224;
+  --g5: 132 158 204;
+  --g6: 86 112 160;
+  --h1: 132 158 204;
+  --h2: 86 112 160;
+  --c-bg: 13 15 19;
+  --c-card: 23 26 32;
+  --c-border: 42 47 57;
+  --c-hover: 32 36 44;
+  --c-text: 238 241 247;
+  --mint-ink: #0c1220;
+  --glow: 0.1;
+}
+html[data-theme='light'][data-accent='graphite'] {
+  --g4: 120 140 176;
+  --g5: 62 86 128;
+  --g6: 38 58 96;
+  --h1: 62 86 128;
+  --h2: 38 58 96;
+  --c-bg: 239 241 245;
+  --c-card: 255 255 255;
+  --c-border: 219 224 233;
+  --c-hover: 244 246 249;
+  --c-text: 17 22 32;
+  --mint-ink: #fff;
+  --glow: 0.06;
+}
+html[data-theme='dark'][data-accent='laranja'] {
+  --g4: 255 190 120;
+  --g5: 255 138 36;
+  --g6: 222 96 8;
+  --h1: 255 138 36;
+  --h2: 222 96 8;
+  --c-bg: 12 9 7;
+  --c-card: 25 19 15;
+  --c-border: 52 40 31;
+  --c-hover: 36 28 21;
+  --c-text: 251 245 238;
+  --mint-ink: #1c0c00;
+  --glow: 0.14;
+}
+html[data-theme='light'][data-accent='laranja'] {
+  --g4: 255 190 130;
+  --g5: 234 96 8;
+  --g6: 186 66 0;
+  --h1: 234 96 8;
+  --h2: 186 66 0;
+  --c-bg: 255 247 240;
+  --c-card: 255 255 255;
+  --c-border: 246 226 208;
+  --c-hover: 255 242 230;
+  --c-text: 42 22 8;
+  --mint-ink: #fff;
+  --glow: 0.1;
+}
+html:is([data-accent='neon'], [data-accent='mono'], [data-accent='graphite'], [data-accent='laranja'])
+  body
+  .vs-hero {
+  background: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6))) !important;
+}
+html:is([data-accent='neon'], [data-accent='mono'], [data-accent='graphite'], [data-accent='laranja'])
+  body
+  .vs-hero
+  :is(*) {
+  color: var(--mint-ink) !important;
+}
+html[data-accent='neon'] .bg-dark-card,
+html[data-accent='neon'] .vd-card {
+  box-shadow:
+    0 0 0 1px rgb(var(--g5) / 0.12),
+    0 12px 36px -22px rgb(var(--g5) / 0.55) !important;
+}

@@ -1,0 +1,55 @@
+/* COFRE · ETAPA 5 — Resumo do mês na tela inicial + card de contas em lista */
+html:root {
+  & body.ffd-on .cf-page-head {
+    display: none !important;
+  }
+  & #ffD .ex-card {
+    padding: 1.25rem 1.35rem;
+  }
+  & #ffD .ex-card .ex-kpis {
+    margin-top: 1rem;
+  }
+  & #ffD .ex-card .ex-k {
+    background: rgb(var(--cf-surface-2));
+    border: 1px solid rgb(var(--cf-border));
+  }
+  & #ffD .r1 > .cd.or:last-child {
+    display: flex;
+    flex-direction: column;
+  }
+  & #ffD .cs {
+    height: auto !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin: 1rem 0 0.2rem;
+  }
+  & #ffD .bk {
+    position: static !important;
+    transform: none !important;
+    opacity: 1 !important;
+    height: auto;
+    min-height: 3.7rem;
+    box-shadow: 0 6px 16px -10px rgb(0 0 0/0.4);
+  }
+  & #ffD .ctot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0.8rem 0.2rem 1rem;
+    color: var(--on);
+  }
+  & #ffD .ctot span {
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0.92;
+  }
+  & #ffD .ctot b {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  & #ffD .r1 > .cd.or:last-child .ba {
+    margin-top: auto;
+  }
+}

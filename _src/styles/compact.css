@@ -1,0 +1,19 @@
+@media (max-width: 420px) {
+  #txEditModal .grid:has(input[type='date']) {
+    grid-template-columns: 1fr !important;
+  }
+  html body #txEditModal > div {
+    padding: 16px !important;
+  }
+}
+@media (pointer: coarse), (max-width: 767px) {
+  html body .fixed.inset-0:has(input:focus, textarea:focus):not(#sidebar) {
+    height: var(--visible-height, 100dvh) !important;
+    top: var(--visible-top, 0px) !important;
+    bottom: auto !important;
+  }
+  html body .fixed.inset-0:has(input:focus, textarea:focus) > div:not(.absolute) {
+    max-height: calc(var(--visible-height, 100dvh) - 32px) !important;
+    overflow-y: auto;
+  }
+}

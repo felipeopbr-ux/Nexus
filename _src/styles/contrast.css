@@ -1,0 +1,53 @@
+/* contraste: fundo cinza-azulado, cartões brancos com borda e sombra visíveis, campos levemente tingidos */
+html[data-theme='light'] {
+  --c-bg: 232 235 241;
+  --c-border: 211 216 226;
+  --c-hover: 241 243 247;
+}
+html[data-theme='light'] body {
+  background: rgb(var(--c-bg)) !important;
+}
+html[data-theme='light']:is(
+    [data-accent='mint'],
+    [data-accent='neon'],
+    [data-accent='mono'],
+    [data-accent='graphite'],
+    [data-accent='laranja']
+  )
+  body
+  :is(.bg-dark-card, .vd-card, .cd, .ac-tile) {
+  border-color: rgb(var(--c-border));
+  box-shadow:
+    0 1px 2px rgb(15 23 42/0.06),
+    0 10px 28px -18px rgb(15 23 42/0.28);
+}
+html[data-theme='light']
+  body
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
+  background-color: rgb(var(--c-hover)) !important;
+  border-color: rgb(var(--c-border)) !important;
+}
+html[data-theme='light'] body :is(input, select, textarea):focus {
+  background-color: #fff !important;
+  border-color: rgb(var(--g5)) !important;
+}
+html[data-theme='light'] #ffD .ct {
+  background: rgb(var(--c-hover));
+  border: 1px solid rgb(var(--c-border));
+}
+html[data-theme='light'] #ffTop {
+  border-bottom-color: rgb(var(--c-border));
+  box-shadow: 0 4px 18px -14px rgb(15 23 42/0.35);
+}
+#ffD .r2 {
+  align-items: start;
+}
+@media (max-width: 560px) {
+  #ffD .ch {
+    margin-top: 4.6rem;
+  }
+  #ffD .tp {
+    top: -0.5rem !important;
+    transform: translate(-50%, -100%);
+  }
+}
