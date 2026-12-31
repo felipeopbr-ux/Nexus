@@ -174,6 +174,22 @@ for (const engine of ['chromium', 'webkit'])
     assert.equal(panels.length, 3);
     assert.ok(panels.every(([, overflow]) => overflow <= 1));
     assert.equal(new Set(panels.map(([top]) => top)).size, engine === 'webkit' ? 3 : 1);
+    assert.match(await p.innerText('.nx-net'), /85,00/);
+    await p.waitForFunction(() => {
+      const text = document.querySelector('.nx-funds b').innerText;
+      if (text.includes('-')) throw Error('Saldo negativo durante a animação');
+      return text.includes('185,00');
+    });
+    assert.equal(await p.innerText('.nx-rate'), 'Poupança 71%');
+    assert.equal(await p.locator('#ffD .ex-card, #ffDs').count(), 0);
+    await p.click('.nx-step [data-step="1"]');
+    assert.match(await p.innerText('.nx-net'), /0,00/);
+    assert.equal(await p.innerText('.nx-rate'), '');
+    await p.click('.nx-step [data-step="-1"]');
+    assert.match(await p.innerText('.nx-net'), /85,00/);
+    await p.click('.ctot');
+    assert.ok(await p.isVisible('#tab-accounts'));
+    await tab('dashboard');
     assert.equal(await p.locator('.nx-goal-title b').innerText(), '10%');
     assert.match(await p.locator('.nx-saved b').innerText(), /50,00/);
     await p.click('.nx-open-goals');
@@ -400,6 +416,8 @@ for (const engine of ['chromium', 'webkit'])
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       );
       assert.ok(await p.evaluate(() => document.querySelector('main').scrollWidth <= innerWidth + 1), id);
+      const globalPeriod = ['dashboard', 'incomes', 'expenses', 'history', 'accounts'].includes(id);
+      assert.equal(await p.isVisible('#ffFilterRow'), globalPeriod, 'Período em ' + id);
       const missing = await p.locator('#tab-' + id).evaluate((root) => {
         const issues = new Set();
         for (const el of root.querySelectorAll('[onclick],[oninput],[onchange],[onsubmit]')) {
@@ -653,12 +671,22 @@ for (const engine of ['chromium', 'webkit']) {
     assert.equal(await p.evaluate(() => appState.accounts[0].name), 'Banco final');
     await tab('expenses');
     if (!(await p.isVisible('#expAmount'))) await p.click('#tab-expenses .vf-card > div:first-child');
+    if (mobile) {
+      const toggle = p.locator('#tab-expenses .vf-card > div:first-child');
+      await toggle.press('Enter');
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+      await toggle.press('Space');
+      assert.ok(await p.isVisible('#expDesc'));
+    }
     await p.fill('#expDesc', 'Mercado');
     await p.fill('#expTags', 'compras, essencial');
     await p.fill('#expAmount', '25.25');
     await p.selectOption('#expAccount', { index: 1 });
     await p.click('#expenseForm button[type=submit]');
     assert.equal(await p.evaluate(() => accBalance(appState.accounts[0])), 95);
+    await p.waitForFunction(() => document.querySelector('#vsET').innerText.includes('25,25'));
+    assert.equal(await p.locator('#tab-expenses .vs-s:visible').count(), 0);
+    assert.match(await p.innerText('#expenseCountBadge'), /1 Registro/);
     await tab('history');
     await p.fill('#histSearch', 'inexistente');
     assert.ok(!(await p.innerText('#historyTableBody')).includes('Mercado'));
@@ -699,6 +727,12 @@ for (const engine of ['chromium', 'webkit']) {
     await p.fill('#piggyName', 'Fundo');
     await p.fill('#piggyInitial', '50');
     await p.click('#piggyForm button[type=submit]');
+    assert.equal(await p.locator('#nb-pig2 .pg-hero').count(), 0);
+    await p.click('#nb-pig2 .nb-tabs button:nth-child(2)');
+    assert.ok(await p.isVisible('.pg-hero'));
+    await p.click('#nb-pig2 .nb-tabs button:nth-child(3)');
+    await p.waitForSelector('#nb-pig2 .pg-ev');
+    await p.click('#nb-pig2 .nb-tabs button:first-child');
     await p.click('.pg-act button[aria-label="Editar"]');
     await p.fill('#piggyName', 'Reserva');
     await p.fill('#piggyTarget', '200');
