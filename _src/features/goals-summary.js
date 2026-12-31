@@ -30,9 +30,13 @@
           );
         })
         .join('');
-    var on = bar.querySelector('.on');
-    if (on && bar.scrollWidth > bar.clientWidth)
-      bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+    const picker = $('nxPeriod');
+    if (picker) {
+      const label = sel.selectedOptions[0]?.textContent || 'Mês';
+      picker.querySelector('span').textContent = label;
+      picker.setAttribute('aria-label', 'Selecionar mês · ' + label);
+    }
+    for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset.m === cur));
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('#monthBar .mb-pill');

@@ -3,7 +3,7 @@
   --on: var(--on-surface);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   color: var(--on);
 }
 #ffD .r1 .tl {
@@ -26,7 +26,7 @@
   justify-content: space-between;
   gap: 4px 10px;
   flex-wrap: wrap;
-  min-height: 36px;
+  min-height: 30px;
   font-size: 0.8rem;
   font-weight: 650;
 }
@@ -46,7 +46,7 @@
   container-type: inline-size;
 }
 .nx-saved {
-  padding: 14px;
+  padding: 9px 12px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -55,7 +55,7 @@
   background: linear-gradient(112deg, rgb(var(--g5) / 0.14), rgb(var(--g5) / 0.04));
 }
 .nx-dial {
-  width: clamp(56px, 22cqi, 76px);
+  width: clamp(48px, 17cqi, 58px);
   aspect-ratio: 1;
   border-radius: 50%;
   display: grid;
@@ -78,7 +78,7 @@
 .nx-saved b {
   display: block;
   letter-spacing: -0.035em;
-  font-size: clamp(1.1rem, 7cqi, 1.6rem);
+  font-size: clamp(1.1rem, 6cqi, 1.35rem);
   line-height: 1.35;
   font-weight: 800;
   overflow-wrap: anywhere;
@@ -92,8 +92,8 @@
 }
 .nx-goals {
   display: grid;
-  gap: 14px;
-  padding-block: 4px;
+  gap: 9px;
+  padding-block: 2px;
 }
 .nx-goal {
   display: grid;
@@ -124,8 +124,8 @@
   font-size: 0.8rem;
 }
 .nx-track {
-  margin-top: 6px;
-  height: 5px;
+  margin-top: 4px;
+  height: 4px;
   border-radius: 10px;
   background: rgb(var(--g5) / 0.15);
 }
@@ -182,7 +182,21 @@
   #ffD .ex-card {
     grid-template-columns: minmax(180px, 1fr) 4fr;
     align-items: center;
-    padding-block: 12px;
+    padding-block: 10px;
+  }
+  #ffD .ex-k {
+    padding: 0 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 3px 6px;
+  }
+  #ffD .ex-k :is(b, em, .ex-bar) {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  #ffD .ex-k :is(em, .ex-bar) {
+    align-self: center;
   }
 }
 @container dashboard (width < 680px) {
@@ -239,16 +253,6 @@
   #ffD .nx-accounts,
   #ffD .nx-savings {
     gap: 10px;
-  }
-  #ffD .gr {
-    flex-direction: row;
-    align-items: baseline;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    column-gap: 12px;
-  }
-  #ffD .gr h2 {
-    overflow-wrap: anywhere;
   }
   #ffD .nx-wallet .nx-logo > * {
     width: 28px !important;

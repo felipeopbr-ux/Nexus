@@ -148,6 +148,8 @@
     'Todos os Tipos': ['All Types', 'Todos los Tipos'],
     'Apenas Entradas': ['Income Only', 'Solo Ingresos'],
     'Apenas Gastos': ['Expenses Only', 'Solo Gastos'],
+    Categorias: ['Categories', 'Categorías'],
+    Etiquetas: ['Tags', 'Etiquetas'],
     'Todas as Categorias': ['All Categories', 'Todas las Categorías'],
     'Buscar por descrição...': ['Search by description...', 'Buscar por descripción...'],
     'Auditoria completa e busca de todas as movimentações': [

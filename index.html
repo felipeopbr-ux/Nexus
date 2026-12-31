@@ -49,7 +49,7 @@ const volatileUI=(()=>{
 <meta name="msapplication-TileColor" content="#060D18">
 <meta name="msapplication-TileImage" content="./icon-192.png">
 <meta name="application-name" content="Nexus">
-<link rel="stylesheet" href="./base.css?v=fbf86905f647">
+<link rel="stylesheet" href="./base.css?v=52c5bcf31a32">
 <script>
 (function(){
 var u='./assets/nexus-mark.svg';
@@ -94,8 +94,8 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
 :where(.nx-flows b){display:block}
 :where(.nx-face[aria-hidden="true"]){visibility:hidden}
 </style>
-<link rel="stylesheet" href="./nexus.css?v=27d7ef857d0d">
-<link rel="stylesheet" href="./views.css?v=22c153e6c8f9">
+<link rel="stylesheet" href="./nexus.css?v=76ed4ddef6d1">
+<link rel="stylesheet" href="./views.css?v=885bdeade2da">
 </head>
 <body class="bg-dark-bg text-gray-100 min-h-screen flex flex-col md:flex-row antialiased selection:bg-gold-500 selection:text-black"><div id="waiting" role="status"><span class="nx-loader"></span>Carregando Nexus…<button onclick="location.reload()">Recarregar</button></div>
     <!-- Mobile Header -->
@@ -181,7 +181,8 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
     <!-- Main Content Area -->
     <main class="flex-1 p-4 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
 
-        <!-- Header bar with Filter and Dynamic Icon Header -->
+        <header class="nx-pagebar">
+        <div id="nxHomeHead"></div>
         <div class="cf-page-head flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-dark-border">
             <div id="titleRow" class="flex items-center space-x-3">
                 <div id="pageHeaderLogo" class="w-12 h-12 rounded-2xl bg-gold-500/10 text-gold-500 border border-gold-500/20 flex items-center justify-center text-xl shadow-lg">
@@ -220,7 +221,8 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
             </div>
         </div>
         <!-- Barra de meses -->
-        <div id="monthBar" role="group" aria-label="Filtrar por mês"></div>
+        <div id="monthBar" role="group" aria-label="Filtrar por mês" popover="auto"></div>
+        </header>
         <!-- Notification Toast -->
         <div id="toast" class="fixed top-5 right-5 z-50 hidden transform transition-all duration-300">
             <div id="toastContent" class="flex items-center space-x-3 px-4 py-3 rounded-xl shadow-2xl bg-dark-card border text-sm font-medium"></div>
@@ -361,19 +363,19 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
                     </div>
                     <form id="incomeForm" onsubmit="addIncome(event)" class="space-y-4">
                         <div>
-                            <label class="block text-xs text-gray-400 mb-1">Descrição</label>
-                            <input type="text" id="incDesc" required placeholder="Ex: Salário, Projeto Extra, YouTube..." class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Valor (R$)</label>
+                            <label for="incAmount" class="block text-xs text-gray-400 mb-1">Valor (R$)</label>
                             <input type="number" step="0.01" min="0.01" id="incAmount" required placeholder="0,00" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
                         </div>
                         <div>
-                            <label class="block text-xs text-gray-400 mb-1">Data de Recebimento</label>
+                            <label for="incDate" class="block text-xs text-gray-400 mb-1">Data de Recebimento</label>
                             <input type="date" id="incDate" aria-label="Data da entrada" required class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
                         </div>
                         <div>
-                            <label class="block text-xs text-gray-400 mb-1">Categoria de Origem</label>
+                            <label for="incDesc" class="block text-xs text-gray-400 mb-1">Descrição</label>
+                            <input type="text" id="incDesc" required placeholder="Ex: Salário, Projeto Extra, YouTube..." class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label for="incCategory" class="block text-xs text-gray-400 mb-1">Categoria de Origem</label>
                             <select id="incCategory" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
                                 <option value="Salário">Salário</option>
                                 <option value="YouTube">YouTube</option>
@@ -436,20 +438,20 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
                     </div>
                     <form id="expenseForm" onsubmit="addExpense(event)" class="space-y-4">
                         <div>
-                            <label class="block text-xs text-gray-400 mb-1">Descrição</label>
-                            <input type="text" id="expDesc" required placeholder="Ex: Supermercado, Uber, Curso..." class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-rose-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Valor (R$)</label>
+                            <label for="expAmount" class="block text-xs text-gray-400 mb-1">Valor (R$)</label>
                             <input type="number" step="0.01" min="0.01" id="expAmount" required placeholder="0,00" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-rose-500">
                         </div>
                         <div>
-                            <label class="block text-xs text-gray-400 mb-1">Data</label>
+                            <label for="expDate" class="block text-xs text-gray-400 mb-1">Data</label>
                             <input type="date" id="expDate" aria-label="Data do gasto" required class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-rose-500">
+                        </div>
+                        <div>
+                            <label for="expDesc" class="block text-xs text-gray-400 mb-1">Descrição</label>
+                            <input type="text" id="expDesc" required placeholder="Ex: Supermercado, Uber, Curso..." class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-rose-500">
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs text-gray-400 mb-1">Categoria</label>
+                                <label for="expCategory" class="block text-xs text-gray-400 mb-1">Categoria</label>
                                 <select id="expCategory" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-rose-500">
                                     <option value="Alimentação">Alimentação</option>
                                     <option value="Transporte">Transporte</option>
@@ -465,7 +467,7 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs text-gray-400 mb-1">Forma Pagamento</label>
+                                <label for="expMethod" class="block text-xs text-gray-400 mb-1">Forma Pagamento</label>
                                 <select id="expMethod" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-rose-500">
                                     <option value="Pix">Pix</option>
                                     <option value="Cartão de Débito">Cartão Débito</option>
@@ -556,7 +558,7 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
                     <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
                         <div class="relative flex-1 md:w-64">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-500 text-xs"></i>
-                            <input type="text" id="histSearch" oninput="renderHistoryTable()" placeholder="Buscar por descrição..." class="w-full bg-dark-bg border border-dark-border rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-gold-500">
+                            <input type="text" id="histSearch" aria-label="Buscar por descrição" oninput="renderHistoryTable()" placeholder="Buscar por descrição..." class="w-full bg-dark-bg border border-dark-border rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-gold-500">
                         </div>
                         <select id="histTypeFilter" onchange="renderHistoryTable()" class="bg-dark-bg border border-dark-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold-500">
                             <option value="all">Todos os Tipos</option>
@@ -564,7 +566,7 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
                             <option value="expense">Apenas Gastos</option>
                             <option value="piggy">Cofrinhos</option>
                         </select>
-                        <select id="histCatFilter" onchange="renderHistoryTable()" aria-label="Categoria" class="bg-dark-bg border border-dark-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none"><option value="all">Todas as Categorias</option></select>
+                        <select id="histCatFilter" onchange="renderHistoryTable()" aria-label="Categoria" class="bg-dark-bg border border-dark-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none"><option value="all">Categorias</option></select>
                     </div>
                 </div>
                 <div class="overflow-x-auto">
@@ -693,11 +695,11 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
         </div>
     </div>
     <!-- JAVASCRIPT LOGIC -->
-    <script src="./core.js?v=1698aa968e45"></script>
+    <script src="./core.js?v=f244c189c7f9"></script>
 
 <!-- nuvem-supabase -->
 <script src="./supabase.js?v=99a354a7e380"></script>
-<script src="./features.js?v=2e064b42f1d3"></script>
+<script src="./features.js?v=503af921ba2f"></script>
 
 <div id="ffOffline">Sem internet. Alterações ainda não enviadas podem ser perdidas.</div>
 

@@ -20,6 +20,19 @@
   gap: 1rem;
   flex-wrap: wrap;
 }
+@media (min-width: 1024px) {
+  .pg-hero-top > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 24px;
+  }
+  .pg-hero-top .s {
+    grid-area: 1/2/3/3;
+    padding-left: 24px;
+    border-left: 1px solid currentColor;
+  }
+}
 .pg-hero small {
   display: block;
   font-size: 11px;
@@ -41,11 +54,11 @@
   margin-top: 0.2rem;
 }
 .pg-hero .bar {
-  height: 8px;
+  height: 6px;
   border-radius: 9999px;
   background: rgb(var(--c-text) / 0.1);
   overflow: hidden;
-  margin-top: 1rem;
+  margin-top: 10px;
 }
 .pg-hero .bar i {
   display: block;

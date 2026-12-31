@@ -16,20 +16,6 @@ html body #ffTop .mm {
   max-height: calc(100dvh - 86px);
   overflow: auto;
 }
-html body #ffFilterRow #filterYear,
-html body #ffFilterRow #filterMonth {
-  background: transparent !important;
-  color: rgb(var(--c-text)) !important;
-  box-shadow: none !important;
-  border: none !important;
-  border-radius: 18px !important;
-  margin: 0 !important;
-  cursor: pointer;
-}
-html body #ffFilterRow > div:first-child {
-  padding: 0 5px !important;
-}
-
 html body :focus-visible {
   outline: 3px solid rgb(var(--g5)) !important;
   outline-offset: 2px;
@@ -105,38 +91,6 @@ html body :focus-visible {
     font-size: 17px !important;
   }
 }
-@media (max-width: 767px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
-  html body #ffFilterRow {
-    gap: 5px;
-  }
-  html body #ffFilterRow > div:first-child {
-    height: 46px;
-    flex: 1;
-    min-width: 0;
-    justify-content: space-around;
-  }
-  html body #ffFilterRow #monthBar {
-    display: none !important;
-  }
-  html body #ffFilterRow #filterMonth {
-    display: block !important;
-    min-width: 0;
-    width: 100%;
-    max-width: 174px;
-    padding: 0 3px !important;
-    font-weight: 600;
-  }
-  html body #ffFilterRow #filterYear {
-    min-width: 72px !important;
-    padding: 0 3px !important;
-  }
-  html body #ffFilterRow:has(#monthBar[style*='display: none']) #filterMonth {
-    display: none !important;
-  }
-  html body #ffFilterRow .sk-arr:first-of-type {
-    order: -1;
-  }
-}
 @media (max-width: 767px) {
   html body #tab-history .vc-seg {
     display: grid !important;
@@ -190,45 +144,6 @@ html body :focus-visible {
     scroll-behavior: auto !important;
   }
 }
-html body #ffFilterRow#ffFilterRow > div:first-child {
-  height: 44px !important;
-}
-html body #ffFilterRow#ffFilterRow select:is(#filterMonth, #filterYear) {
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  text-align: center;
-  text-align-last: center;
-  color: rgb(var(--c-text)) !important;
-  margin: 0 !important;
-  padding: 0 2px !important;
-}
-html body #ffFilterRow#ffFilterRow select option {
-  background: rgb(var(--c-card));
-}
-@media (max-width: 767px) {
-  html body #ffFilterRow#ffFilterRow > div:first-child {
-    flex: 1 1 0 !important;
-    width: 0 !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-  }
-  html body #ffFilterRow#ffFilterRow #filterMonth {
-    flex: 1;
-    min-width: 0 !important;
-    width: 0 !important;
-  }
-  html body #ffFilterRow#ffFilterRow #filterYear {
-    flex: none;
-    width: 62px !important;
-    min-width: 62px !important;
-    border-left: 1px solid rgb(var(--c-border)) !important;
-    border-radius: 0 !important;
-  }
-}
-
 @container (max-width:150px) {
   .ac-lbl {
     font-size: 0.68rem;

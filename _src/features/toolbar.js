@@ -18,6 +18,30 @@
     row.id = 'ffFilterRow';
     mb.parentElement.insertBefore(row, mb);
     row.appendChild(w);
+    if (typeof mb.showPopover === 'function') {
+      const button = document.createElement('button');
+      button.id = 'nxPeriod';
+      button.type = 'button';
+      button.setAttribute('popovertarget', 'monthBar');
+      button.innerHTML =
+        '<i aria-hidden="true" class="fa-regular fa-calendar"></i><span></span><i aria-hidden="true" class="fa-solid fa-chevron-down"></i>';
+      w.prepend(button);
+      const place = () => {
+        const rect = button.getBoundingClientRect();
+        const width = Math.min(296, innerWidth - 24);
+        mb.style.left = Math.max(12, Math.min(innerWidth - width - 12, rect.left)) + 'px';
+        mb.style.top = Math.max(8, Math.min(innerHeight - 246, rect.bottom + 7)) + 'px';
+      };
+      button.addEventListener('click', place);
+      mb.addEventListener('click', (event) => {
+        if (event.target.closest('[data-m]')) mb.hidePopover();
+      });
+      const close = () => {
+        if (mb.matches(':popover-open')) mb.hidePopover();
+      };
+      window.addEventListener('resize', close);
+      row.closest('main').addEventListener('scroll', close, { passive: true });
+    }
     row.appendChild(mb);
   }
   function appbar() {
@@ -25,10 +49,7 @@
       ps = $('pageSubtitle'),
       mh = $('mobileHeader');
     if (!pt || !mh) return;
-    if (!pt.closest('main > div') || pt.closest('main > div').classList.contains('sk-pghead')) {
-      /* ok */
-    }
-    var row = pt.closest('main > div');
+    var row = pt.closest('.cf-page-head');
     if (row) row.classList.add('sk-pghead');
     var h = mh.querySelector('h1'),
       p = mh.querySelector('p');

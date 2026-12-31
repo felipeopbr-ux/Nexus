@@ -141,7 +141,7 @@ function initAccounts() {
       .closest('div')
       .insertAdjacentHTML(
         'afterend',
-        `<div>${lab('Conta')}<select id="${id}" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none">${accOpts()}</select></div>`
+        `<div>${lab('Conta')}<select id="${id}" aria-label="Conta" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none">${accOpts()}</select></div>`
       )
   );
 }

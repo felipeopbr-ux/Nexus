@@ -137,6 +137,10 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     align-items: end;
   }
+  .hx-editor textarea {
+    min-height: 60px;
+    height: 60px;
+  }
   .hx-editor button {
     grid-column: auto;
     min-height: 44px;
@@ -708,42 +712,6 @@ html:root[data-accent][data-theme] body :is(.vd-hero, .ac-hero, .vs-hero, .va-he
 html:root[data-accent][data-theme] body :is(.vd-hero, .ac-hero, .vs-hero, .va-hero)::after {
   display: none !important;
 }
-#ffFilterRow {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 var(--space-grid);
-  min-width: 0;
-}
-#ffFilterRow > div:not(#monthBar) {
-  flex: none;
-  display: flex;
-  align-items: center;
-  height: 2.3rem;
-  padding: 0 0.5rem !important;
-  margin: 0 !important;
-  border-radius: 9999px !important;
-  min-height: 0;
-}
-#ffFilterRow > div:not(#monthBar) > i,
-#ffFilterRow #filterMonth {
-  display: none !important;
-}
-#ffFilterRow #filterYear {
-  border: 0 !important;
-  padding: 0.3rem 0.2rem 0.3rem 0.5rem !important;
-  font-weight: 700;
-  font-size: 0.78rem;
-}
-#ffFilterRow #monthBar {
-  flex: 1;
-  min-width: 0;
-  margin: 0 !important;
-  padding: 0.1rem !important;
-}
-#ffFilterRow:not(:has(#monthBar:not([style*='display: none']))) {
-  display: flex;
-}
 @media (max-width: 767px) {
   main {
     padding-top: 0.5rem !important;
@@ -962,6 +930,19 @@ html:root[data-accent][data-theme] body :is(.mt-4.grid.grid-cols-2) {
   gap: 1rem;
   flex-wrap: wrap;
 }
+@media (min-width: 1024px) {
+  .pg-hero-top > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 24px;
+  }
+  .pg-hero-top .s {
+    grid-area: 1/2/3/3;
+    padding-left: 24px;
+    border-left: 1px solid currentColor;
+  }
+}
 .pg-hero small {
   display: block;
   font-size: 11px;
@@ -983,11 +964,11 @@ html:root[data-accent][data-theme] body :is(.mt-4.grid.grid-cols-2) {
   margin-top: 0.2rem;
 }
 .pg-hero .bar {
-  height: 8px;
+  height: 6px;
   border-radius: 9999px;
   background: rgb(var(--c-text) / 0.1);
   overflow: hidden;
-  margin-top: 1rem;
+  margin-top: 10px;
 }
 .pg-hero .bar i {
   display: block;
@@ -1651,21 +1632,30 @@ body.ff-off #ffOff {
   gap: var(--space-grid);
   container-type: inline-size;
 }
+@media (min-width: 1152px) {
+  .prefs-content[data-section='geral'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prefs-content[data-section='geral'] .prefs-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
 .prefs-card {
+  container-type: inline-size;
   padding: var(--prefs-gap);
   overflow-wrap: anywhere;
 }
 .prefs-card header {
   display: flex;
-  gap: 13px;
+  gap: 10px;
   align-items: center;
-  margin-bottom: 6px;
-  padding-bottom: 12px;
+  margin-bottom: 4px;
+  padding-bottom: 9px;
   border-bottom: var(--nx-edge);
 }
 .prefs-card header > i {
   flex: none;
-  width: 38px;
+  width: 32px;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -1685,8 +1675,8 @@ body.ff-off #ffOff {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-block: 11px;
-  min-height: 52px;
+  padding-block: 8px;
+  min-height: 48px;
 }
 .prefs-row + .prefs-row,
 .prefs-card .ff-row + .ff-row,
@@ -3074,12 +3064,12 @@ html[data-theme='dark'] {
   --subtle: rgb(var(--muted));
   --brand: rgb(var(--g5));
   --brand-soft: rgb(var(--g5)/0.105);
-  --space-panel: clamp(15px, 1.3vw, 20px);
-  --value-primary: clamp(1.42rem, 2.1vw, 1.95rem);
+  --space-panel: clamp(13px, 1.05vw, 17px);
+  --value-primary: clamp(1.36rem, 1.8vw, 1.72rem);
   --value-secondary: clamp(1rem, 1.25vw, 1.15rem);
   --caption: rgb(var(--c-text) / 0.74);
-  --space-grid: clamp(14px, 1.2vw, 18px);
-  --nx-radius: 17px;
+  --space-grid: clamp(10px, .85vw, 14px);
+  --nx-radius: 14px;
   --nx-control: 12px;
   --nx-edge: 1px solid rgb(var(--c-border)/0.84);
   --nx-depth: 0 1px 2px rgb(var(--cf-shadow)/0.04), 0 10px 28px -18px rgb(var(--cf-shadow)/0.22);
@@ -3088,8 +3078,8 @@ html[data-theme='dark'] {
     linear-gradient(122deg, #101829 2%, rgb(var(--ink)) 95%);
 }
 html[data-compact] {
-  --space-panel: 14px;
-  --space-grid: 12px;
+  --space-panel: 12px;
+  --space-grid: 9px;
 }
 html[data-accent='mono'] {
   --flow-in: #fff;
@@ -3107,54 +3097,48 @@ body.ffd-on .cf-page-head,
 }
 #ffD {
   order: -10 !important;
-}
-#ffD {
+  margin-top: 0 !important;
   display: flex;
   flex-direction: column;
   gap: var(--space-grid);
   container: dashboard / inline-size;
 }
-@media (min-width: 768px) {
-  body.ffd-on div:has(> div > #pageTitle) {
-    display: none !important;
-  }
-}
-#ffD .gr {
+#nxHomeHead .gr {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
 }
-#ffD .gr h2 {
+#nxHomeHead .gr h2 {
   font-size: clamp(1.4rem, 2.4vw, 1.9rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
-#ffD .gr p {
+#nxHomeHead .gr p {
   font-size: 0.9rem;
   opacity: 0.55;
 }
-#ffD .sr {
+#nxHomeHead .sr {
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  height: 3rem;
+  height: 36px;
   padding: 0 1rem;
   border-radius: 1rem;
   background: rgb(var(--c-card));
   border: 1px solid rgb(var(--c-border));
   color: rgb(var(--c-text) / 0.55);
-  font-size: 0.9rem;
+  font-size: 0.84rem;
   cursor: text;
   width: 100%;
   text-align: left;
 }
-#ffD .sr svg {
+#nxHomeHead .sr svg {
   width: 1.1rem;
   height: 1.1rem;
   flex: none;
 }
-#ffD .sr kbd {
+#nxHomeHead .sr kbd {
   margin-left: auto;
   font: 600 0.7rem inherit;
   opacity: 0.6;
@@ -3241,7 +3225,7 @@ body.ffd-on .cf-page-head,
   margin-top: 0.55rem;
 }
 #ffD .bal b {
-  font-size: clamp(1.55rem, 2.35vw, 2.1rem);
+  font-size: clamp(1.46rem, 2.05vw, 1.88rem);
   font-weight: 800;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
@@ -3514,10 +3498,10 @@ body.ffd-on .cf-page-head,
   font-size: 0.85rem;
 }
 @media (max-width: 560px) {
-  #ffD .sr kbd {
+  #nxHomeHead .sr kbd {
     display: none;
   }
-  #ffD .sr {
+  #nxHomeHead .sr {
     font-size: 0.82rem;
     white-space: nowrap;
     overflow: hidden;
@@ -4946,7 +4930,6 @@ html:root {
     box-shadow: var(--cf-sh-sm) !important;
   }
 
-
   /* 5 · BOTÃO DE OLHO (ocultar valores) — mesmo formato circular do sino */
   & .vd-eye {
     display: inline-flex;
@@ -4958,6 +4941,168 @@ html:root {
     background: rgb(var(--cf-surface)) !important;
     border: 1px solid rgb(var(--cf-border)) !important;
     color: rgb(var(--cf-text-soft)) !important;
+  }
+}
+
+/* Barra de contexto compartilhada. O período permanece no mesmo lugar em cada guia. */
+.nx-pagebar {
+  display: flex;
+  align-items: center;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-grid);
+}
+#nxHomeHead {
+  display: none;
+}
+.ffd-on #nxHomeHead {
+  display: contents;
+}
+.nx-pagebar .cf-page-head,
+.nx-pagebar .gr {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nx-pagebar .nx-tools {
+  order: 3;
+  flex: 0 1 404px;
+  white-space: nowrap;
+}
+#ffFilterRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+#ffFilterRow > div:first-child {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: var(--nx-edge);
+  box-shadow: none;
+  padding: 0 4px;
+  gap: 0;
+  border-radius: 11px;
+}
+#ffFilterRow .sk-arr:first-of-type {
+  order: -1;
+}
+#nxPeriod,
+#ffFilterRow select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 34px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  padding: 0 8px;
+  margin: 0;
+  cursor: pointer;
+  color: var(--on-surface);
+  background: transparent;
+  border: 0;
+}
+#nxPeriod {
+  border-right: var(--nx-edge);
+}
+#nxPeriod i:first-child {
+  color: var(--brand);
+}
+#nxPeriod i:last-child {
+  font-size: 0.6rem;
+}
+#ffFilterRow > div:first-child > i,
+#ffFilterRow #nxPeriod ~ #filterMonth,
+#ffFilterRow:has(#monthBar[style*='display: none']) :is(#nxPeriod, #filterMonth) {
+  display: none !important;
+}
+#ffFilterRow select option {
+  color: var(--on-surface);
+  background: var(--surface);
+}
+#ffFilterRow #monthBar {
+  display: none !important;
+}
+#ffFilterRow #monthBar:popover-open {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  gap: 5px;
+  padding: 10px;
+  width: min(296px, 100vw - 24px);
+  max-height: calc(100dvh - 16px);
+  background: var(--surface);
+  border: var(--nx-edge);
+  border-radius: 16px;
+  box-shadow: 0 16px 36px #060f2429;
+}
+#monthBar .mb-pill:first-child {
+  grid-column: 1/-1;
+}
+#ffFilterRow #monthBar .mb-pill {
+  padding: 6px 2px !important;
+  min-height: 34px;
+  font-size: 0.82rem;
+  width: 100%;
+  border-radius: 9px !important;
+}
+@media (max-width: 1040px) {
+  .nx-pagebar .nx-tools {
+    flex: none;
+  }
+  #nxHomeHead .nx-tools #ffDs {
+    display: none;
+  }
+}
+@media (pointer: coarse), (max-width: 767px) {
+  #ffFilterRow #filterYear {
+    appearance: none;
+    text-align: center;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  #nxPeriod,
+  #ffFilterRow select,
+  #ffFilterRow #monthBar .mb-pill {
+    min-height: 44px;
+  }
+}
+@media (max-width: 767px) {
+  .nx-pagebar {
+    justify-content: center;
+    gap: 6px;
+  }
+  .nx-pagebar:has(#ffFilterRow[style*='display: none']) {
+    display: none;
+  }
+  #nxHomeHead .gr,
+  #nxHomeHead .nx-tools {
+    display: none;
+  }
+  #ffFilterRow {
+    max-width: 100%;
+  }
+  #ffFilterRow > div:first-child {
+    min-width: 0;
+  }
+  #nxPeriod {
+    gap: 5px;
+    font-size: 0.82rem;
+    padding: 0 5px;
+  }
+  #nxPeriod span {
+    line-height: 1.2;
+  }
+  #ffFilterRow select {
+    min-width: 0;
+    padding: 0 2px;
   }
 }
 /* _src/styles/forms.css */
@@ -5078,7 +5223,7 @@ html:root {
   --on: var(--on-surface);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   color: var(--on);
 }
 #ffD .r1 .tl {
@@ -5101,7 +5246,7 @@ html:root {
   justify-content: space-between;
   gap: 4px 10px;
   flex-wrap: wrap;
-  min-height: 36px;
+  min-height: 30px;
   font-size: 0.8rem;
   font-weight: 650;
 }
@@ -5121,7 +5266,7 @@ html:root {
   container-type: inline-size;
 }
 .nx-saved {
-  padding: 14px;
+  padding: 9px 12px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -5130,7 +5275,7 @@ html:root {
   background: linear-gradient(112deg, rgb(var(--g5) / 0.14), rgb(var(--g5) / 0.04));
 }
 .nx-dial {
-  width: clamp(56px, 22cqi, 76px);
+  width: clamp(48px, 17cqi, 58px);
   aspect-ratio: 1;
   border-radius: 50%;
   display: grid;
@@ -5153,7 +5298,7 @@ html:root {
 .nx-saved b {
   display: block;
   letter-spacing: -0.035em;
-  font-size: clamp(1.1rem, 7cqi, 1.6rem);
+  font-size: clamp(1.1rem, 6cqi, 1.35rem);
   line-height: 1.35;
   font-weight: 800;
   overflow-wrap: anywhere;
@@ -5167,8 +5312,8 @@ html:root {
 }
 .nx-goals {
   display: grid;
-  gap: 14px;
-  padding-block: 4px;
+  gap: 9px;
+  padding-block: 2px;
 }
 .nx-goal {
   display: grid;
@@ -5199,8 +5344,8 @@ html:root {
   font-size: 0.8rem;
 }
 .nx-track {
-  margin-top: 6px;
-  height: 5px;
+  margin-top: 4px;
+  height: 4px;
   border-radius: 10px;
   background: rgb(var(--g5) / 0.15);
 }
@@ -5257,7 +5402,21 @@ html:root {
   #ffD .ex-card {
     grid-template-columns: minmax(180px, 1fr) 4fr;
     align-items: center;
-    padding-block: 12px;
+    padding-block: 10px;
+  }
+  #ffD .ex-k {
+    padding: 0 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 3px 6px;
+  }
+  #ffD .ex-k :is(b, em, .ex-bar) {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  #ffD .ex-k :is(em, .ex-bar) {
+    align-self: center;
   }
 }
 @container dashboard (width < 680px) {
@@ -5314,16 +5473,6 @@ html:root {
   #ffD .nx-accounts,
   #ffD .nx-savings {
     gap: 10px;
-  }
-  #ffD .gr {
-    flex-direction: row;
-    align-items: baseline;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    column-gap: 12px;
-  }
-  #ffD .gr h2 {
-    overflow-wrap: anywhere;
   }
   #ffD .nx-wallet .nx-logo > * {
     width: 28px !important;
@@ -5513,6 +5662,11 @@ html:root #nb-pig2 .pg-hero .pg-new {
 /* Contas */
 .ac-cards {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important;
+}
+@media (min-width: 1024px) {
+  .ac-cards:has(> .ac-card:nth-child(3)) {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
+  }
 }
 .ac-card {
   position: relative;
@@ -5993,20 +6147,6 @@ html body #ffTop .mm {
   max-height: calc(100dvh - 86px);
   overflow: auto;
 }
-html body #ffFilterRow #filterYear,
-html body #ffFilterRow #filterMonth {
-  background: transparent !important;
-  color: rgb(var(--c-text)) !important;
-  box-shadow: none !important;
-  border: none !important;
-  border-radius: 18px !important;
-  margin: 0 !important;
-  cursor: pointer;
-}
-html body #ffFilterRow > div:first-child {
-  padding: 0 5px !important;
-}
-
 html body :focus-visible {
   outline: 3px solid rgb(var(--g5)) !important;
   outline-offset: 2px;
@@ -6082,38 +6222,6 @@ html body :focus-visible {
     font-size: 17px !important;
   }
 }
-@media (max-width: 767px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
-  html body #ffFilterRow {
-    gap: 5px;
-  }
-  html body #ffFilterRow > div:first-child {
-    height: 46px;
-    flex: 1;
-    min-width: 0;
-    justify-content: space-around;
-  }
-  html body #ffFilterRow #monthBar {
-    display: none !important;
-  }
-  html body #ffFilterRow #filterMonth {
-    display: block !important;
-    min-width: 0;
-    width: 100%;
-    max-width: 174px;
-    padding: 0 3px !important;
-    font-weight: 600;
-  }
-  html body #ffFilterRow #filterYear {
-    min-width: 72px !important;
-    padding: 0 3px !important;
-  }
-  html body #ffFilterRow:has(#monthBar[style*='display: none']) #filterMonth {
-    display: none !important;
-  }
-  html body #ffFilterRow .sk-arr:first-of-type {
-    order: -1;
-  }
-}
 @media (max-width: 767px) {
   html body #tab-history .vc-seg {
     display: grid !important;
@@ -6167,45 +6275,6 @@ html body :focus-visible {
     scroll-behavior: auto !important;
   }
 }
-html body #ffFilterRow#ffFilterRow > div:first-child {
-  height: 44px !important;
-}
-html body #ffFilterRow#ffFilterRow select:is(#filterMonth, #filterYear) {
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  text-align: center;
-  text-align-last: center;
-  color: rgb(var(--c-text)) !important;
-  margin: 0 !important;
-  padding: 0 2px !important;
-}
-html body #ffFilterRow#ffFilterRow select option {
-  background: rgb(var(--c-card));
-}
-@media (max-width: 767px) {
-  html body #ffFilterRow#ffFilterRow > div:first-child {
-    flex: 1 1 0 !important;
-    width: 0 !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-  }
-  html body #ffFilterRow#ffFilterRow #filterMonth {
-    flex: 1;
-    min-width: 0 !important;
-    width: 0 !important;
-  }
-  html body #ffFilterRow#ffFilterRow #filterYear {
-    flex: none;
-    width: 62px !important;
-    min-width: 62px !important;
-    border-left: 1px solid rgb(var(--c-border)) !important;
-    border-radius: 0 !important;
-  }
-}
-
 @container (max-width:150px) {
   .ac-lbl {
     font-size: 0.68rem;

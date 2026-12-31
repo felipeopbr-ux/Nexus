@@ -612,7 +612,7 @@
     el.innerHTML = `<aside class="prefs-side"><div class="prefs-profile"><span aria-hidden="true"></span><div><strong></strong><small></small></div></div>
       <div class="prefs-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" autocomplete="off" placeholder="Buscar configuração" aria-label="Filtrar categorias de configuração"></div>
       <div class="prefs-menu" role="group" aria-label="Configurações">${menu}</div><p class="prefs-empty" role="status" hidden>Nenhuma categoria encontrada.</p></aside>
-      <div class="prefs-content" tabindex="-1">${panels[tab]()}</div>`;
+      <div class="prefs-content" data-section="${tab}" tabindex="-1">${panels[tab]()}</div>`;
     window.nxProfile();
     const search = el.querySelector('input[type="search"]');
     const norm = (t) =>

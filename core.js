@@ -277,10 +277,10 @@ ${isPlus?"+":"-"} ${formatCurr(l.amount)}
 `})}document.getElementById("piggyHistModal").classList.remove("hidden")}function closePiggyHistModal(){document.getElementById("piggyHistModal").classList.add(
 "hidden")};function renderHistoryTable(){const tbody=document.getElementById("historyTableBody");if(!tbody)return;tbody.innerHTML="";const search=document.getElementById(
 "histSearch").value.toLowerCase();const filterType=document.getElementById("histTypeFilter").value;const catSel=document.getElementById("histCatFilter");const cats=[
-...new Set(appState.transactions.map(t=>t.category).filter(Boolean))].sort();const prevCat=catSel.value;catSel.innerHTML='<option value="all">Todas as Categoria\
-s</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");catSel.value=cats.includes(prevCat)?prevCat:"all";const catF=catSel.value;let items=[];
-appState.transactions.forEach(t=>{items.push({id:t.id,source:"tx",catRaw:t.category,type:t.type,desc:t.desc,category:t.category+(t.method?` (${t.method})`:""),date:t.
-date,amount:t.amount})});if(filterType==="all"||filterType==="piggy"){appState.piggyLogs.forEach(l=>{const piggy=appState.piggybanks.find(p=>p.id===l.piggyId);items.
+...new Set(appState.transactions.map(t=>t.category).filter(Boolean))].sort();const prevCat=catSel.value;catSel.innerHTML='<option value="all">Categorias</option\
+>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");catSel.value=cats.includes(prevCat)?prevCat:"all";const catF=catSel.value;let items=[];appState.
+transactions.forEach(t=>{items.push({id:t.id,source:"tx",catRaw:t.category,type:t.type,desc:t.desc,category:t.category+(t.method?` (${t.method})`:""),date:t.date,
+amount:t.amount})});if(filterType==="all"||filterType==="piggy"){appState.piggyLogs.forEach(l=>{const piggy=appState.piggybanks.find(p=>p.id===l.piggyId);items.
 push({id:l.id,source:"piggy",type:"piggy",desc:`${l.desc} [${piggy?piggy.name:"Cofrinho"}]`,category:`Cofrinho (${piggyTypeLabel(l.type)})`,date:l.date,amount:l.
 amount})})}const fM=document.getElementById("filterMonth").value,fY=document.getElementById("filterYear").value;items=items.filter(i=>{if(i.date){const d=new Date(
 i.date+"T00:00:00");if(d.getFullYear().toString()!==fY.toString())return false;if(fM!=="all"&&d.getMonth().toString()!==fM.toString())return false}const matchSearch=i.
@@ -414,11 +414,11 @@ er space-x-3 px-4 py-3 rounded-xl font-medium text-sm text-gray-400 hover:text-w
 ding-columns w-5 text-center"></i><span>Minhas Contas</span></button>`);document.querySelector("main").insertAdjacentHTML("beforeend",'<section id="tab-accounts\
 " class="tab-content hidden space-y-6"><div id="accBody" class="space-y-6"></div></section>');const lab=t=>`<label class="block text-xs text-gray-400 mb-1.5">${t}\
 </label>`;[["incCategory","incAccount"],["expMethod","expAccount"]].forEach(([ref,id])=>document.getElementById(ref).closest("div").insertAdjacentHTML("afterend",
-`<div>${lab("Conta")}<select id="${id}" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none">${accOpts()}\
-</select></div>`))};function suggestCat(desc,type){const k=String(desc).trim().toLowerCase();if(k.length<3)return null;const vote=f=>{const c={};appState.transactions.
-forEach(t=>{if(t.type===type&&t.desc.length>=3&&f(t.desc.toLowerCase()))c[t.category]=(c[t.category]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]};
-const best=vote(d=>d===k)||vote(d=>d.includes(k)||k.includes(d));return best?best[0]:null}function parsePaste(txt){const mt=txt.match(/R\$\s*([\d.]+,\d{2})/i);if(!mt)
-return;document.getElementById("qAmt").value=mt[1].replace(/\./g,"").replace(",",".");document.getElementById("qType").value=/recebeu|recebid|dep[óo]sito|cr[ée]dito em|estorno/i.
+`<div>${lab("Conta")}<select id="${id}" aria-label="Conta" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2.5 text-xs text-white focus:ou\
+tline-none">${accOpts()}</select></div>`))};function suggestCat(desc,type){const k=String(desc).trim().toLowerCase();if(k.length<3)return null;const vote=f=>{const c={};
+appState.transactions.forEach(t=>{if(t.type===type&&t.desc.length>=3&&f(t.desc.toLowerCase()))c[t.category]=(c[t.category]||0)+1});return Object.entries(c).sort(
+(a,b)=>b[1]-a[1])[0]};const best=vote(d=>d===k)||vote(d=>d.includes(k)||k.includes(d));return best?best[0]:null}function parsePaste(txt){const mt=txt.match(/R\$\s*([\d.]+,\d{2})/i);
+if(!mt)return;document.getElementById("qAmt").value=mt[1].replace(/\./g,"").replace(",",".");document.getElementById("qType").value=/recebeu|recebid|dep[óo]sito|cr[ée]dito em|estorno/i.
 test(txt)?"income":"expense";const d=txt.replace(mt[0],"").replace(/\s+/g," ").trim().slice(0,40);const de=document.getElementById("qDesc");if(!de.value)de.value=
 d}function useTemplate(i){const t=appState.templates[i];if(!t)return;appState.transactions.push({id:uid(),type:t.type,desc:t.desc,amount:t.amount,category:t.category,
 date:localToday(),account:t.account,...t.type==="expense"?{method:"Dinheiro/Pix"}:{}});saveData();closeTxEdit();refreshAll();showToast(`${t.label} lançado!`)}function delTemplate(i){
@@ -625,167 +625,168 @@ Neto)"],"Transferir para outro Cofrinho":["Transfer to another Piggy Bank","Tran
 cía de Destino"],"Ex: Aporte mensal":["E.g.: Monthly contribution","Ej.: Aporte mensual"],"Observação / Descrição":["Note / Description","Observación / Des\
 cripción"],"Histórico do Cofrinho":["Piggy Bank History","Historial de la Alcancía"],"Histórico de Transações":["Transaction History","Historial de Transa\
 cciones"],Movimentação:["Transaction","Movimiento"],Tipo:["Type","Tipo"],"Todos os Tipos":["All Types","Todos los Tipos"],"Apenas Entradas":["Income Only","So\
-lo Ingresos"],"Apenas Gastos":["Expenses Only","Solo Gastos"],"Todas as Categorias":["All Categories","Todas las Categorías"],"Buscar por descrição...":["Sea\
-rch by description...","Buscar por descripción..."],"Auditoria completa e busca de todas as movimentações":["Full audit and search of all transactions","Audi\
-toría completa y búsqueda de todos los movimientos"],Cancelar:["Cancel","Cancelar"],Confirmar:["Confirm","Confirmar"],Salvar:["Save","Guardar"],Cofrinho:["Pig\
-gy Bank","Alcancía"],Entrada:["Income","Ingreso"],Gasto:["Expense","Gasto"],"Entradas de Dinheiro":["Money Income","Ingresos de Dinero"],"Gestão completa de re\
-cebimentos, salários e ganhos extras":["Complete management of receipts, salaries and extra earnings","Gestión completa de cobros, salarios y ganancias extra"],
-"Lista de Gastos":["Expense List","Lista de Gastos"],"Controle rigoroso de despesas e saídas operacionais":["Strict control of expenses and operating outflows",
-"Control riguroso de gastos y salidas operativas"],"Organize seus objetivos e acompanhe as movimentações por mês":["Organize your goals and track transaction\
-s by month","Organiza tus objetivos y sigue los movimientos por mes"],"Saldo de cada banco e transferências entre contas":["Balance of each bank and transfers \
-between accounts","Saldo de cada banco y transferencias entre cuentas"],"Personalize o app, a segurança e os dados":["Customize the app, security and data","Pe\
-rsonaliza la app, la seguridad y los datos"],"Nenhuma entrada neste período.":["No income in this period.","Ningún ingreso en este período."],"Nenhum gasto n\
-este período.":["No expenses in this period.","Ningún gasto en este período."],"Nenhum registro neste período.":["No records in this period.","Ningún regist\
-ro en este período."],"Nenhum registro encontrado.":["No records found.","No se encontraron registros."],"Nenhum cofrinho criado. Guarde dinheiro com segurança\
-.":["No piggy banks yet. Save money safely.","Aún no hay alcancías. Guarda dinero con seguridad."],"Nenhum histórico registrado.":["No history recorded.","Si\
-n historial registrado."],"Nenhuma movimentação neste mês.":["No transactions this month.","Ningún movimiento este mes."],"Nenhuma movimentação registrada n\
-o período.":["No transactions recorded in the period.","Ningún movimiento registrado en el período."],"Ainda não há movimentações registradas neste período.":[
-"There are no transactions recorded in this period yet.","Aún no hay movimientos registrados en este período."],"Sem gastos":["No expenses","Sin gastos"],"Sem\
- descrição":["No description","Sin descripción"],"Sem conta":["No account","Sin cuenta"],"Sem valor-alvo definido":["No target set","Sin meta definida"],"Mês\
- atual • aberto":["Current month • open","Mes actual • abierto"],"Mês fechado • somente consulta":["Closed month • view only","Mes cerrado • solo con\
-sulta"],"Status do mês":["Month status","Estado del mes"],"Entradas nos cofrinhos":["Deposits into piggy banks","Ingresos en alcancías"],"Saídas dos cofrinhos":[
-"Withdrawals from piggy banks","Salidas de alcancías"],"Progresso da meta":["Goal progress","Progreso de la meta"],"Aporte Inicial":["Initial Deposit","Aporte \
-Inicial"],"Ajuste de saldo do cofrinho":["Piggy bank balance adjustment","Ajuste de saldo de la alcancía"],"Resgate de Cofrinho":["Piggy Bank Withdrawal","Reti\
-ro de Alcancía"],"Editar Cofrinho / Meta":["Edit Piggy Bank / Goal","Editar Alcancía / Meta"],"Novo Cofrinho / Meta":["New Piggy Bank / Goal","Nueva Alcancía \
-/ Meta"],"Backup JSON exportado com sucesso!":["JSON backup exported successfully!","¡Copia JSON exportada con éxito!"],"CSV exportado!":["CSV exported!","¡CS\
-V exportado!"],"Cadastre ao menos duas contas.":["Register at least two accounts.","Registra al menos dos cuentas."],"Cofrinho excluído.":["Piggy bank deleted.",
-"Alcancía eliminada."],"Cofrinho removido":["Piggy bank removed","Alcancía eliminada"],"Cofrinho salvo com sucesso!":["Piggy bank saved successfully!","¡Alcan\
-cía guardada con éxito!"],"Configuração salva!":["Setting saved!","¡Configuración guardada!"],"Conta adicionada!":["Account added!","¡Cuenta añadida!"],
-"Cópia anterior restaurada!":["Previous copy restored!","¡Copia anterior restaurada!"],"A cópia anterior está ilegível.":["The previous copy is unreadable.",
-"La copia anterior es ilegible."],"Dados importados com sucesso!":["Data imported successfully!","¡Datos importados con éxito!"],"Erro ao ler o arquivo JSON.":[
-"Error reading the JSON file.","Error al leer el archivo JSON."],"Escolha duas contas diferentes e um valor.":["Choose two different accounts and an amount.","E\
-lige dos cuentas diferentes y un valor."],"Entrada registrada com sucesso!":["Income registered successfully!","¡Ingreso registrado con éxito!"],"Gasto regist\
-rado com sucesso!":["Expense registered successfully!","¡Gasto registrado con éxito!"],"Formato de arquivo JSON inválido.":["Invalid JSON file format.","Form\
-ato de archivo JSON no válido."],"Informe o nome do banco.":["Enter the bank name.","Introduce el nombre del banco."],"Informe um valor maior que zero.":["Ente\
-r an amount greater than zero.","Introduce un valor mayor que cero."],"Informe valor e descrição.":["Enter amount and description.","Introduce valor y descrip\
-ción."],"Lançamento salvo!":["Transaction saved!","¡Movimiento guardado!"],"Logo atualizado!":["Logo updated!","¡Logo actualizado!"],"Movimentação concluída\
-!":["Transaction completed!","¡Movimiento completado!"],"Muitas tentativas. Aguarde 30s.":["Too many attempts. Wait 30s.","Demasiados intentos. Espera 30 s."],
-"Não consegui ler essa imagem.":["I couldn't read that image.","No pude leer esa imagen."],"Não encontrei lançamentos. Use um extrato em PDF, CSV ou OFX.":["\
-No transactions found. Use a PDF, CSV or OFX statement.","No encontré movimientos. Usa un extracto en PDF, CSV u OFX."],"Não foi possível salvar o PIN.":["Co\
-uld not save the PIN.","No se pudo guardar el PIN."],"Não foi possível salvar! Exporte um backup.":["Could not save! Export a backup.","¡No se pudo guardar! E\
-xporta una copia."],"Não há cópia anterior.":["There is no previous copy.","No hay copia anterior."],"O PIN precisa ter de 4 a 8 números.":["The PIN must ha\
-ve 4 to 8 digits.","El PIN debe tener de 4 a 8 números."],"PIN alterado!":["PIN changed!","¡PIN cambiado!"],"PIN atual":["Current PIN","PIN actual"],"PIN atua\
-l incorreto.":["Current PIN is incorrect.","El PIN actual es incorrecto."],"PIN incorreto.":["Incorrect PIN.","PIN incorrecto."],"PIN removido.":["PIN removed.",
-"PIN eliminado."],"Repita o novo PIN":["Repeat the new PIN","Repite el nuevo PIN"],"Remover PIN":["Remove PIN","Eliminar PIN"],"Alterar PIN":["Change PIN","Camb\
-iar PIN"],"Criar PIN":["Create PIN","Crear PIN"],"Bloquear agora":["Lock now","Bloquear ahora"],Desbloquear:["Unlock","Desbloquear"],"Finanças bloqueadas":["Fi\
-nances locked","Finanzas bloqueadas"],"Registro atualizado!":["Record updated!","¡Registro actualizado!"],"Registro restaurado!":["Record restored!","¡Registro\
- restaurado!"],"Registro removido.":["Record removed.","Registro eliminado."],Desfazer:["Undo","Deshacer"],"Saldo ajustado!":["Balance adjusted!","¡Saldo ajusta\
-do!"],"Saldo insuficiente neste cofrinho!":["Insufficient balance in this piggy bank!","¡Saldo insuficiente en esta alcancía!"],"Saldo insuficiente para trans\
-ferir!":["Insufficient balance to transfer!","¡Saldo insuficiente para transferir!"],"Selecione um cofrinho de destino.":["Select a destination piggy bank.","S\
-elecciona una alcancía de destino."],"Transferência registrada!":["Transfer registered!","¡Transferencia registrada!"],"Valor inválido":["Invalid amount","V\
-alor no válido"],"Valor inválido.":["Invalid amount.","Valor no válido."],"Lendo o PDF...":["Reading PDF...","Leyendo el PDF..."],'Todos os dados foram apaga\
-dos. Use "Restaurar cópia anterior" para voltar.':['All data was erased. Use "Restore previous copy" to go back.','Todos los datos fueron borrados. Usa "Restau\
-rar copia anterior" para volver.'],"Nenhum registro válido encontrado no arquivo.":["No valid records found in the file.","No se encontraron registros válidos \
-en el archivo."],Adicionar:["Add","Añadir"],"Adicionar banco ou carteira":["Add bank or wallet","Añadir banco o cartera"],"Adicione seus bancos abaixo para ve\
-r o saldo de cada um.":["Add your banks below to see each one's balance.","Añade tus bancos abajo para ver el saldo de cada uno."],"Ajustar saldo":["Adjust bal\
-ance","Ajustar saldo"],"Atribuir não muda o saldo que você definiu em cada conta.":["Assigning doesn't change the balance you set on each account.","Asignar n\
-o cambia el saldo que definiste en cada cuenta."],"Atribuir todos":["Assign all","Asignar todos"],"Conta:":["Account:","Cuenta:"],"Excluir conta":["Delete accou\
-nt","Eliminar cuenta"],"Informe o saldo que aparece hoje no app do banco. O app calcula a diferença e corrige.":["Enter the balance shown today in your bank ap\
-p. The app calculates the difference and corrects it.","Introduce el saldo que aparece hoy en la app del banco. La app calcula la diferencia y corrige."],"Total\
- nas contas":["Total in accounts","Total en cuentas"],Transferir:["Transfer","Transferir"],"Transferir entre contas":["Transfer between accounts","Transferir en\
-tre cuentas"],"Trocar logo":["Change logo","Cambiar logo"],"Remover logo":["Remove logo","Quitar logo"],"Salvar saldo":["Save balance","Guardar saldo"],"Lançame\
-nto rápido":["Quick entry","Movimiento rápido"],Lançamentos:["Transactions","Movimientos"],"Salvar como modelo de um toque":["Save as one-tap template","Guar\
-dar como plantilla de un toque"],"Remover modelo":["Remove template","Quitar plantilla"],"Importar selecionados":["Import selected","Importar seleccionados"],"M\
-arcar todos":["Select all","Marcar todos"],"possível duplicado":["possible duplicate","posible duplicado"],Fechar:["Close","Cerrar"],"Ocultar valores":["Hide v\
-alues","Ocultar valores"],Excluir:["Delete","Eliminar"],Editar:["Edit","Editar"],Perfil:["Profile","Perfil"],"Nome exibido":["Display name","Nombre mostrado"],"\
-Aparece no menu e na aba do navegador":["Shown in the menu and browser tab","Se muestra en el menú y en la pestaña del navegador"],Aparência:["Appearance","A\
-pariencia"],"Tamanho do texto":["Text size","Tamaño del texto"],"Pequeno (90%)":["Small (90%)","Pequeño (90%)"],"Normal (100%)":["Normal (100%)","Normal (100%\
-)"],"Grande (110%)":["Large (110%)","Grande (110%)"],"Maior (125%)":["Larger (125%)","Mayor (125%)"],"Ocultar valores ao abrir":["Hide values on open","Ocultar \
-valores al abrir"],"Borra os números do Dashboard (o olho ainda alterna)":["Blurs the Dashboard numbers (the eye still toggles)","Difumina los números del Pane\
-l (el ojo aún alterna)"],Segurança:["Security","Seguridad"],Ativo:["Active","Activo"],Desativado:["Disabled","Desactivado"],Gerenciar:["Manage","Gestionar"],"\
-Bloquear após inatividade":["Lock after inactivity","Bloquear tras inactividad"],Nunca:["Never","Nunca"],"1 minuto":["1 minute","1 minuto"],"5 minutos":["5 min\
-utes","5 minutos"],"15 minutos":["15 minutes","15 minutos"],"30 minutos":["30 minutes","30 minutos"],"Só vale com o PIN ativo":["Only applies with the PIN enab\
-led","Solo vale con el PIN activo"],"Ative o PIN para usar":["Enable the PIN to use","Activa el PIN para usar"],Finanças:["Finance","Finanzas"],"Evolução mensa\
-l começa em":["Monthly evolution starts in","La evolución mensual empieza en"],"Tabela de evolução na aba Cofrinhos":["Evolution table in the Piggy Banks ta\
-b","Tabla de evolución en la pestaña Alcancías"],Backup:["Backup","Copia de seguridad"],"Último backup":["Last backup","Última copia"],"Lembrar de fazer ba\
-ckup":["Remind me to back up","Recordar hacer copia"],"A cada 7 dias":["Every 7 days","Cada 7 días"],"A cada 14 dias":["Every 14 days","Cada 14 días"],"A cada\
- 30 dias":["Every 30 days","Cada 30 días"],Dados:["Data","Datos"],"Cofrinhos / Contas":["Piggy banks / Accounts","Alcancías / Cuentas"],"Espaço usado no naveg\
-ador":["Space used in browser","Espacio usado en el navegador"],"O limite costuma ser cerca de 5 MB":["The limit is usually about 5 MB","El límite suele ser de \
-unos 5 MB"],"Restaurar cópia anterior":["Restore previous copy","Restaurar copia anterior"],"Apagar todos os dados":["Delete all data","Borrar todos los datos"],
-"Seus dados ficam só neste navegador, sem servidor. As configurações entram no backup JSON; o PIN não.":["Your data stays only in this browser, with no serv\
-er. Settings are included in the JSON backup; the PIN is not.","Tus datos se quedan solo en este navegador, sin servidor. La configuración entra en la copia JSO\
-N; el PIN no."],Tema:["Theme","Tema"],"Automático segue o tema do aparelho":["Automatic follows your device theme","Automático sigue el tema del dispositivo"],
-Escuro:["Dark","Oscuro"],Claro:["Light","Claro"],Automático:["Automatic","Automático"],"Cor de destaque":["Accent color","Color de énfasis"],Dourado:["Gold",
-"Dorado"],Azul:["Blue","Azul"],Verde:["Green","Verde"],Roxo:["Purple","Morado"],Rosa:["Pink","Rosa"],Laranja:["Orange","Naranja"],Densidade:["Density","Densidad"],
-Confortável:["Comfortable","Cómoda"],Compacta:["Compact","Compacta"],"Reduzir animações":["Reduce animations","Reducir animaciones"],"Idioma e região":["La\
-nguage and region","Idioma y región"],Idioma:["Language","Idioma"],Moeda:["Currency","Moneda"],"Real brasileiro (BRL)":["Brazilian real (BRL)","Real brasileño \
-(BRL)"],"Dólar americano (USD)":["US dollar (USD)","Dólar estadounidense (USD)"],"Euro (EUR)":["Euro (EUR)","Euro (EUR)"],"Libra esterlina (GBP)":["Pound ster\
-ling (GBP)","Libra esterlina (GBP)"],"Muda só o símbolo e o formato; os valores não são convertidos":["Only changes the symbol and format; amounts are not c\
-onverted","Solo cambia el símbolo y el formato; los valores no se convierten"],"Formato da data":["Date format","Formato de fecha"],"DD/MM/AAAA":["DD/MM/YYYY",
-"DD/MM/AAAA"],"MM/DD/AAAA":["MM/DD/YYYY","MM/DD/AAAA"],"AAAA-MM-DD":["YYYY-MM-DD","AAAA-MM-DD"],"Tela inicial":["Home screen","Pantalla de inicio"],"Aba aberta \
-ao entrar no app":["Tab opened when entering the app","Pestaña que se abre al entrar en la app"]};const RULES=[[/^(\d+) Registros$/,"$1 Records","$1 Registros"],
-[/^(\d+) lançamentos de setembro e outubro importados!$/,"$1 transactions from September and October imported!","¡$1 movimientos de septiembre y octubre import\
-ados!"],[/^(\d+) lançamentos importados!$/,"$1 transactions imported!","¡$1 movimientos importados!"],[/^Acumulado geral: (.*)$/,"Overall total: $1","Acumulad\
-o general: $1"],[/^Ficará: (.*)$/,"Will be: $1","Quedará: $1"]];const LOCALES={pt:"pt-BR",en:"en-US",es:"es-ES"};const CUR={BRL:"pt-BR",USD:"en-US",EUR:"de-DE",
-GBP:"en-GB"};const SHORT={pt:["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"],en:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep",
-"Oct","Nov","Dec"],es:["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"]};const ATTRS=["placeholder","title","aria-label"];let L="pt",C="\
-BRL",sym="R$",busy=false,lastKey="";const cfg=()=>typeof appState!=="undefined"&&appState.settings||{};const symbolOf=c=>{try{return new Intl.NumberFormat(CUR[c],
-{style:"currency",currency:c}).formatToParts(0).find(p=>p.type==="currency").value}catch(_){return"R$"}};function view(str){if(str==null||str==="")return str;let out=String(
-str);if(L!=="pt"){const k=out.trim();if(k){const hit=D[k];if(hit){const r=hit[L==="en"?0:1];out=out.replace(k,()=>r)}else{for(const[re,en,es]of RULES){if(re.test(
-k)){const r=k.replace(re,L==="en"?en:es);out=out.replace(k,()=>r);break}}}}}if(C!=="BRL"&&out.indexOf("(R$)")!==-1)out=out.split("(R$)").join("("+sym+")");return out}
-window.__t=view;window.__locale=()=>LOCALES[cfg().lang]||"pt-BR";window.i18nMonthsShort=()=>SHORT[cfg().lang]||SHORT.pt;const fmtCache={};window.fmtMoney=function(v){
-const c=CUR[cfg().currency]?cfg().currency:"BRL";const f=fmtCache[c]||(fmtCache[c]=new Intl.NumberFormat(CUR[c],{style:"currency",currency:c}));return f.format(
-v||0)};window.fmtDate=function(p){const f=cfg().dateFmt;if(f==="mdy")return`${p[1]}/${p[2]}/${p[0]}`;if(f==="ymd")return`${p[0]}-${p[1]}-${p[2]}`;return`${p[2]}\
-/${p[1]}/${p[0]}`};const store=new WeakMap;const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,NOSCRIPT:1};function refreshNode(n){const p=n.parentNode;if(!p||SKIP[p.nodeName])
-return;const st=store.get(n);const base=st&&n.data===st.out?st.pt:n.data;const out=view(base);store.set(n,{pt:base,out});if(out!==n.data)n.data=out}function refreshAttr(el,a){
-if(!el.hasAttribute||!el.hasAttribute(a))return;const m=el.__tr||(el.__tr={}),cur=el.getAttribute(a),st=m[a];const base=st&&cur===st.out?st.pt:cur;const out=view(
-base);m[a]={pt:base,out};if(out!==cur)el.setAttribute(a,out)}function scan(root){if(root.nodeType===3){refreshNode(root);return}if(root.nodeType!==1)return;const w=document.
-createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];let n;while(n=w.nextNode())nodes.push(n);nodes.forEach(refreshNode);const els=[root,...root.querySelectorAll(
-"[placeholder],[title],[aria-label]")];els.forEach(el=>ATTRS.forEach(a=>refreshAttr(el,a)))}const mo=new MutationObserver(muts=>{if(busy)return;busy=true;try{muts.
-forEach(m=>{if(m.type==="characterData")refreshNode(m.target);else if(m.type==="attributes")refreshAttr(m.target,m.attributeName);else m.addedNodes.forEach(scan)})}finally{
-mo.takeRecords();busy=false}});function fixTitle(){const parts=document.title.split(" | ");if(parts.length>1)document.title=parts.slice(0,-1).join(" | ")+" | "+
-view("Finanças Pessoais")}window.i18nApply=function(){const S=cfg();L=["pt","en","es"].includes(S.lang)?S.lang:"pt";C=CUR[S.currency]?S.currency:"BRL";sym=symbolOf(
-C);lastKey=L+C;document.documentElement.lang={pt:"pt-BR",en:"en",es:"es"}[L];busy=true;try{scan(document.body);fixTitle()}finally{mo.takeRecords();busy=false}if(L!==
-"pt"||C!=="BRL")mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});else mo.disconnect()};["confirm",
-"alert"].forEach(fn=>{const o=window[fn];window[fn]=function(m){return o.call(window,view(m))}});const asOrig=window.applySettings;if(asOrig)window.applySettings=
-function(initial){asOrig(initial);window.__applyTheme(cfg());if(initial!==true&&(cfg().lang||"pt")+(cfg().currency||"BRL")!==lastKey)window.i18nApply();else fixTitle()};
-window.addEventListener("load",()=>{window.__applyTheme(cfg());window.i18nApply();try{updateDashboard()}catch(_){}})})();;(function(){"use strict";const MN=["Ja\
-neiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];const num=v=>Number(v)||0;const pad2=n=>String(n).
-padStart(2,"0");const isFlow=t=>t.type==="income"||t.type==="expense";const sumOf=(l,ty)=>l.reduce((a,t)=>t.type===ty?a+num(t.amount):a,0);const colorOf=(k,ty)=>k===
-"Demais"?"#919db5":catColor(k,ty);function groupBy(list,ty){const o={};list.forEach(t=>{if(t.type===ty){const k=t.category||"Outros";o[k]=(o[k]||0)+num(t.amount)}});
-return Object.entries(o).sort((a,b)=>b[1]-a[1])}function topRows(rows,max){if(rows.length<=max)return rows;return rows.slice(0,max-1).concat([["Demais",rows.slice(
-max-1).reduce((s,r)=>s+r[1],0)]])}function periodList(y,m,shiftBack){let yy=y,mm=m;if(shiftBack){if(m==="all")yy=y-1;else if(m===0){mm=11;yy=y-1}else mm=m-1}const prefix=mm===
-"all"?String(yy):yy+"-"+pad2(mm+1);return{prefix,y:yy,m:mm,list:appState.transactions.filter(t=>isFlow(t)&&String(t.date).startsWith(prefix))}}function elapsedDays(y,m){
-const now=new Date,a=m==="all"?new Date(y,0,1):new Date(y,m,1),b=m==="all"?new Date(y,11,31):new Date(y,m+1,0);if(now<a)return 1;return Math.max(1,Math.round(((now<
-b?now:b)-a)/864e5)+1)}window.__pdfLabel=(m,y)=>m==="all"?"Ano de "+y:MN[m]+" de "+y;window.__pdfHtml=function(op,m,y){const money=formatCurr,per=window.__pdfLabel(
-m,y);const cur=periodList(y,m,false),prv=periodList(y,m,true),list=cur.list;const inc=sumOf(list,"income"),exp=sumOf(list,"expense"),res=inc-exp;const pInc=sumOf(
-prv.list,"income"),pExp=sumOf(prv.list,"expense");const pper=m==="all"?String(prv.y):MN[prv.m].slice(0,3).toLowerCase()+"/"+prv.y;const rate=inc>0?Math.round(res/
-inc*100)+"%":"—";const signed=v=>(v<0?"− ":"")+money(Math.abs(v));const dot=c=>`<span class="dot" style="background:${esc(c)}"></span>`;const tg=t=>(t.tags||
-[]).length?' <span class="mut sm">'+t.tags.map(g=>"#"+esc(g)).join(" ")+"</span>":"";const delta=(c,p,badUp)=>{if(!(p>0))return'<span class="mut">sem base de co\
-mparação</span>';const d=(c-p)/p*100,up=d>=0;return`<span class="${(badUp?up:!up)?"neg":"pos"}">${up?"▲":"▼"} ${Math.abs(Math.round(d))}%</span> <span cla\
-ss="mut">vs ${esc(pper)}</span>`};const st=appState.settings||{},ex=st.ext||{},nome=st.name||"Visitante",sub=ex.sub||"Finanças Pessoais";const logo=ex.logo&&String(
-ex.logo).startsWith("data:image/")?`<img src="${esc(ex.logo)}" alt="" style="width:100%;height:100%;object-fit:cover">`:ex.logo?esc(ex.logo):`<img src="${window.
-APP_LOGO_URI}" alt="" style="width:100%;height:100%;object-fit:cover">`;const cats=groupBy(list,"expense"),expRows=topRows(cats,7),incRows=topRows(groupBy(list,
-"income"),5);const insight=[list.length+" lançamento"+(list.length===1?"":"s"),exp>0?"gasto médio de "+money(exp/elapsedDays(y,m))+" por dia":"",cats[0]&&exp>
-0?"maior categoria: "+esc(cats[0][0])+" ("+Math.round(cats[0][1]/exp*100)+"%)":""].filter(Boolean).join(" · ");const series=[];if(m==="all")for(let k=0;k<12;k++){
-const L=list.filter(t=>String(t.date).startsWith(y+"-"+pad2(k+1)));series.push({l:MN[k].slice(0,3),i:sumOf(L,"income"),e:sumOf(L,"expense")})}else for(let k=1,nd=new Date(
-y,m+1,0).getDate();k<=nd;k++){const d=y+"-"+pad2(m+1)+"-"+pad2(k),L=list.filter(t=>t.date===d);series.push({l:String(k),i:sumOf(L,"income"),e:sumOf(L,"expense")})}
-const flow=()=>{const W=700,H=110,mx=Math.max(1,...series.flatMap(q=>[q.i,q.e])),bw=W/series.length,w=Math.max(2,bw*.32),skip=series.length>20;const grid=[0,.5,
-1].map(f=>`<line x1="0" x2="${W}" y1="${H-H*f}" y2="${H-H*f}" stroke="${f?"#eff2f7":"#d0d6de"}"/>`).join("");const bars2=series.map((q,k)=>{const x=k*bw+bw*.16,
-hi=q.i/mx*H,he=q.e/mx*H;return`<rect x="${x}" y="${H-hi}" width="${w}" height="${hi}" fill="#34C759" rx="1.5"/><rect x="${x+w+1}" y="${H-he}" width="${w}" heigh\
-t="${he}" fill="#FF3B30" rx="1.5"/><text x="${k*bw+bw/2}" y="${H+12}" font-size="8" fill="#919db5" text-anchor="middle">${skip&&k%2?"":q.l}</text>`}).join("");return`\
-<svg viewBox="0 0 ${W} ${H+16}" width="100%">${grid}${bars2}</svg>`};const bars=(rows2,tot,ty)=>rows2.length?rows2.map(([k,v])=>{const p=tot>0?v/tot*100:0;return`\
-<div class="bar"><div class="bl"><span>${dot(colorOf(k,ty))}${esc(k)}</span><span><b>${money(v)}</b> <em>${Math.round(p)}%</em></span></div><div class="bt"><i s\
-tyle="width:${p.toFixed(1)}%;background:${esc(colorOf(k,ty))}"></i></div></div>`}).join(""):'<p class="mut sm">Sem registros no período.</p>';const secFlow=op.
-g?`<section><h2>${m==="all"?"Fluxo de caixa por mês":"Movimento por dia"}<span class="legend"><i style="background:#34C759"></i>entradas<i style="background:#F\
-F3B30"></i>gastos</span></h2>${flow()}</section>`:"";const secCats=`<section><h2>Categorias</h2><div class="grid2"><div><h3>Despesas</h3>${bars(expRows,exp,"exp\
-ense")}</div><div><h3>Receitas</h3>${bars(incRows,inc,"income")}</div></div></section>`;const top=list.filter(t=>t.type==="expense").sort((a,b)=>num(b.amount)-num(
-a.amount)).slice(0,5);const secTop=top.length?`<section><h2>Maiores gastos</h2><table class="t">${top.map(t=>`<tr><td>${esc(t.desc)}${tg(t)}</td><td>${dot(catColor(
-t.category,"expense"))}${esc(t.category||"-")}</td><td class="mut">${formatDate(t.date)}</td><td class="r b">${money(t.amount)}</td></tr>`).join("")}</table></s\
-ection>`:"";const accs=appState.accounts||[],pigs=appState.piggybanks||[];const accTot=accs.reduce((s,a)=>s+accBalance(a),0),pigTot=pigs.reduce((s,q)=>s+num(q.amount),
-0);const accTable=(rowsHtml,total,empty)=>rowsHtml?`<table class="t">${rowsHtml}<tr class="tot"><td>Total</td><td class="r b">${money(total)}</td></tr></table>`:
-`<p class="mut sm">${empty}</p>`;const secAcc=op.a&&(accs.length||pigs.length)?`<section><h2>Contas e cofrinhos</h2><div class="grid2"><div><h3>Contas</h3>${accTable(
-accs.map(a=>{const b=accBalance(a);return`<tr><td>${dot(a.color||"#0A84FF")}${esc(a.name)}</td><td class="r b ${b<0?"neg":""}">${money(b)}</td></tr>`}).join(""),
-accTot,"Nenhuma conta cadastrada.")}</div><div><h3>Cofrinhos</h3>${accTable(pigs.map(q=>{const g=num(q.target);return`<tr><td>${esc(q.name)}${g>0?` <span class=\
-"mut sm">${Math.min(100,Math.round(num(q.amount)/g*100))}% da meta</span>`:""}</td><td class="r b">${money(q.amount)}</td></tr>`}).join(""),pigTot,"Nenhum cofri\
-nho criado.")}</div></div><p class="sm mut" style="margin-top:8px">Patrimônio atual (contas + cofrinhos): <b style="color:#000000">${money(accTot+pigTot)}</b><\
-/p></section>`:"";const rows=[...list].sort((a,b)=>String(a.date).localeCompare(String(b.date)));const secList=op.l?`<section class="break"><h2>Movimentações (${rows.
-length})</h2><table class="t"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="r">Valor</th></tr></thead><tbody>${rows.length?rows.map(t=>{
-const i1=t.type==="income";return`<tr><td class="mut" style="white-space:nowrap">${formatDate(t.date)}</td><td>${esc(t.desc)}${tg(t)}</td><td>${dot(catColor(t.category,
-t.type))}${esc(t.category||"-")}</td><td class="r b ${i1?"pos":"neg"}">${i1?"+":"−"} ${money(t.amount)}</td></tr>`}).join("")+`<tr class="tot"><td colspan="3"\
->Resultado do período</td><td class="r b ${res>=0?"pos":"neg"}">${signed(res)}</td></tr>`:'<tr><td colspan="4" class="mut">Sem movimentações.</td></tr>'}</tb\
-ody></table></section>`:"";const kpi=(l,v,cls,d)=>`<div class="kpi"><small>${l}</small><div class="v ${cls}">${v}</div><div class="d">${d||"&nbsp;"}</div></div>`;
-return`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório ${esc(per)}</title><style>
+lo Ingresos"],"Apenas Gastos":["Expenses Only","Solo Gastos"],Categorias:["Categories","Categorías"],Etiquetas:["Tags","Etiquetas"],"Todas as Categorias":["All\
+ Categories","Todas las Categorías"],"Buscar por descrição...":["Search by description...","Buscar por descripción..."],"Auditoria completa e busca de todas\
+ as movimentações":["Full audit and search of all transactions","Auditoría completa y búsqueda de todos los movimientos"],Cancelar:["Cancel","Cancelar"],Confirmar:[
+"Confirm","Confirmar"],Salvar:["Save","Guardar"],Cofrinho:["Piggy Bank","Alcancía"],Entrada:["Income","Ingreso"],Gasto:["Expense","Gasto"],"Entradas de Dinheir\
+o":["Money Income","Ingresos de Dinero"],"Gestão completa de recebimentos, salários e ganhos extras":["Complete management of receipts, salaries and extra ear\
+nings","Gestión completa de cobros, salarios y ganancias extra"],"Lista de Gastos":["Expense List","Lista de Gastos"],"Controle rigoroso de despesas e saídas o\
+peracionais":["Strict control of expenses and operating outflows","Control riguroso de gastos y salidas operativas"],"Organize seus objetivos e acompanhe as mov\
+imentações por mês":["Organize your goals and track transactions by month","Organiza tus objetivos y sigue los movimientos por mes"],"Saldo de cada banco e t\
+ransferências entre contas":["Balance of each bank and transfers between accounts","Saldo de cada banco y transferencias entre cuentas"],"Personalize o app, a \
+segurança e os dados":["Customize the app, security and data","Personaliza la app, la seguridad y los datos"],"Nenhuma entrada neste período.":["No income in \
+this period.","Ningún ingreso en este período."],"Nenhum gasto neste período.":["No expenses in this period.","Ningún gasto en este período."],"Nenhum regi\
+stro neste período.":["No records in this period.","Ningún registro en este período."],"Nenhum registro encontrado.":["No records found.","No se encontraron \
+registros."],"Nenhum cofrinho criado. Guarde dinheiro com segurança.":["No piggy banks yet. Save money safely.","Aún no hay alcancías. Guarda dinero con seguri\
+dad."],"Nenhum histórico registrado.":["No history recorded.","Sin historial registrado."],"Nenhuma movimentação neste mês.":["No transactions this month.",
+"Ningún movimiento este mes."],"Nenhuma movimentação registrada no período.":["No transactions recorded in the period.","Ningún movimiento registrado en el \
+período."],"Ainda não há movimentações registradas neste período.":["There are no transactions recorded in this period yet.","Aún no hay movimientos regis\
+trados en este período."],"Sem gastos":["No expenses","Sin gastos"],"Sem descrição":["No description","Sin descripción"],"Sem conta":["No account","Sin cuen\
+ta"],"Sem valor-alvo definido":["No target set","Sin meta definida"],"Mês atual • aberto":["Current month • open","Mes actual • abierto"],"Mês fechado • \
+somente consulta":["Closed month • view only","Mes cerrado • solo consulta"],"Status do mês":["Month status","Estado del mes"],"Entradas nos cofrinhos":["D\
+eposits into piggy banks","Ingresos en alcancías"],"Saídas dos cofrinhos":["Withdrawals from piggy banks","Salidas de alcancías"],"Progresso da meta":["Goal \
+progress","Progreso de la meta"],"Aporte Inicial":["Initial Deposit","Aporte Inicial"],"Ajuste de saldo do cofrinho":["Piggy bank balance adjustment","Ajuste de\
+ saldo de la alcancía"],"Resgate de Cofrinho":["Piggy Bank Withdrawal","Retiro de Alcancía"],"Editar Cofrinho / Meta":["Edit Piggy Bank / Goal","Editar Alcanc\
+ía / Meta"],"Novo Cofrinho / Meta":["New Piggy Bank / Goal","Nueva Alcancía / Meta"],"Backup JSON exportado com sucesso!":["JSON backup exported successfully!",
+"¡Copia JSON exportada con éxito!"],"CSV exportado!":["CSV exported!","¡CSV exportado!"],"Cadastre ao menos duas contas.":["Register at least two accounts.",
+"Registra al menos dos cuentas."],"Cofrinho excluído.":["Piggy bank deleted.","Alcancía eliminada."],"Cofrinho removido":["Piggy bank removed","Alcancía elimi\
+nada"],"Cofrinho salvo com sucesso!":["Piggy bank saved successfully!","¡Alcancía guardada con éxito!"],"Configuração salva!":["Setting saved!","¡Configura\
+ción guardada!"],"Conta adicionada!":["Account added!","¡Cuenta añadida!"],"Cópia anterior restaurada!":["Previous copy restored!","¡Copia anterior restaura\
+da!"],"A cópia anterior está ilegível.":["The previous copy is unreadable.","La copia anterior es ilegible."],"Dados importados com sucesso!":["Data imported\
+ successfully!","¡Datos importados con éxito!"],"Erro ao ler o arquivo JSON.":["Error reading the JSON file.","Error al leer el archivo JSON."],"Escolha duas \
+contas diferentes e um valor.":["Choose two different accounts and an amount.","Elige dos cuentas diferentes y un valor."],"Entrada registrada com sucesso!":["I\
+ncome registered successfully!","¡Ingreso registrado con éxito!"],"Gasto registrado com sucesso!":["Expense registered successfully!","¡Gasto registrado con é\
+xito!"],"Formato de arquivo JSON inválido.":["Invalid JSON file format.","Formato de archivo JSON no válido."],"Informe o nome do banco.":["Enter the bank nam\
+e.","Introduce el nombre del banco."],"Informe um valor maior que zero.":["Enter an amount greater than zero.","Introduce un valor mayor que cero."],"Informe va\
+lor e descrição.":["Enter amount and description.","Introduce valor y descripción."],"Lançamento salvo!":["Transaction saved!","¡Movimiento guardado!"],"Lo\
+go atualizado!":["Logo updated!","¡Logo actualizado!"],"Movimentação concluída!":["Transaction completed!","¡Movimiento completado!"],"Muitas tentativas. A\
+guarde 30s.":["Too many attempts. Wait 30s.","Demasiados intentos. Espera 30 s."],"Não consegui ler essa imagem.":["I couldn't read that image.","No pude leer \
+esa imagen."],"Não encontrei lançamentos. Use um extrato em PDF, CSV ou OFX.":["No transactions found. Use a PDF, CSV or OFX statement.","No encontré movimien\
+tos. Usa un extracto en PDF, CSV u OFX."],"Não foi possível salvar o PIN.":["Could not save the PIN.","No se pudo guardar el PIN."],"Não foi possível salvar! \
+Exporte um backup.":["Could not save! Export a backup.","¡No se pudo guardar! Exporta una copia."],"Não há cópia anterior.":["There is no previous copy.","N\
+o hay copia anterior."],"O PIN precisa ter de 4 a 8 números.":["The PIN must have 4 to 8 digits.","El PIN debe tener de 4 a 8 números."],"PIN alterado!":["PIN\
+ changed!","¡PIN cambiado!"],"PIN atual":["Current PIN","PIN actual"],"PIN atual incorreto.":["Current PIN is incorrect.","El PIN actual es incorrecto."],"PIN \
+incorreto.":["Incorrect PIN.","PIN incorrecto."],"PIN removido.":["PIN removed.","PIN eliminado."],"Repita o novo PIN":["Repeat the new PIN","Repite el nuevo PI\
+N"],"Remover PIN":["Remove PIN","Eliminar PIN"],"Alterar PIN":["Change PIN","Cambiar PIN"],"Criar PIN":["Create PIN","Crear PIN"],"Bloquear agora":["Lock now","\
+Bloquear ahora"],Desbloquear:["Unlock","Desbloquear"],"Finanças bloqueadas":["Finances locked","Finanzas bloqueadas"],"Registro atualizado!":["Record updated!",
+"¡Registro actualizado!"],"Registro restaurado!":["Record restored!","¡Registro restaurado!"],"Registro removido.":["Record removed.","Registro eliminado."],Desfazer:[
+"Undo","Deshacer"],"Saldo ajustado!":["Balance adjusted!","¡Saldo ajustado!"],"Saldo insuficiente neste cofrinho!":["Insufficient balance in this piggy bank!",
+"¡Saldo insuficiente en esta alcancía!"],"Saldo insuficiente para transferir!":["Insufficient balance to transfer!","¡Saldo insuficiente para transferir!"],"\
+Selecione um cofrinho de destino.":["Select a destination piggy bank.","Selecciona una alcancía de destino."],"Transferência registrada!":["Transfer registere\
+d!","¡Transferencia registrada!"],"Valor inválido":["Invalid amount","Valor no válido"],"Valor inválido.":["Invalid amount.","Valor no válido."],"Lendo o P\
+DF...":["Reading PDF...","Leyendo el PDF..."],'Todos os dados foram apagados. Use "Restaurar cópia anterior" para voltar.':['All data was erased. Use "Restore \
+previous copy" to go back.','Todos los datos fueron borrados. Usa "Restaurar copia anterior" para volver.'],"Nenhum registro válido encontrado no arquivo.":["N\
+o valid records found in the file.","No se encontraron registros válidos en el archivo."],Adicionar:["Add","Añadir"],"Adicionar banco ou carteira":["Add bank \
+or wallet","Añadir banco o cartera"],"Adicione seus bancos abaixo para ver o saldo de cada um.":["Add your banks below to see each one's balance.","Añade tus b\
+ancos abajo para ver el saldo de cada uno."],"Ajustar saldo":["Adjust balance","Ajustar saldo"],"Atribuir não muda o saldo que você definiu em cada conta.":["\
+Assigning doesn't change the balance you set on each account.","Asignar no cambia el saldo que definiste en cada cuenta."],"Atribuir todos":["Assign all","Asign\
+ar todos"],"Conta:":["Account:","Cuenta:"],"Excluir conta":["Delete account","Eliminar cuenta"],"Informe o saldo que aparece hoje no app do banco. O app calcula\
+ a diferença e corrige.":["Enter the balance shown today in your bank app. The app calculates the difference and corrects it.","Introduce el saldo que aparece \
+hoy en la app del banco. La app calcula la diferencia y corrige."],"Total nas contas":["Total in accounts","Total en cuentas"],Transferir:["Transfer","Transferi\
+r"],"Transferir entre contas":["Transfer between accounts","Transferir entre cuentas"],"Trocar logo":["Change logo","Cambiar logo"],"Remover logo":["Remove logo",
+"Quitar logo"],"Salvar saldo":["Save balance","Guardar saldo"],"Lançamento rápido":["Quick entry","Movimiento rápido"],Lançamentos:["Transactions","Movimien\
+tos"],"Salvar como modelo de um toque":["Save as one-tap template","Guardar como plantilla de un toque"],"Remover modelo":["Remove template","Quitar plantilla"],
+"Importar selecionados":["Import selected","Importar seleccionados"],"Marcar todos":["Select all","Marcar todos"],"possível duplicado":["possible duplicate","p\
+osible duplicado"],Fechar:["Close","Cerrar"],"Ocultar valores":["Hide values","Ocultar valores"],Excluir:["Delete","Eliminar"],Editar:["Edit","Editar"],Perfil:[
+"Profile","Perfil"],"Nome exibido":["Display name","Nombre mostrado"],"Aparece no menu e na aba do navegador":["Shown in the menu and browser tab","Se muestra e\
+n el menú y en la pestaña del navegador"],Aparência:["Appearance","Apariencia"],"Tamanho do texto":["Text size","Tamaño del texto"],"Pequeno (90%)":["Small \
+(90%)","Pequeño (90%)"],"Normal (100%)":["Normal (100%)","Normal (100%)"],"Grande (110%)":["Large (110%)","Grande (110%)"],"Maior (125%)":["Larger (125%)","May\
+or (125%)"],"Ocultar valores ao abrir":["Hide values on open","Ocultar valores al abrir"],"Borra os números do Dashboard (o olho ainda alterna)":["Blurs the Da\
+shboard numbers (the eye still toggles)","Difumina los números del Panel (el ojo aún alterna)"],Segurança:["Security","Seguridad"],Ativo:["Active","Activo"],
+Desativado:["Disabled","Desactivado"],Gerenciar:["Manage","Gestionar"],"Bloquear após inatividade":["Lock after inactivity","Bloquear tras inactividad"],Nunca:[
+"Never","Nunca"],"1 minuto":["1 minute","1 minuto"],"5 minutos":["5 minutes","5 minutos"],"15 minutos":["15 minutes","15 minutos"],"30 minutos":["30 minutes","3\
+0 minutos"],"Só vale com o PIN ativo":["Only applies with the PIN enabled","Solo vale con el PIN activo"],"Ative o PIN para usar":["Enable the PIN to use","Act\
+iva el PIN para usar"],Finanças:["Finance","Finanzas"],"Evolução mensal começa em":["Monthly evolution starts in","La evolución mensual empieza en"],"Tabel\
+a de evolução na aba Cofrinhos":["Evolution table in the Piggy Banks tab","Tabla de evolución en la pestaña Alcancías"],Backup:["Backup","Copia de segurida\
+d"],"Último backup":["Last backup","Última copia"],"Lembrar de fazer backup":["Remind me to back up","Recordar hacer copia"],"A cada 7 dias":["Every 7 days","\
+Cada 7 días"],"A cada 14 dias":["Every 14 days","Cada 14 días"],"A cada 30 dias":["Every 30 days","Cada 30 días"],Dados:["Data","Datos"],"Cofrinhos / Contas":[
+"Piggy banks / Accounts","Alcancías / Cuentas"],"Espaço usado no navegador":["Space used in browser","Espacio usado en el navegador"],"O limite costuma ser ce\
+rca de 5 MB":["The limit is usually about 5 MB","El límite suele ser de unos 5 MB"],"Restaurar cópia anterior":["Restore previous copy","Restaurar copia anter\
+ior"],"Apagar todos os dados":["Delete all data","Borrar todos los datos"],"Seus dados ficam só neste navegador, sem servidor. As configurações entram no backup\
+ JSON; o PIN não.":["Your data stays only in this browser, with no server. Settings are included in the JSON backup; the PIN is not.","Tus datos se quedan solo\
+ en este navegador, sin servidor. La configuración entra en la copia JSON; el PIN no."],Tema:["Theme","Tema"],"Automático segue o tema do aparelho":["Automati\
+c follows your device theme","Automático sigue el tema del dispositivo"],Escuro:["Dark","Oscuro"],Claro:["Light","Claro"],Automático:["Automatic","Automático"],
+"Cor de destaque":["Accent color","Color de énfasis"],Dourado:["Gold","Dorado"],Azul:["Blue","Azul"],Verde:["Green","Verde"],Roxo:["Purple","Morado"],Rosa:["Pi\
+nk","Rosa"],Laranja:["Orange","Naranja"],Densidade:["Density","Densidad"],Confortável:["Comfortable","Cómoda"],Compacta:["Compact","Compacta"],"Reduzir animaç\
+ões":["Reduce animations","Reducir animaciones"],"Idioma e região":["Language and region","Idioma y región"],Idioma:["Language","Idioma"],Moeda:["Currency","\
+Moneda"],"Real brasileiro (BRL)":["Brazilian real (BRL)","Real brasileño (BRL)"],"Dólar americano (USD)":["US dollar (USD)","Dólar estadounidense (USD)"],"Eu\
+ro (EUR)":["Euro (EUR)","Euro (EUR)"],"Libra esterlina (GBP)":["Pound sterling (GBP)","Libra esterlina (GBP)"],"Muda só o símbolo e o formato; os valores não sã\
+o convertidos":["Only changes the symbol and format; amounts are not converted","Solo cambia el símbolo y el formato; los valores no se convierten"],"Formato d\
+a data":["Date format","Formato de fecha"],"DD/MM/AAAA":["DD/MM/YYYY","DD/MM/AAAA"],"MM/DD/AAAA":["MM/DD/YYYY","MM/DD/AAAA"],"AAAA-MM-DD":["YYYY-MM-DD","AAAA-MM\
+-DD"],"Tela inicial":["Home screen","Pantalla de inicio"],"Aba aberta ao entrar no app":["Tab opened when entering the app","Pestaña que se abre al entrar en la\
+ app"]};const RULES=[[/^(\d+) Registros$/,"$1 Records","$1 Registros"],[/^(\d+) lançamentos de setembro e outubro importados!$/,"$1 transactions from September\
+ and October imported!","¡$1 movimientos de septiembre y octubre importados!"],[/^(\d+) lançamentos importados!$/,"$1 transactions imported!","¡$1 movimientos\
+ importados!"],[/^Acumulado geral: (.*)$/,"Overall total: $1","Acumulado general: $1"],[/^Ficará: (.*)$/,"Will be: $1","Quedará: $1"]];const LOCALES={pt:"pt-B\
+R",en:"en-US",es:"es-ES"};const CUR={BRL:"pt-BR",USD:"en-US",EUR:"de-DE",GBP:"en-GB"};const SHORT={pt:["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Ou\
+t","Nov","Dez"],en:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],es:["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","No\
+v","Dic"]};const ATTRS=["placeholder","title","aria-label"];let L="pt",C="BRL",sym="R$",busy=false,lastKey="";const cfg=()=>typeof appState!=="undefined"&&appState.
+settings||{};const symbolOf=c=>{try{return new Intl.NumberFormat(CUR[c],{style:"currency",currency:c}).formatToParts(0).find(p=>p.type==="currency").value}catch(_){
+return"R$"}};function view(str){if(str==null||str==="")return str;let out=String(str);if(L!=="pt"){const k=out.trim();if(k){const hit=D[k];if(hit){const r=hit[L===
+"en"?0:1];out=out.replace(k,()=>r)}else{for(const[re,en,es]of RULES){if(re.test(k)){const r=k.replace(re,L==="en"?en:es);out=out.replace(k,()=>r);break}}}}}if(C!==
+"BRL"&&out.indexOf("(R$)")!==-1)out=out.split("(R$)").join("("+sym+")");return out}window.__t=view;window.__locale=()=>LOCALES[cfg().lang]||"pt-BR";window.i18nMonthsShort=
+()=>SHORT[cfg().lang]||SHORT.pt;const fmtCache={};window.fmtMoney=function(v){const c=CUR[cfg().currency]?cfg().currency:"BRL";const f=fmtCache[c]||(fmtCache[c]=
+new Intl.NumberFormat(CUR[c],{style:"currency",currency:c}));return f.format(v||0)};window.fmtDate=function(p){const f=cfg().dateFmt;if(f==="mdy")return`${p[1]}\
+/${p[2]}/${p[0]}`;if(f==="ymd")return`${p[0]}-${p[1]}-${p[2]}`;return`${p[2]}/${p[1]}/${p[0]}`};const store=new WeakMap;const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,
+NOSCRIPT:1};function refreshNode(n){const p=n.parentNode;if(!p||SKIP[p.nodeName])return;const st=store.get(n);const base=st&&n.data===st.out?st.pt:n.data;const out=view(
+base);store.set(n,{pt:base,out});if(out!==n.data)n.data=out}function refreshAttr(el,a){if(!el.hasAttribute||!el.hasAttribute(a))return;const m=el.__tr||(el.__tr=
+{}),cur=el.getAttribute(a),st=m[a];const base=st&&cur===st.out?st.pt:cur;const out=view(base);m[a]={pt:base,out};if(out!==cur)el.setAttribute(a,out)}function scan(root){
+if(root.nodeType===3){refreshNode(root);return}if(root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];let n;while(n=
+w.nextNode())nodes.push(n);nodes.forEach(refreshNode);const els=[root,...root.querySelectorAll("[placeholder],[title],[aria-label]")];els.forEach(el=>ATTRS.forEach(
+a=>refreshAttr(el,a)))}const mo=new MutationObserver(muts=>{if(busy)return;busy=true;try{muts.forEach(m=>{if(m.type==="characterData")refreshNode(m.target);else if(m.
+type==="attributes")refreshAttr(m.target,m.attributeName);else m.addedNodes.forEach(scan)})}finally{mo.takeRecords();busy=false}});function fixTitle(){const parts=document.
+title.split(" | ");if(parts.length>1)document.title=parts.slice(0,-1).join(" | ")+" | "+view("Finanças Pessoais")}window.i18nApply=function(){const S=cfg();L=[
+"pt","en","es"].includes(S.lang)?S.lang:"pt";C=CUR[S.currency]?S.currency:"BRL";sym=symbolOf(C);lastKey=L+C;document.documentElement.lang={pt:"pt-BR",en:"en",es:"\
+es"}[L];busy=true;try{scan(document.body);fixTitle()}finally{mo.takeRecords();busy=false}if(L!=="pt"||C!=="BRL")mo.observe(document.body,{childList:true,subtree:true,
+characterData:true,attributes:true,attributeFilter:ATTRS});else mo.disconnect()};["confirm","alert"].forEach(fn=>{const o=window[fn];window[fn]=function(m){return o.
+call(window,view(m))}});const asOrig=window.applySettings;if(asOrig)window.applySettings=function(initial){asOrig(initial);window.__applyTheme(cfg());if(initial!==
+true&&(cfg().lang||"pt")+(cfg().currency||"BRL")!==lastKey)window.i18nApply();else fixTitle()};window.addEventListener("load",()=>{window.__applyTheme(cfg());window.
+i18nApply();try{updateDashboard()}catch(_){}})})();;(function(){"use strict";const MN=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","S\
+etembro","Outubro","Novembro","Dezembro"];const num=v=>Number(v)||0;const pad2=n=>String(n).padStart(2,"0");const isFlow=t=>t.type==="income"||t.type==="expense";
+const sumOf=(l,ty)=>l.reduce((a,t)=>t.type===ty?a+num(t.amount):a,0);const colorOf=(k,ty)=>k==="Demais"?"#919db5":catColor(k,ty);function groupBy(list,ty){const o={};
+list.forEach(t=>{if(t.type===ty){const k=t.category||"Outros";o[k]=(o[k]||0)+num(t.amount)}});return Object.entries(o).sort((a,b)=>b[1]-a[1])}function topRows(rows,max){
+if(rows.length<=max)return rows;return rows.slice(0,max-1).concat([["Demais",rows.slice(max-1).reduce((s,r)=>s+r[1],0)]])}function periodList(y,m,shiftBack){let yy=y,
+mm=m;if(shiftBack){if(m==="all")yy=y-1;else if(m===0){mm=11;yy=y-1}else mm=m-1}const prefix=mm==="all"?String(yy):yy+"-"+pad2(mm+1);return{prefix,y:yy,m:mm,list:appState.
+transactions.filter(t=>isFlow(t)&&String(t.date).startsWith(prefix))}}function elapsedDays(y,m){const now=new Date,a=m==="all"?new Date(y,0,1):new Date(y,m,1),b=m===
+"all"?new Date(y,11,31):new Date(y,m+1,0);if(now<a)return 1;return Math.max(1,Math.round(((now<b?now:b)-a)/864e5)+1)}window.__pdfLabel=(m,y)=>m==="all"?"Ano de "+
+y:MN[m]+" de "+y;window.__pdfHtml=function(op,m,y){const money=formatCurr,per=window.__pdfLabel(m,y);const cur=periodList(y,m,false),prv=periodList(y,m,true),list=cur.
+list;const inc=sumOf(list,"income"),exp=sumOf(list,"expense"),res=inc-exp;const pInc=sumOf(prv.list,"income"),pExp=sumOf(prv.list,"expense");const pper=m==="all"?
+String(prv.y):MN[prv.m].slice(0,3).toLowerCase()+"/"+prv.y;const rate=inc>0?Math.round(res/inc*100)+"%":"—";const signed=v=>(v<0?"− ":"")+money(Math.abs(v));
+const dot=c=>`<span class="dot" style="background:${esc(c)}"></span>`;const tg=t=>(t.tags||[]).length?' <span class="mut sm">'+t.tags.map(g=>"#"+esc(g)).join(" ")+
+"</span>":"";const delta=(c,p,badUp)=>{if(!(p>0))return'<span class="mut">sem base de comparação</span>';const d=(c-p)/p*100,up=d>=0;return`<span class="${(badUp?
+up:!up)?"neg":"pos"}">${up?"▲":"▼"} ${Math.abs(Math.round(d))}%</span> <span class="mut">vs ${esc(pper)}</span>`};const st=appState.settings||{},ex=st.ext||
+{},nome=st.name||"Visitante",sub=ex.sub||"Finanças Pessoais";const logo=ex.logo&&String(ex.logo).startsWith("data:image/")?`<img src="${esc(ex.logo)}" alt="" s\
+tyle="width:100%;height:100%;object-fit:cover">`:ex.logo?esc(ex.logo):`<img src="${window.APP_LOGO_URI}" alt="" style="width:100%;height:100%;object-fit:cover">`;
+const cats=groupBy(list,"expense"),expRows=topRows(cats,7),incRows=topRows(groupBy(list,"income"),5);const insight=[list.length+" lançamento"+(list.length===1?
+"":"s"),exp>0?"gasto médio de "+money(exp/elapsedDays(y,m))+" por dia":"",cats[0]&&exp>0?"maior categoria: "+esc(cats[0][0])+" ("+Math.round(cats[0][1]/exp*100)+
+"%)":""].filter(Boolean).join(" · ");const series=[];if(m==="all")for(let k=0;k<12;k++){const L=list.filter(t=>String(t.date).startsWith(y+"-"+pad2(k+1)));series.
+push({l:MN[k].slice(0,3),i:sumOf(L,"income"),e:sumOf(L,"expense")})}else for(let k=1,nd=new Date(y,m+1,0).getDate();k<=nd;k++){const d=y+"-"+pad2(m+1)+"-"+pad2(
+k),L=list.filter(t=>t.date===d);series.push({l:String(k),i:sumOf(L,"income"),e:sumOf(L,"expense")})}const flow=()=>{const W=700,H=110,mx=Math.max(1,...series.flatMap(
+q=>[q.i,q.e])),bw=W/series.length,w=Math.max(2,bw*.32),skip=series.length>20;const grid=[0,.5,1].map(f=>`<line x1="0" x2="${W}" y1="${H-H*f}" y2="${H-H*f}" stro\
+ke="${f?"#eff2f7":"#d0d6de"}"/>`).join("");const bars2=series.map((q,k)=>{const x=k*bw+bw*.16,hi=q.i/mx*H,he=q.e/mx*H;return`<rect x="${x}" y="${H-hi}" width="${w}\
+" height="${hi}" fill="#34C759" rx="1.5"/><rect x="${x+w+1}" y="${H-he}" width="${w}" height="${he}" fill="#FF3B30" rx="1.5"/><text x="${k*bw+bw/2}" y="${H+12}"\
+ font-size="8" fill="#919db5" text-anchor="middle">${skip&&k%2?"":q.l}</text>`}).join("");return`<svg viewBox="0 0 ${W} ${H+16}" width="100%">${grid}${bars2}</s\
+vg>`};const bars=(rows2,tot,ty)=>rows2.length?rows2.map(([k,v])=>{const p=tot>0?v/tot*100:0;return`<div class="bar"><div class="bl"><span>${dot(colorOf(k,ty))}${esc(
+k)}</span><span><b>${money(v)}</b> <em>${Math.round(p)}%</em></span></div><div class="bt"><i style="width:${p.toFixed(1)}%;background:${esc(colorOf(k,ty))}"></i\
+></div></div>`}).join(""):'<p class="mut sm">Sem registros no período.</p>';const secFlow=op.g?`<section><h2>${m==="all"?"Fluxo de caixa por mês":"Movimento p\
+or dia"}<span class="legend"><i style="background:#34C759"></i>entradas<i style="background:#FF3B30"></i>gastos</span></h2>${flow()}</section>`:"";const secCats=`\
+<section><h2>Categorias</h2><div class="grid2"><div><h3>Despesas</h3>${bars(expRows,exp,"expense")}</div><div><h3>Receitas</h3>${bars(incRows,inc,"income")}</di\
+v></div></section>`;const top=list.filter(t=>t.type==="expense").sort((a,b)=>num(b.amount)-num(a.amount)).slice(0,5);const secTop=top.length?`<section><h2>Maior\
+es gastos</h2><table class="t">${top.map(t=>`<tr><td>${esc(t.desc)}${tg(t)}</td><td>${dot(catColor(t.category,"expense"))}${esc(t.category||"-")}</td><td class=\
+"mut">${formatDate(t.date)}</td><td class="r b">${money(t.amount)}</td></tr>`).join("")}</table></section>`:"";const accs=appState.accounts||[],pigs=appState.piggybanks||
+[];const accTot=accs.reduce((s,a)=>s+accBalance(a),0),pigTot=pigs.reduce((s,q)=>s+num(q.amount),0);const accTable=(rowsHtml,total,empty)=>rowsHtml?`<table class\
+="t">${rowsHtml}<tr class="tot"><td>Total</td><td class="r b">${money(total)}</td></tr></table>`:`<p class="mut sm">${empty}</p>`;const secAcc=op.a&&(accs.length||
+pigs.length)?`<section><h2>Contas e cofrinhos</h2><div class="grid2"><div><h3>Contas</h3>${accTable(accs.map(a=>{const b=accBalance(a);return`<tr><td>${dot(a.color||
+"#0A84FF")}${esc(a.name)}</td><td class="r b ${b<0?"neg":""}">${money(b)}</td></tr>`}).join(""),accTot,"Nenhuma conta cadastrada.")}</div><div><h3>Cofrinhos</h3\
+>${accTable(pigs.map(q=>{const g=num(q.target);return`<tr><td>${esc(q.name)}${g>0?` <span class="mut sm">${Math.min(100,Math.round(num(q.amount)/g*100))}% da me\
+ta</span>`:""}</td><td class="r b">${money(q.amount)}</td></tr>`}).join(""),pigTot,"Nenhum cofrinho criado.")}</div></div><p class="sm mut" style="margin-top:8p\
+x">Patrimônio atual (contas + cofrinhos): <b style="color:#000000">${money(accTot+pigTot)}</b></p></section>`:"";const rows=[...list].sort((a,b)=>String(a.date).
+localeCompare(String(b.date)));const secList=op.l?`<section class="break"><h2>Movimentações (${rows.length})</h2><table class="t"><thead><tr><th>Data</th><th>\
+Descrição</th><th>Categoria</th><th class="r">Valor</th></tr></thead><tbody>${rows.length?rows.map(t=>{const i1=t.type==="income";return`<tr><td class="mut" s\
+tyle="white-space:nowrap">${formatDate(t.date)}</td><td>${esc(t.desc)}${tg(t)}</td><td>${dot(catColor(t.category,t.type))}${esc(t.category||"-")}</td><td class=\
+"r b ${i1?"pos":"neg"}">${i1?"+":"−"} ${money(t.amount)}</td></tr>`}).join("")+`<tr class="tot"><td colspan="3">Resultado do período</td><td class="r b ${res>=
+0?"pos":"neg"}">${signed(res)}</td></tr>`:'<tr><td colspan="4" class="mut">Sem movimentações.</td></tr>'}</tbody></table></section>`:"";const kpi=(l,v,cls,d)=>`\
+<div class="kpi"><small>${l}</small><div class="v ${cls}">${v}</div><div class="d">${d||"&nbsp;"}</div></div>`;return`<!DOCTYPE html><html lang="pt-BR"><head><m\
+eta charset="utf-8"><title>Relatório ${esc(per)}</title><style>
 @page{size:A4;margin:14mm 14mm 16mm}
 @page{@bottom-right{content:"Página " counter(page) " de " counter(pages);font-size:0.6875rem;color:#919db5}}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}

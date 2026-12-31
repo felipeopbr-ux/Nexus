@@ -43,7 +43,6 @@ html:root {
     box-shadow: var(--cf-sh-sm) !important;
   }
 
-
   /* 5 · BOTÃO DE OLHO (ocultar valores) — mesmo formato circular do sino */
   & .vd-eye {
     display: inline-flex;
@@ -55,5 +54,167 @@ html:root {
     background: rgb(var(--cf-surface)) !important;
     border: 1px solid rgb(var(--cf-border)) !important;
     color: rgb(var(--cf-text-soft)) !important;
+  }
+}
+
+/* Barra de contexto compartilhada. O período permanece no mesmo lugar em cada guia. */
+.nx-pagebar {
+  display: flex;
+  align-items: center;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-grid);
+}
+#nxHomeHead {
+  display: none;
+}
+.ffd-on #nxHomeHead {
+  display: contents;
+}
+.nx-pagebar .cf-page-head,
+.nx-pagebar .gr {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nx-pagebar .nx-tools {
+  order: 3;
+  flex: 0 1 404px;
+  white-space: nowrap;
+}
+#ffFilterRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+#ffFilterRow > div:first-child {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: var(--nx-edge);
+  box-shadow: none;
+  padding: 0 4px;
+  gap: 0;
+  border-radius: 11px;
+}
+#ffFilterRow .sk-arr:first-of-type {
+  order: -1;
+}
+#nxPeriod,
+#ffFilterRow select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 34px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  padding: 0 8px;
+  margin: 0;
+  cursor: pointer;
+  color: var(--on-surface);
+  background: transparent;
+  border: 0;
+}
+#nxPeriod {
+  border-right: var(--nx-edge);
+}
+#nxPeriod i:first-child {
+  color: var(--brand);
+}
+#nxPeriod i:last-child {
+  font-size: 0.6rem;
+}
+#ffFilterRow > div:first-child > i,
+#ffFilterRow #nxPeriod ~ #filterMonth,
+#ffFilterRow:has(#monthBar[style*='display: none']) :is(#nxPeriod, #filterMonth) {
+  display: none !important;
+}
+#ffFilterRow select option {
+  color: var(--on-surface);
+  background: var(--surface);
+}
+#ffFilterRow #monthBar {
+  display: none !important;
+}
+#ffFilterRow #monthBar:popover-open {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  gap: 5px;
+  padding: 10px;
+  width: min(296px, 100vw - 24px);
+  max-height: calc(100dvh - 16px);
+  background: var(--surface);
+  border: var(--nx-edge);
+  border-radius: 16px;
+  box-shadow: 0 16px 36px #060f2429;
+}
+#monthBar .mb-pill:first-child {
+  grid-column: 1/-1;
+}
+#ffFilterRow #monthBar .mb-pill {
+  padding: 6px 2px !important;
+  min-height: 34px;
+  font-size: 0.82rem;
+  width: 100%;
+  border-radius: 9px !important;
+}
+@media (max-width: 1040px) {
+  .nx-pagebar .nx-tools {
+    flex: none;
+  }
+  #nxHomeHead .nx-tools #ffDs {
+    display: none;
+  }
+}
+@media (pointer: coarse), (max-width: 767px) {
+  #ffFilterRow #filterYear {
+    appearance: none;
+    text-align: center;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  #nxPeriod,
+  #ffFilterRow select,
+  #ffFilterRow #monthBar .mb-pill {
+    min-height: 44px;
+  }
+}
+@media (max-width: 767px) {
+  .nx-pagebar {
+    justify-content: center;
+    gap: 6px;
+  }
+  .nx-pagebar:has(#ffFilterRow[style*='display: none']) {
+    display: none;
+  }
+  #nxHomeHead .gr,
+  #nxHomeHead .nx-tools {
+    display: none;
+  }
+  #ffFilterRow {
+    max-width: 100%;
+  }
+  #ffFilterRow > div:first-child {
+    min-width: 0;
+  }
+  #nxPeriod {
+    gap: 5px;
+    font-size: 0.82rem;
+    padding: 0 5px;
+  }
+  #nxPeriod span {
+    line-height: 1.2;
+  }
+  #ffFilterRow select {
+    min-width: 0;
+    padding: 0 2px;
   }
 }

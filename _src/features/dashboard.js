@@ -399,6 +399,7 @@
             : 'plum'
           : ['ink', 'sea', 'iris', 'plum'][i % 4];
       const logo = window.logoHTML?.(a, 32) || name[0];
+      const balanceText = $$(balances.get(a));
       h +=
         '<div class="nx-account"><button type="button" class="nx-bank ' +
         theme +
@@ -411,8 +412,10 @@
         '</span><strong>' +
         name +
         '</strong></span>' +
-        '<span class="nx-money acc-val">' +
-        $$(balances.get(a)) +
+        '<span class="nx-money acc-val' +
+        (balanceText.length > 13 ? ' nx-long' : '') +
+        '">' +
+        balanceText +
         '</span>' +
         '<span class="nx-flip"><span>Movimento</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8 8 0 1 0 0 6M20 3v6h-6"/></svg></span></span>' +
         '<span class="nx-face nx-reverse" aria-hidden="true"><span class="nx-id"><strong>' +
@@ -548,7 +551,7 @@
     if (lastSignature === sig && el.firstElementChild && logos.every((logo, i) => logo === lastLogos[i]))
       return;
 
-    var h =
+    $('nxHomeHead').innerHTML =
       '<div class="gr"><h2>Olá, ' +
       E(nmU) +
       '!</h2><p>Visão geral · ' +
@@ -557,8 +560,8 @@
       r.y +
       '</p></div><div class="nx-tools"><button class="sr" id="ffDs">' +
       IC.s +
-      'Pesquisar no app<kbd>Ctrl K</kbd></button><button type="button" class="nx-add" onclick="quickAdd()" aria-keyshortcuts="n">+ Novo lançamento <kbd>N</kbd></button></div>';
-    h +=
+      'Pesquisar<kbd>Ctrl K</kbd></button><button type="button" class="nx-add" onclick="quickAdd()" aria-keyshortcuts="n">+ Novo lançamento <kbd>N</kbd></button></div>';
+    var h =
       '<div class="r1"><div class="cd or nx-balance"><div class="tl"><div class="tt">' +
       IC.g +
       (b.has ? 'Saldo em contas' : 'Resultado do ano') +

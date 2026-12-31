@@ -300,13 +300,12 @@ html body #txEditModal.nx-sheet .nx-actions {
 .ex-k .acc-val {
   font-variant-numeric: tabular-nums;
 }
-#ffD .nx-tools {
+#nxHomeHead .nx-tools {
   display: flex;
   align-items: stretch;
-  gap: 12px;
-  margin-bottom: 1.25rem;
+  gap: 8px;
 }
-#ffD .nx-tools #ffDs {
+#nxHomeHead .nx-tools #ffDs {
   margin: 0 !important;
   flex: 1;
   min-width: 0;
@@ -319,11 +318,11 @@ html body #txEditModal.nx-sheet .nx-actions {
   border-radius: 15px;
   padding: 0 18px;
 }
-#ffD .nx-add {
+#nxHomeHead .nx-add {
   background: rgb(var(--g5));
   color: var(--mint-ink, #fff);
 }
-#ffD .nx-add kbd {
+#nxHomeHead .nx-add kbd {
   margin-left: 10px;
   color: inherit;
   border: 1px solid currentColor;
@@ -369,17 +368,12 @@ html body #txEditModal.nx-sheet .nx-actions {
     transform: rotate(360deg);
   }
 }
-@media (max-width: 767px) {
-  #ffD .nx-tools {
-    display: none;
-  }
-}
 .nx-quick-wide {
   display: none;
 }
 @media (pointer: coarse) and (orientation: landscape) and (min-width: 768px) and (max-height: 500px) {
   html:root body #bottomNav#bottomNav,
-  #ffD .nx-tools {
+  #nxHomeHead .nx-tools {
     display: none !important;
   }
   #ffTop .nx-quick-wide {
@@ -409,9 +403,8 @@ html body #txEditModal.nx-sheet .nx-actions {
   }
   html body #ffFilterRow {
     width: fit-content;
-    margin-inline: auto;
   }
-  #ffD .gr {
+  #nxHomeHead .gr {
     grid-column: 1/-1;
   }
 }
@@ -439,15 +432,15 @@ html body #nxSync[data-kind='err'] {
 }
 
 /* Painel anual e distribuição de despesas */
-html body #ffD .nx-tools {
+html body #nxHomeHead .nx-tools {
   margin-bottom: 0;
 }
-html body #ffD .gr {
+html body #nxHomeHead .gr {
   gap: 4px;
 }
 html body #ffD .tx {
-  padding-block: 11px;
-  gap: 12px;
+  padding-block: 7px;
+  gap: 10px;
 }
 html body #ffD .bal {
   margin-top: 6px;
@@ -459,13 +452,13 @@ html body #ffD .bal b {
 html body #ffD .hd {
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 9px;
 }
 #ffD .nx-annual {
-  margin-top: 12px;
+  margin-top: 8px;
   border-top: 1px solid currentColor;
   border-color: color-mix(in srgb, currentColor 22%, transparent);
-  padding-top: 10px;
+  padding-top: 8px;
   container-type: inline-size;
 }
 .nx-caption,
@@ -503,11 +496,15 @@ html body #ffD .hd {
   min-width: 34px;
   text-align: center;
 }
+.nx-totals > div {
+  flex: 1 1 max-content;
+  min-width: 0;
+}
 .nx-totals {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 7px;
 }
 .nx-totals span {
   font-size: 13px;
@@ -531,9 +528,9 @@ html body #ffD .hd {
 .nx-plot {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  height: clamp(132px, 25cqw, 165px);
+  height: clamp(112px, 20cqw, 144px);
   position: relative;
-  margin: 22px 0 24px 50px;
+  margin: 16px 0 23px 48px;
   cursor: crosshair;
   touch-action: pan-y pinch-zoom;
 }
@@ -606,16 +603,10 @@ html body #ffD .hd {
   .nx-tick span {
     font-size: 10px;
   }
-  .nx-totals {
-    gap: 10px;
-  }
 }
 @container (max-width:265px) {
   .nx-caption {
     font-size: 13px;
-  }
-  .nx-totals {
-    grid-template-columns: 1fr;
   }
   .nx-step output {
     min-width: 28px;
@@ -781,7 +772,7 @@ html body #ffD .ba button:hover {
 }
 #ffD .nx-statement {
   position: absolute;
-  top: 1px;
+  top: calc(50% - 22px);
   right: 2px;
   width: 44px;
   height: 44px;
@@ -803,7 +794,7 @@ html body #ffD .ba button:hover {
   text-align: left;
   perspective: 950px;
   color: white;
-  border-radius: 15px;
+  border-radius: 12px;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -844,10 +835,10 @@ html body #ffD .ba button:hover {
   grid-area: 1/1;
   display: grid;
   align-content: center;
-  gap: 3px 10px;
-  padding: 10px 14px;
+  gap: 2px 10px;
+  padding: 7px 12px;
   min-width: 0;
-  min-height: 78px;
+  min-height: 62px;
   border-radius: inherit;
   background:
     radial-gradient(ellipse at 88% 110%, #ffffff21, transparent 51%),
@@ -881,7 +872,7 @@ html body #ffD .ba button:hover {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, #fff2 50%, transparent 70%);
+  background: linear-gradient(115deg, transparent 30%, #ffffff18 50%, transparent 70%);
   transform: translateX(-110%);
 }
 #ffD .nx-id {
@@ -906,7 +897,7 @@ html body #ffD .ba button:hover {
   box-shadow: 0 0 0 1px #ffffff38;
 }
 #ffD .nx-money {
-  font-size: clamp(17px, 5.8cqi, 20px);
+  font-size: clamp(16px, 5cqi, 18px);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.25;
@@ -934,14 +925,23 @@ html body #ffD .ba button:hover {
   display: grid;
   grid-template-columns: 1fr 1fr;
   font-size: 12px;
-  gap: 8px;
+  gap: 6px;
+  line-height: 1.2;
 }
 #ffD .nx-flows b {
   display: block;
-  font-size: clamp(13px, 4cqi, 18px);
+  font-size: clamp(13px, 4cqi, 16px);
   color: white;
   overflow-wrap: anywhere;
-  margin-top: 3px;
+  margin-top: 1px;
+}
+@container (max-width:380px) {
+  #ffD .nx-money.nx-long + .nx-flip span {
+    display: none;
+  }
+  #ffD .nx-money.nx-long {
+    font-size: 0.95rem;
+  }
 }
 @container (max-width:310px) {
   #ffD .nx-face {
@@ -979,20 +979,38 @@ html body #ffD .ba button:hover {
   }
 }
 #ffD .nx-face:not(.nx-reverse) {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
 }
-#ffD .nx-face .nx-id {
-  grid-row: 1;
-  grid-column: 1/-1;
+#ffD .nx-face:not(.nx-reverse) .nx-id {
+  display: contents;
+}
+#ffD .nx-face:not(.nx-reverse) .nx-id strong {
+  grid-area: 1/2/2/-1;
+  padding-right: 32px;
+  font-size: 0.82rem;
 }
 #ffD .nx-money {
-  grid-area: 2/1;
+  grid-area: 2/2;
 }
 #ffD .nx-flip {
-  grid-area: 2/2;
+  grid-area: 2/3;
+  padding-right: 32px;
 }
 #ffD .nx-logo {
   display: flex;
+  grid-area: 1/1/3/2;
+}
+#ffD .nx-reverse .nx-id {
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+#ffD .nx-reverse .nx-flows {
+  line-height: 1.12;
+}
+#ffD .nx-face::before {
+  opacity: 0.6;
 }
 #ffD .nx-face {
   transition: visibility 0s 140ms;
@@ -1037,13 +1055,13 @@ html:root body #bottomNav {
   box-shadow: 0 3px 20px #0b1a3410 !important;
   border: var(--nx-edge) !important;
 }
-html body :is(#pageTitle, #ffD .gr h2) {
-  font-size: clamp(22px, 1.8vw, 28px) !important;
+html body :is(#pageTitle, #nxHomeHead .gr h2) {
+  font-size: clamp(19px, 1.42vw, 23px) !important;
   letter-spacing: -0.045em !important;
   line-height: 1.2;
 }
-html body :is(#pageSubtitle, #ffD .gr p) {
-  font-size: 14px !important;
+html body :is(#pageSubtitle, #nxHomeHead .gr p) {
+  font-size: 13px !important;
   color: rgb(var(--c-text) / 0.7) !important;
   line-height: 1.45;
 }
@@ -1117,7 +1135,7 @@ html body #ffD .nx-annual {
 }
 #ffD .nx-plot {
   flex: 1 0 auto;
-  min-height: 130px;
+  min-height: 112px;
 }
 #ffD .nx-series-0 {
   background: var(--flow-in);
@@ -1182,32 +1200,6 @@ html body #ffD .nx-annual {
     display: none;
   }
 }
-@media (min-width: 960px) {
-  html:root body #ffD {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(380px, 48%);
-    gap: var(--space-grid);
-    align-items: center;
-  }
-  #ffD > :not(.gr, .nx-tools) {
-    grid-column: 1/-1;
-  }
-  html body #ffD .gr,
-  html body #ffD .nx-tools {
-    margin: 0 !important;
-  }
-}
-@media (max-width: 767px) {
-  html body #ffD {
-    gap: 16px;
-  }
-  html body #ffD .gr {
-    margin: 0;
-  }
-  html body #ffD .nx-tools {
-    margin: 0;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   #ffD .nx-lines {
     animation: nxReveal 300ms var(--nx-spring);
@@ -1256,6 +1248,88 @@ html body #ffD .nx-annual {
 }
 /* A camada de prioridade isola as declarações antigas com !important. */
 @layer nexusSurface {
+  @media (max-width: 420px) {
+    #tab-history :is(#histCatFilter, #histTagFilter) {
+      padding-inline: 8px 22px !important;
+      background-position: right 6px center !important;
+    }
+  }
+  main :is(#tab-expenses, #tab-incomes, #tab-history, #tab-obs, #tab-reimb) > * + * {
+    margin-top: var(--space-grid) !important;
+  }
+  @media (min-width: 1024px) and (pointer: fine) {
+    :is(#expenseForm, #incomeForm) :is(input, select, [type='submit']) {
+      min-height: 36px !important;
+      padding-block: 6px !important;
+    }
+    .vf-card > div:first-child {
+      padding-bottom: 7px !important;
+      margin-bottom: 8px !important;
+    }
+    :is(#expenseForm, #incomeForm) .vc-chips button {
+      padding: 5px 10px !important;
+    }
+    .fx-stack .ac-tiles .ac-big {
+      margin-block: 1px !important;
+    }
+  }
+  .nx-pagebar .cf-page-head {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  @media (min-width: 768px) and (pointer: fine) {
+    main {
+      padding: 12px clamp(18px, 1.7vw, 32px) 24px !important;
+    }
+    #ffTop {
+      height: 54px !important;
+      padding-inline: clamp(18px, 1.7vw, 32px) !important;
+    }
+    #ffTop :is(nav button, .ib, .pf) {
+      height: 36px !important;
+      min-height: 36px !important;
+      font-size: 0.84rem !important;
+    }
+    #pageHeaderLogo {
+      height: 36px !important;
+      width: 36px !important;
+      font-size: 1rem !important;
+    }
+    #nxHomeHead .nx-add,
+    #nxHomeHead #ffDs {
+      height: 36px !important;
+      min-height: 36px !important;
+      font-size: 0.8rem !important;
+      border-radius: 10px !important;
+    }
+    #ffFilterRow #filterYear {
+      height: 34px !important;
+      min-height: 34px !important;
+      font-size: 0.8rem !important;
+      width: 68px !important;
+    }
+    #ffD .nx-step button,
+    #ffD .nx-modes button {
+      height: 31px !important;
+      width: 34px !important;
+      min-height: 31px !important;
+      border-radius: 10px !important;
+    }
+    #ffD .ex-kpis .ex-k {
+      border: 0 !important;
+      border-left: var(--nx-edge) !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+    #ffD .nx-inspect,
+    #ffD .ba button,
+    #ffD .nx-open-goals {
+      min-height: 34px !important;
+      height: 34px !important;
+    }
+  }
   #ffD .nx-balance,
   .vs-strip .vs-hero,
   .pg-hero {
@@ -1340,7 +1414,7 @@ html body #ffD .nx-annual {
     color: var(--brand) !important;
   }
   #pageSubtitle,
-  #ffD .gr p {
+  #nxHomeHead .gr p {
     color: rgb(var(--c-text) / 0.74) !important;
     opacity: 1 !important;
   }
@@ -1350,11 +1424,8 @@ html body #ffD .nx-annual {
     max-width: none !important;
   }
   @media (max-width: 767px) {
-    #ffD .gr {
+    #nxHomeHead .gr {
       margin: 0 !important;
-    }
-    #ffD .nx-annual .nx-totals {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
   }
 }
@@ -1522,6 +1593,46 @@ html body #ffD .nx-annual {
 @media (hover: hover) {
   #ffD .nx-month:hover {
     background-color: #ffffff14;
+  }
+}
+@container dashboard (680px <= width < 1060px) {
+  html body #ffD .r1 > .cd.nx-balance:first-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 18px;
+  }
+  #ffD .nx-balance .tl {
+    gap: 12px;
+  }
+  html body #ffD .nx-balance .bal {
+    margin-top: 0;
+    justify-content: end;
+  }
+  html body #ffD .nx-annual {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: minmax(248px, 37%) minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: center;
+  }
+  #ffD .nx-totals b {
+    font-size: 1rem;
+  }
+  #ffD .nx-caption strong,
+  #ffD .nx-month span {
+    display: none;
+  }
+  #ffD .nx-month small {
+    display: block;
+  }
+  #ffD .nx-plot,
+  #ffD .nx-none {
+    grid-area: 1/2/4/3;
+    height: 118px;
+  }
+  #ffD .nx-inspect {
+    justify-self: start;
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {

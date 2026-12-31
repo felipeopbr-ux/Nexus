@@ -400,6 +400,21 @@ for (const engine of ['chromium', 'webkit'])
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       );
       assert.ok(await p.evaluate(() => document.querySelector('main').scrollWidth <= innerWidth + 1), id);
+      const missing = await p.locator('#tab-' + id).evaluate((root) => {
+        const issues = new Set();
+        for (const el of root.querySelectorAll('[onclick],[oninput],[onchange],[onsubmit]')) {
+          if (!el.getClientRects().length) continue;
+          for (const attr of ['onclick', 'oninput', 'onchange', 'onsubmit']) {
+            const code = el.getAttribute(attr);
+            if (!code) continue;
+            if (typeof el[attr] !== 'function') issues.add(attr);
+            const call = code.trim().match(/^(?:return\s+)?([a-zA-Z_$][\w$]*)\s*\(/);
+            if (call && call[1] !== 'if' && typeof window[call[1]] !== 'function') issues.add(call[1]);
+          }
+        }
+        return [...issues];
+      });
+      assert.deepEqual(missing, [], id + ' · ações indisponíveis: ' + missing.join(', '));
     }
     const themes = await p.evaluate(() => {
       const root = document.documentElement;
@@ -553,3 +568,176 @@ test('Retomada de sessão, dois aparelhos e conflito de versões', async (t) => 
   await b.waitForFunction(() => !__nvInfo().dirty);
   assert.equal(await b.evaluate(() => appState.piggybanks[0].name), 'Versão do computador');
 });
+
+for (const engine of ['chromium', 'webkit']) {
+  test('Período e ciclo de contas, lançamentos e metas · ' + engine, async (t) => {
+    const server = http.createServer(serve);
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    t.after(() => server.close());
+    const site = 'http://127.0.0.1:' + server.address().port + '/';
+    const mobile = engine === 'webkit';
+    const browser = await pw[engine].launch(mobile ? {} : { channel: 'chrome' });
+    t.after(() => browser.close());
+    const p = await browser.newPage({
+      hasTouch: mobile,
+      viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 768 }
+    });
+    p.setDefaultTimeout(4000);
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    p.on('console', (e) => {
+      if (e.type() === 'error' && !e.text().includes('Failed to load resource')) errors.push(e.text());
+    });
+    let row = {
+      atualizado_em: '2026-01-01T00:00:00Z',
+      conteudo: { transactions: [], accounts: [], piggybanks: [], piggyLogs: [], settings: { name: 'Teste' } }
+    };
+    await p.route('**/*', async (route) => {
+      const req = route.request(),
+        url = new URL(req.url());
+      if (req.url().startsWith(site)) return route.continue();
+      if (url.pathname === '/auth/v1/token')
+        return route.fulfill({
+          json: {
+            access_token: 'mock',
+            refresh_token: 'mock',
+            token_type: 'bearer',
+            expires_in: 3600,
+            user: { id: 'demo', email: 'demo@example.invalid' }
+          }
+        });
+      if (url.pathname !== '/rest/v1/dados') return route.abort();
+      if (req.method() === 'GET') return route.fulfill({ json: [row] });
+      assert.equal(req.method(), 'PATCH');
+      assert.equal(url.searchParams.get('atualizado_em'), 'eq.' + row.atualizado_em);
+      row = req.postDataJSON();
+      return route.fulfill({ json: [{ atualizado_em: row.atualizado_em }] });
+    });
+    await p.goto(site);
+    await p.fill('#nvEmail', 'demo@example.invalid');
+    await p.fill('#nvPass', 'test-only');
+    await p.press('#nvPass', 'Enter');
+    await p.waitForFunction(() => window.nexusReady);
+    const tab = (id) => p.evaluate((id) => switchTab(id), id);
+    const persisted = async () => {
+      await p.waitForFunction(() => !__nvInfo().dirty);
+      await p.reload();
+      await p.waitForFunction(() => window.nexusReady);
+    };
+    const confirm = () => p.click('.ffd-b[data-k="1"]');
+    const year = await p.inputValue('#filterYear');
+    await p.selectOption('#filterYear', { index: 0 });
+    await p.selectOption('#filterYear', year);
+    await p.click('#nxPeriod');
+    await p.keyboard.press('Escape');
+    await p.locator('#monthBar').waitFor({ state: 'hidden' });
+    await p.click('#nxPeriod');
+    assert.equal(await p.locator('#monthBar button:visible').count(), 13);
+    await p.click('#monthBar [data-m="1"]');
+    assert.equal(await p.inputValue('#filterMonth'), '1');
+    await p.click('#ffFilterRow .sk-arr:last-child');
+    assert.equal(await p.inputValue('#filterMonth'), '2');
+    await p.click('#ffFilterRow .sk-arr:first-of-type');
+    assert.equal(await p.inputValue('#filterMonth'), '1');
+    await p.click('#nxPeriod');
+    await p.click('#monthBar [data-m="all"]');
+    await p.click('.nx-accounts .tl button');
+    await p.fill('#acName', 'Banco inicial');
+    await p.fill('#acInit', '120,25');
+    await p.click('button[onclick="addAccount()"]');
+    assert.equal(await p.evaluate(() => accBalance(appState.accounts[0])), 120.25);
+    await p.click('.ac-card button[aria-label="Editar conta"]');
+    await p.fill('#eaName', 'Banco final');
+    await p.click('#txEditModal form button:last-child');
+    await persisted();
+    assert.equal(await p.evaluate(() => appState.accounts[0].name), 'Banco final');
+    await tab('expenses');
+    if (!(await p.isVisible('#expAmount'))) await p.click('#tab-expenses .vf-card > div:first-child');
+    await p.fill('#expDesc', 'Mercado');
+    await p.fill('#expTags', 'compras, essencial');
+    await p.fill('#expAmount', '25.25');
+    await p.selectOption('#expAccount', { index: 1 });
+    await p.click('#expenseForm button[type=submit]');
+    assert.equal(await p.evaluate(() => accBalance(appState.accounts[0])), 95);
+    await tab('history');
+    await p.fill('#histSearch', 'inexistente');
+    assert.ok(!(await p.innerText('#historyTableBody')).includes('Mercado'));
+    await p.fill('#histSearch', 'Merc');
+    await p.selectOption('#histTagFilter', { index: 1 });
+    await p.selectOption('#histCatFilter', { index: 1 });
+    assert.ok((await p.innerText('#historyTableBody')).includes('Mercado'));
+    await p.fill('#histSearch', '');
+    await p.selectOption('#histTagFilter', 'all');
+    await p.selectOption('#histCatFilter', 'all');
+    await tab('obs');
+    await p.fill('#obsTxt', 'Conferir recibo');
+    await p.click('.hx-editor [onclick="ffNoteAdd()"]');
+    await p.click('#tab-obs button[onclick^="ffNoteDone"]');
+    await p.locator('#tab-obs button[onclick^="ffNoteTab"]').nth(1).click();
+    assert.ok((await p.innerText('#tab-obs')).includes('Conferir recibo'));
+    await p.click('#tab-obs button[onclick^="ffNoteDel"]');
+    await tab('reimb');
+    await p.fill('#rbVal', '40%');
+    await p.click('.hx-editor [onclick="ffRbAdd()"]');
+    assert.ok((await p.innerText('#tab-reimb')).includes('10,10'));
+    await p.click('#tab-reimb button[onclick^="ffRbDel"]');
+    assert.equal(await p.evaluate(() => accBalance(appState.accounts[0])), 95);
+    await tab('history');
+    await p.click('#historyTableBody button[onclick*="editTransaction"]');
+    await p.fill('#teDesc', 'Compra revisada');
+    await p.fill('#teAmount', '20.25');
+    await p.click('#txEditModal form button:last-child');
+    assert.equal(await p.evaluate(() => accBalance(appState.accounts[0])), 100);
+    await p.click('.vc-seg [data-v=income]');
+    assert.ok(!(await p.innerText('#historyTableBody')).includes('Compra revisada'));
+    await p.click('.vc-seg [data-v=expense]');
+    assert.ok((await p.innerText('#historyTableBody')).includes('Compra revisada'));
+    await p.click('#historyTableBody button[onclick*="deleteTransaction"]');
+    assert.equal(await p.evaluate(() => accBalance(appState.accounts[0])), 120.25);
+    await tab('piggybanks');
+    await p.click('.pg-new');
+    await p.fill('#piggyName', 'Fundo');
+    await p.fill('#piggyInitial', '50');
+    await p.click('#piggyForm button[type=submit]');
+    await p.click('.pg-act button[aria-label="Editar"]');
+    await p.fill('#piggyName', 'Reserva');
+    await p.fill('#piggyTarget', '200');
+    await p.click('#piggyForm button[type=submit]');
+    for (const [type, amount] of [
+      ['deposit', 20],
+      ['withdraw', 5]
+    ]) {
+      await p.click('.pg-act .p');
+      await p.selectOption('#piggyTxType', type);
+      await p.fill('#piggyTxAmount', String(amount));
+      await p.click('#piggyTxForm button[type=submit]');
+    }
+    await persisted();
+    assert.deepEqual(
+      await p.evaluate(() => {
+        const g = appState.piggybanks[0];
+        return [g.name, g.amount, g.target];
+      }),
+      ['Reserva', 65, 200]
+    );
+    await tab('piggybanks');
+    await p.click('.pg-act button[aria-label="Histórico"]');
+    await p.waitForSelector('#piggyHistModal');
+    await p.keyboard.press('Escape');
+    await p.click('.pg-act button[aria-label="Excluir"]');
+    await confirm();
+    await tab('accounts');
+    await p.click('.ac-card button[aria-label="Excluir conta"]');
+    await confirm();
+    await persisted();
+    assert.deepEqual(
+      await p.evaluate(() => [
+        appState.transactions.length,
+        appState.accounts.length,
+        appState.piggybanks.length
+      ]),
+      [0, 0, 0]
+    );
+    assert.deepEqual(errors, []);
+  });
+}

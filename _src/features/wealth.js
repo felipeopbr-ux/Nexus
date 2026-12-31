@@ -1524,6 +1524,7 @@
     );
     el.innerHTML =
       head +
+      '<div class="fx-market">' +
       pnl('Evolução', 'Histórico de preço das moedas da carteira', '<div id="fxChart"></div>') +
       pnl(
         'Carteira',
@@ -1531,6 +1532,7 @@
         bar + '<div style="margin-top:.8rem">' + table + '</div>',
         ps.length ? btnp('<i class="fa-solid fa-rotate"></i> Atualizar preços', 'FX.refresh()') : ''
       ) +
+      '</div>' +
       form +
       pnl('Últimas operações', 'As 15 mais recentes', opsT);
     drawChart();

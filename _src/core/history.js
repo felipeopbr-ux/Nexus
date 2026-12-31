@@ -8,7 +8,7 @@ function renderHistoryTable() {
   const cats = [...new Set(appState.transactions.map((t) => t.category).filter(Boolean))].sort();
   const prevCat = catSel.value;
   catSel.innerHTML =
-    '<option value="all">Todas as Categorias</option>' +
+    '<option value="all">Categorias</option>' +
     cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
   catSel.value = cats.includes(prevCat) ? prevCat : 'all';
   const catF = catSel.value;

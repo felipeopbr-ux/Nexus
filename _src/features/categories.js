@@ -100,7 +100,7 @@
       const all = [...new Set(appState.transactions.flatMap((t) => t.tags || []))].sort(),
         cur = window._tagF || sel.value;
       sel.innerHTML =
-        '<option value="all">Todas as Etiquetas</option>' +
+        '<option value="all">Etiquetas</option>' +
         all.map((g) => `<option value="${esc(g)}">#${esc(g)}</option>`).join('');
       sel.value = all.includes(cur) ? cur : 'all';
       window._tagF = null;
@@ -131,14 +131,14 @@
       if (!d || document.getElementById(b)) return;
       d.parentElement.insertAdjacentHTML(
         'afterend',
-        `<div><label class="block text-xs text-gray-400 mb-1">Etiquetas <span class="text-gray-600">(opcional, separe por vírgula)</span></label><input id="${b}" maxlength="60" placeholder="Ex: viagem, canal" class="${d.className}"></div>`
+        `<div><label for="${b}" class="block text-xs text-gray-400 mb-1">Etiquetas <span class="text-gray-600">(opcional, separe por vírgula)</span></label><input id="${b}" maxlength="60" placeholder="Ex: viagem, canal" class="${d.className}"></div>`
       );
     });
     const cf = document.getElementById('histCatFilter');
     if (cf && !document.getElementById('histTagFilter'))
       cf.insertAdjacentHTML(
         'afterend',
-        `<select id="histTagFilter" onchange="renderHistoryTable()" aria-label="Etiqueta" class="${cf.className}"><option value="all">Todas as Etiquetas</option></select>`
+        `<select id="histTagFilter" onchange="renderHistoryTable()" aria-label="Etiqueta" class="${cf.className}"><option value="all">Etiquetas</option></select>`
       );
   }
   let busy = false;

@@ -1059,9 +1059,9 @@ html[data-theme='light'] #accBody {
   overscroll-behavior: contain;
 }
 .ac-donutwrap .ac-donut {
-  flex: 0 0 min(100%,180px);
+  flex: 0 0 min(100%, clamp(150px, 20vh, 180px));
 }
-@container (width < 410px) {
+@container (width < 388px) {
   .ac-donutwrap .ac-donut {
     flex-basis: 100%;
     height: 148px;
@@ -1069,7 +1069,7 @@ html[data-theme='light'] #accBody {
 }
 .ac-donut {
   position: relative;
-  height: 11rem;
+  height: clamp(150px, 20vh, 180px);
 }
 .ac-donut canvas {
   position: absolute;
@@ -1730,21 +1730,6 @@ input:disabled {
   color: #fff;
   display: none;
 }
-#filterMonth {
-  display: none;
-}
-#monthBar {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  padding: 0.15rem 0.15rem 0.65rem;
-  margin: -0.35rem 0 0.9rem;
-  scrollbar-width: none;
-  flex: none;
-}
-#monthBar::-webkit-scrollbar {
-  display: none;
-}
 .mb-pill {
   flex: none;
   padding: 0.4rem 1rem;
@@ -2306,6 +2291,16 @@ html[data-theme='light'] :is(.nb-neg, #accBody .ac-neg, .da-card .neg) {
   overflow-x: auto;
 }
 /* Os totais das três áreas financeiras compartilham a mesma grade. */
+.fx-market {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: var(--space-grid);
+}
+@media (min-width: 1250px) {
+  .fx-market {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
 .fx-stack {
   display: grid;
   grid-template-columns: minmax(0,1fr);
@@ -2340,7 +2335,7 @@ html body .fx-stack .ac-tiles {
   align-self: stretch;
 }
 html body :is(#accBody, .nb, .tab-content) .fx-stack .ac-tile {
-  padding: 12px 15px;
+  padding: 8px 13px;
   display: grid;
   grid-template-columns: minmax(0,1fr);
   align-content: center;
@@ -3256,8 +3251,33 @@ html body #backupBox .sb-item:hover {
   }
 }
 @media (min-width: 1024px) {
+  .vs-strip > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 10px var(--space-panel);
+    min-height: 60px;
+  }
+  .vs-strip b {
+    margin: 0 0 0 auto;
+    font-size: 1.12rem;
+    overflow-wrap: anywhere;
+  }
+  .vs-strip .vs-hero b {
+    font-size: 1.28rem;
+  }
+  .vs-hero span {
+    order: -1;
+    margin: 0;
+  }
+  .vs-hero small {
+    order: -2;
+  }
+}
+@media (min-width: 1024px) {
   :is(#tab-incomes,#tab-expenses) > .grid {
-    grid-template-columns: minmax(360px, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(396px, 1fr) minmax(0, 1.82fr);
     gap: var(--space-grid);
     align-items: start;
   }
@@ -3277,6 +3297,14 @@ html body #backupBox .sb-item:hover {
   }
 }
 @media (max-width: 1023px) {
+  :is(#tab-incomes, #tab-expenses) > .grid {
+    grid-template-columns: minmax(0,1fr);
+    gap: var(--space-grid);
+  }
+  :is(#tab-incomes, #tab-expenses) > .grid > .bg-dark-card {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
   .vf-card:not(.vf-open) form {
     display: none;
   }
@@ -3378,7 +3406,7 @@ html body #backupBox .sb-item:hover {
   #tab-history div:has(> #histSearch),
   #tab-history div:has(> #histTypeFilter) {
     display: grid !important;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
     width: 100%;
   }
@@ -3386,14 +3414,12 @@ html body #backupBox .sb-item:hover {
     grid-column: 1/-1;
     width: 100%;
   }
-  #tab-history :is(#histTypeFilter, #histCatFilter) {
+  #tab-history :is(#histTypeFilter, #histCatFilter, #histTagFilter) {
+    min-width: 0;
     width: 100%;
   }
 }
-#tab-history > .bg-dark-card > div:first-child {
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
+
 #tab-history #histSearch {
   min-width: 0;
 }
@@ -3701,7 +3727,6 @@ html body #backupBox .sb-ver {
   margin: 0 !important;
 }
 :is(#incomeForm, #expenseForm) > div:has(:is(#incAmount, #expAmount)) {
-  order: -2;
   padding: 10px 14px;
   border-radius: var(--nx-control);
   text-align: center;
@@ -3728,11 +3753,33 @@ html body :is(#incAmount, #expAmount) {
   letter-spacing: -0.02em;
   padding: 0.2rem 0 !important;
 }
-:is(#incomeForm, #expenseForm) > div:has(:is(#incDesc, #expDesc)) {
-  order: -1;
+@media (max-width: 1023px) {
+  #expenseForm .grid {
+    grid-template-columns: 1fr !important;
+  }
 }
-#expenseForm .grid {
-  grid-template-columns: 1fr !important;
+@media (min-width: 1024px) {
+  :is(#incomeForm, #expenseForm),
+  #expenseForm > .grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    align-items: end;
+  }
+  :is(#incomeForm, #expenseForm) > :not(:has(:is(#incAmount, #expAmount, #incDate, #expDate))),
+  #expenseForm .grid > :has(#expCategory) {
+    grid-column: 1 / -1;
+  }
+  :is(#incomeForm, #expenseForm) div {
+    min-width: 0;
+  }
+  :is(#incomeForm, #expenseForm) > div:has(:is(#incAmount, #expAmount)) {
+    padding: 3px 6px;
+  }
+  :is(#incomeForm, #expenseForm) :is(input, select) {
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 :is(#incomeForm, #expenseForm) label {
   font-size: 0.7rem;
@@ -3840,9 +3887,22 @@ html body :is(#incAmount, #expAmount) {
   background: rgb(var(--g5) / 0.2);
 }
 #tab-history > .bg-dark-card > div:first-child {
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 0.9rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-grid);
+  margin-bottom: var(--space-grid);
+}
+@media (min-width: 1280px) {
+  #tab-history > .bg-dark-card > div:first-child {
+    flex-direction: row;
+    align-items: center;
+  }
+  #tab-history > .bg-dark-card h3 {
+    flex: none;
+  }
+  #tab-history .flex.flex-wrap.w-full {
+    flex: 1;
+  }
 }
 #tab-history .flex.flex-wrap.w-full {
   display: flex !important;
@@ -4041,7 +4101,7 @@ html body .nb-bar {
   color: #fff;
 }
 html body .nb-card {
-  padding: 1.3rem !important;
+  padding: var(--space-panel) !important;
 }
 html body .nb-tbl {
   border-collapse: separate !important;
@@ -4321,7 +4381,6 @@ html body .ac-hero .ac-hero-chips .dn * {
   background: rgba(255, 69, 58, 0.4);
 }
 html body #accBody .ac-tile {
-  padding:clamp(12px,3vw,18px);
   background: linear-gradient(180deg, rgb(var(--c-card)), rgb(var(--c-card) / 0.75));
 }
 html body #accBody .ac-tile .ac-ico {
@@ -4355,7 +4414,7 @@ html body #accBody .ac-tile .ac-big {
   text-align: right;
 }
 html body :is(#accBody) .ac-panel {
-  padding: 1.25rem 1.4rem;
+  padding: var(--space-panel);
 }
 html body :is(#accBody) .ac-head {
   padding-left: 0;
@@ -4381,7 +4440,7 @@ html body :is(#accBody) .ac-h {
   letter-spacing: -0.01em;
 }
 html body #accBody .ac-chart {
-  height: clamp(180px, 15vw, 220px);
+  height: clamp(150px, 20vh, 210px);
 }
 html body #accBody .ac-lg {
   position: relative;
@@ -4398,7 +4457,7 @@ html body #accBody .ac-lg::after {
   background: linear-gradient(90deg, var(--c) var(--w), rgb(var(--c-border)) 0);
 }
 html body #accBody .ac-cards {
-  gap: 1rem;
+  gap: var(--space-grid);
 }
 html body #accBody .ac-card {
   border: 1px solid rgb(var(--c-border));

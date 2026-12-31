@@ -9,54 +9,48 @@ body.ffd-on .cf-page-head,
 }
 #ffD {
   order: -10 !important;
-}
-#ffD {
+  margin-top: 0 !important;
   display: flex;
   flex-direction: column;
   gap: var(--space-grid);
   container: dashboard / inline-size;
 }
-@media (min-width: 768px) {
-  body.ffd-on div:has(> div > #pageTitle) {
-    display: none !important;
-  }
-}
-#ffD .gr {
+#nxHomeHead .gr {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
 }
-#ffD .gr h2 {
+#nxHomeHead .gr h2 {
   font-size: clamp(1.4rem, 2.4vw, 1.9rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
-#ffD .gr p {
+#nxHomeHead .gr p {
   font-size: 0.9rem;
   opacity: 0.55;
 }
-#ffD .sr {
+#nxHomeHead .sr {
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  height: 3rem;
+  height: 36px;
   padding: 0 1rem;
   border-radius: 1rem;
   background: rgb(var(--c-card));
   border: 1px solid rgb(var(--c-border));
   color: rgb(var(--c-text) / 0.55);
-  font-size: 0.9rem;
+  font-size: 0.84rem;
   cursor: text;
   width: 100%;
   text-align: left;
 }
-#ffD .sr svg {
+#nxHomeHead .sr svg {
   width: 1.1rem;
   height: 1.1rem;
   flex: none;
 }
-#ffD .sr kbd {
+#nxHomeHead .sr kbd {
   margin-left: auto;
   font: 600 0.7rem inherit;
   opacity: 0.6;
@@ -143,7 +137,7 @@ body.ffd-on .cf-page-head,
   margin-top: 0.55rem;
 }
 #ffD .bal b {
-  font-size: clamp(1.55rem, 2.35vw, 2.1rem);
+  font-size: clamp(1.46rem, 2.05vw, 1.88rem);
   font-weight: 800;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
@@ -416,10 +410,10 @@ body.ffd-on .cf-page-head,
   font-size: 0.85rem;
 }
 @media (max-width: 560px) {
-  #ffD .sr kbd {
+  #nxHomeHead .sr kbd {
     display: none;
   }
-  #ffD .sr {
+  #nxHomeHead .sr {
     font-size: 0.82rem;
     white-space: nowrap;
     overflow: hidden;

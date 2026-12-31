@@ -132,6 +132,11 @@ html:root #nb-pig2 .pg-hero .pg-new {
 .ac-cards {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important;
 }
+@media (min-width: 1024px) {
+  .ac-cards:has(> .ac-card:nth-child(3)) {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
+  }
+}
 .ac-card {
   position: relative;
   overflow: hidden;
