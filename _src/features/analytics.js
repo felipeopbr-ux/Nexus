@@ -547,15 +547,17 @@
     if (v === 'ov') {
       var H = hl(o, agg(r.s - r.l, r.s - 1), r);
       h =
+        '<div class="an-overview">' +
         hero(o, agg(r.s - r.l, r.s - 1), r) +
         tiles(o, r) +
+        '</div>' +
         (H.length
-          ? '<div class="an-c"><h3>Destaques</h3><div class="sb">O que mudou em ' +
+          ? '<div class="an-c an-highlights"><h3>Destaques</h3><div class="sb">O que mudou em ' +
             LB[S.p].toLowerCase() +
             '</div>' +
             H.map(function (x) {
               return (
-                '<div class="an-r" style="grid-template-columns:auto 1fr;gap:.8rem;align-items:center;padding:.7rem .9rem;border:0;border-radius:.9rem;background:rgb(var(--c-text)/.04);margin-bottom:.45rem"><i style="width:.55rem;height:.55rem;border-radius:50%;margin-top:0;background:' +
+                '<div class="an-r"><i style="width:.55rem;height:.55rem;border-radius:50%;margin-top:0;background:' +
                 (x[1] === 'bad'
                   ? 'var(--chart-out)'
                   : x[1] === 'good'
@@ -736,7 +738,7 @@
             })
             .join('') +
           '</div>') +
-      '</div><div id="ffAnBody" style="display:flex;flex-direction:column;gap:1rem;min-width:0"></div><div class="an-tip" id="anTip"></div>';
+      '</div><div id="ffAnBody"></div><div class="an-tip" id="anTip"></div>';
     for (const button of el.querySelectorAll('.an-bar button'))
       button.setAttribute('aria-pressed', String(button.classList.contains('on')));
     var nb = $('nb-analysis');

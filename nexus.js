@@ -154,7 +154,21 @@
 
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  let pending, frame;
+  function tilt() {
+    frame = 0;
+    if (!pending || !pending.card.isConnected) return;
+    const { card, x, y } = pending;
+    pending = null;
+    const box = card.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const dx = (x - box.left) / box.width - 0.5;
+    const dy = (y - box.top) / box.height - 0.5;
+    card.style.setProperty('--pitch', (-dy * 7).toFixed(2) + 'deg');
+    card.style.setProperty('--yaw', (dx * 9).toFixed(2) + 'deg');
+  }
   function reset(card) {
+    if (pending?.card === card) pending = null;
     card.style.removeProperty('--pitch');
     card.style.removeProperty('--yaw');
   }
@@ -169,9 +183,8 @@
         return;
       const card = event.target.closest('.nx-bank');
       if (!card) return;
-      const box = card.getBoundingClientRect();
-      card.style.setProperty('--pitch', (0.5 - (event.clientY - box.top) / box.height) * 9 + 'deg');
-      card.style.setProperty('--yaw', ((event.clientX - box.left) / box.width - 0.5) * 8 + 'deg');
+      pending = { card, x: event.clientX, y: event.clientY };
+      if (!frame) frame = requestAnimationFrame(tilt);
     },
     { passive: true }
   );

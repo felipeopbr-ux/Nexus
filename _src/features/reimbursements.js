@@ -325,9 +325,10 @@
     if (!box || !d.length) return;
     box.insertAdjacentHTML(
       'afterbegin',
-      '<div class="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4 space-y-2"><div class="text-sm font-bold text-amber-400">⚠ ' +
+      '<details class="nx-duplicates"><summary>' +
         d.length +
-        ' possível(is) duplicado(s)</div>' +
+        (d.length === 1 ? ' possível duplicado' : ' possíveis duplicados') +
+        '</summary><div tabindex="0" aria-label="Revisar possíveis duplicados">' +
         d
           .map(function (t) {
             return (
@@ -341,9 +342,9 @@
             );
           })
           .join('') +
-        '<button class="' +
+        '</div><button class="' +
         B +
-        '" onclick="ffDupRemove()">Remover duplicados</button></div>'
+        '" onclick="ffDupRemove()">Remover duplicados</button></details>'
     );
   }
   function install() {
@@ -361,6 +362,10 @@
       'beforeend',
       '<section id="tab-reimb" class="tab-content hidden space-y-6"><div id="nb-reimb" class="space-y-4"></div></section>'
     );
+    window.addEventListener('nexus:refresh-view', ({ detail }) => {
+      if (detail === 'tab-reimb') draw();
+      if (detail === 'tab-obs') dupCard();
+    });
     var sw = window.switchTab;
     window.switchTab = function (id) {
       sw.apply(this, arguments);

@@ -97,7 +97,9 @@
   window.ffNwSplit = function (el) {
     var first = el.firstElementChild;
     if (!first || el.querySelector('.ff-sub')) return;
-    first.insertAdjacentHTML('afterend', bar(NW, get('ff_nw_view', 'res'), 'ffNwView'));
+    first
+      .querySelector('.ac-hero')
+      .insertAdjacentHTML('beforeend', bar(NW, get('ff_nw_view', 'res'), 'ffNwView'));
     nwApply(el);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPig);

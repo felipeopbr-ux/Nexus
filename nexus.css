@@ -374,56 +374,45 @@ html body #txEditModal.nx-sheet .nx-actions {
     display: none;
   }
 }
-@media (pointer: coarse) and (orientation: landscape) and (min-width: 768px) and (max-height: 500px) {
-  html body #bottomNav {
-    position: fixed !important;
-    display: grid !important;
-    grid-template-columns: repeat(5, 1fr);
-    left: var(--nx-left);
-    right: var(--nx-right);
-    bottom: 0;
-    align-items: center;
-    z-index: 35;
-    background: rgb(var(--c-card));
-    border-top: 1px solid rgb(var(--c-border));
-    padding: 2px 12px var(--nx-bottom) !important;
-    margin: 0 !important;
-  }
-  html body #bottomNav .bn-btn {
-    font-size: 12px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    color: rgb(var(--c-text));
-  }
-  #bottomNav .bn-btn.on {
-    background: rgb(var(--g5) / 0.14);
-    border-radius: 12px;
-  }
-  html body #bottomNav .bn-add {
-    background: rgb(var(--g5));
-    color: var(--mint-ink, #fff);
-    border-radius: 50%;
-    width: 44px;
-    height: 44px;
-    margin: 0;
-  }
-  html body main {
-    padding-bottom: calc(64px + var(--nx-bottom)) !important;
-  }
-  html body #nxSync {
-    bottom: calc(56px + var(--nx-bottom));
-  }
+.nx-quick-wide {
+  display: none;
 }
 @media (pointer: coarse) and (orientation: landscape) and (min-width: 768px) and (max-height: 500px) {
-  html:root body #nxSync#nxSync {
-    bottom: calc(54px + var(--nx-bottom)) !important;
+  html:root body #bottomNav#bottomNav,
+  #ffD .nx-tools {
+    display: none !important;
   }
-  html:root body #bottomNav#bottomNav {
-    background: rgb(var(--c-card)) !important;
-    backdrop-filter: none !important;
+  #ffTop .nx-quick-wide {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--mint-ink);
+    background: var(--brand);
+    border-radius: 50%;
+    font-size: 24px;
+    line-height: 1;
+  }
+  html:root body main {
+    padding-top: 10px !important;
+    padding-bottom: calc(16px + var(--nx-bottom)) !important;
+  }
+  html:root body #nxSync#nxSync {
+    bottom: calc(8px + var(--nx-bottom)) !important;
+  }
+  html:root body .cf-page-head {
+    margin-bottom: 10px !important;
+    padding-bottom: 0 !important;
+  }
+  html:root body #pageSubtitle {
+    display: none;
+  }
+  html body #ffFilterRow {
+    width: fit-content;
+    margin-inline: auto;
+  }
+  #ffD .gr {
+    grid-column: 1/-1;
   }
 }
 html body #toast {
@@ -843,7 +832,7 @@ html body #ffD .ba button:hover {
   border-radius: inherit;
   transform-style: preserve-3d;
   transform: rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)) rotateX(var(--turn, 0deg));
-  transition: transform 320ms cubic-bezier(0.4, 0, 0.6, 1);
+  transition: transform 280ms cubic-bezier(0.38, 0.04, 0.62, 0.96);
 }
 #ffD .nx-bank[aria-pressed='true'] {
   --turn: 180deg;
@@ -967,11 +956,11 @@ html body #ffD .ba button:hover {
 }
 @media (prefers-reduced-motion: no-preference) {
   #ffD .nx-bank {
-    animation: nxDeal 290ms calc(var(--order) * 45ms) backwards;
+    animation: nxDeal 225ms calc(var(--order) * 32ms) backwards;
     transition: scale 150ms;
   }
   #ffD .nx-bank:active {
-    scale: 0.97;
+    scale: 0.982;
   }
   #ffD .nx-bank:is(:hover, :focus-visible) .nx-face::after {
     transform: translateX(110%);
@@ -980,7 +969,7 @@ html body #ffD .ba button:hover {
   @keyframes nxDeal {
     from {
       opacity: 0;
-      transform: translateY(15px) rotate(-1.5deg);
+      transform: perspective(700px) translateY(9px) rotateX(-7deg);
     }
   }
 }
@@ -1006,7 +995,7 @@ html body #ffD .ba button:hover {
   display: flex;
 }
 #ffD .nx-face {
-  transition: visibility 0s 160ms;
+  transition: visibility 0s 140ms;
 }
 #ffD .nx-face[aria-hidden='true'] {
   visibility: hidden;
@@ -1292,6 +1281,17 @@ html body #ffD .nx-annual {
     border: var(--nx-edge) !important;
     box-shadow: var(--nx-depth) !important;
   }
+  @media (max-width: 650px) {
+    .fx-stack .ac-tiles .ac-tile {
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: none !important;
+    }
+    .fx-stack .ac-tiles .ac-tile + .ac-tile {
+      border-top: var(--nx-edge) !important;
+    }
+  }
   .ac-panel,
   .ac-tile,
   .pg-empty,
@@ -1317,9 +1317,8 @@ html body #ffD .nx-annual {
     pointer-events: none;
   }
   .an-g3 > .ex-k {
-    background: var(--surface) !important;
-    border: var(--nx-edge) !important;
-    padding: var(--space-panel) !important;
+    border: none !important;
+    box-shadow: none !important;
   }
   #ffTop nav button.on {
     color: var(--brand) !important;
@@ -1333,7 +1332,7 @@ html body #ffD .nx-annual {
     border: 1px solid rgb(var(--g5) / 0.24) !important;
     color: var(--brand) !important;
     min-height: 44px;
-    padding: 8px 15px;
+    padding: 8px 12px;
     border-radius: var(--nx-control) !important;
   }
   :is(#accBody, .nb) .ac-tile .ac-ico {
@@ -1360,8 +1359,9 @@ html body #ffD .nx-annual {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  main :is(.ac-tile, .ex-k, .vs-s, .ac-panel, .pg-hero, .an-h, .vs-hero) {
-    animation: nxLift 240ms var(--nx-spring) backwards;
+  main :is(.ac-tile, .ex-k, .vs-s, .ac-panel, .pg-hero, .an-h, .vs-hero, .hx-editor),
+  main :is(.pg-ch, .ffhc, .nx-duplicates, .nx-comparison)[open] > :not(summary) {
+    animation: nxLift 210ms var(--nx-spring) backwards;
   }
   main :is(.ac-tile, .vs-s, .ex-k):nth-child(2) {
     animation-delay: 40ms;

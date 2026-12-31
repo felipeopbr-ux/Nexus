@@ -441,3 +441,115 @@ for (const engine of ['chromium', 'webkit'])
     }
     assert.deepEqual(errors, []);
   });
+
+test('Retomada de sessão, dois aparelhos e conflito de versões', async (t) => {
+  const server = http.createServer(serve);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const site = 'http://127.0.0.1:' + server.address().port + '/';
+  const chrome = await pw.chromium.launch({ channel: 'chrome' });
+  t.after(() => chrome.close());
+  const webkit = await pw.webkit.launch();
+  t.after(() => webkit.close());
+  let row = {
+    atualizado_em: '2026-01-01T00:00:00Z',
+    conteudo: {
+      settings: { name: 'Teste' },
+      transactions: [],
+      accounts: [],
+      piggyLogs: [],
+      piggybanks: [
+        { id: 'g', name: 'Reserva', amount: 40, target: 100 },
+        { id: 'free', name: 'Livre', amount: 35, target: 0 },
+        { id: 'done', name: 'Concluído', amount: 30, target: 20 }
+      ]
+    }
+  };
+  let writes = 0,
+    logins = 0;
+  async function device(browser, width) {
+    const context = await browser.newContext({ viewport: { width, height: 820 }, hasTouch: width < 600 });
+    context.setDefaultTimeout(5000);
+    await context.route('**/*', async (route) => {
+      const request = route.request(),
+        url = new URL(request.url());
+      if (request.url().startsWith(site)) return route.continue();
+      if (url.pathname === '/auth/v1/token') {
+        logins++;
+        return route.fulfill({
+          json: {
+            access_token: 'mock',
+            refresh_token: 'mock',
+            expires_in: 3600,
+            token_type: 'bearer',
+            user: { id: 'demo', email: 'demo@example.invalid' }
+          }
+        });
+      }
+      if (url.pathname !== '/rest/v1/dados') return route.abort();
+      if (request.method() === 'GET') return route.fulfill({ json: [row] });
+      assert.equal(request.method(), 'PATCH');
+      if (url.searchParams.get('atualizado_em') !== 'eq.' + row.atualizado_em)
+        return route.fulfill({ json: [] });
+      row = request.postDataJSON();
+      writes++;
+      return route.fulfill({ json: [{ atualizado_em: row.atualizado_em }] });
+    });
+    return context;
+  }
+  async function open(context, login) {
+    const p = await context.newPage();
+    await p.goto(site);
+    if (login) {
+      await p.fill('#nvEmail', 'demo@example.invalid');
+      await p.fill('#nvPass', 'test-only');
+      await p.press('#nvPass', 'Enter');
+    }
+    await p.waitForFunction(() => window.nexusReady);
+    return p;
+  }
+  const edit = (p, name) =>
+    p.evaluate((name) => {
+      appState.piggybanks[0].name = name;
+      saveData();
+    }, name);
+  const desktop = await device(chrome, 1366);
+  const mobile = await device(webkit, 390);
+  const a = await open(desktop, true);
+  const first = await open(mobile, true);
+  await first.close();
+  const b = await open(mobile, false);
+  assert.equal(logins, 2);
+  assert.equal(await b.locator('.nx-dial strong').innerText(), '50%');
+  assert.match(await b.locator('.nx-saved b').innerText(), /105,00/);
+  await b.click('.nx-open-goals');
+  assert.match(await b.locator('.pg-hero .s').innerText(), /50%/);
+  assert.equal(await b.locator('.pg-card').nth(1).locator('.pg-chip').count(), 0);
+  await b.evaluate(() => switchTab('dashboard'));
+  await edit(a, 'Viagem');
+  await a.waitForFunction(() => !__nvInfo().dirty);
+  await b.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await b.waitForFunction(() => document.querySelector('.nx-goal-title strong')?.textContent === 'Viagem');
+  await b.setViewportSize({ width: 844, height: 390 });
+  await b.evaluate(() => switchTab('accounts'));
+  await b.waitForSelector('.ac-hero');
+  assert.ok(await b.locator('#ffTop .nx-quick-wide').isVisible());
+  assert.ok(await b.locator('#bottomNav').isHidden());
+  await b.click('#ffTop .nx-quick-wide');
+  await b.waitForSelector('#txEditModal');
+  await b.keyboard.press('Escape');
+  assert.ok(await b.evaluate(() => document.querySelector('main').scrollWidth <= innerWidth + 1));
+  await mobile.setOffline(true);
+  await edit(b, 'Edição sem rede');
+  await b.waitForFunction(() => document.querySelector('#nxSync').dataset.kind === 'err');
+  await edit(a, 'Versão do computador');
+  await a.waitForFunction(() => !__nvInfo().dirty);
+  await mobile.setOffline(false);
+  await b.waitForSelector('#nxStay');
+  assert.equal(writes, 2);
+  assert.equal(row.conteudo.piggybanks[0].name, 'Versão do computador');
+  assert.equal(await b.evaluate(() => appState.piggybanks[0].name), 'Edição sem rede');
+  await b.click('#nxFetch');
+  await b.waitForFunction(() => !__nvInfo().dirty);
+  assert.equal(await b.evaluate(() => appState.piggybanks[0].name), 'Versão do computador');
+});

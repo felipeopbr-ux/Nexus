@@ -30,7 +30,7 @@
               ? ['Começando', '']
               : ['Em andamento', ''];
       if (p >= 100) c.classList.add('done');
-      if (tp) {
+      if (tp && i) {
         var s = document.createElement('span');
         s.className = 'pg-chip ' + t[1];
         s.textContent = t[0];
@@ -54,10 +54,10 @@
           miss = L.reduce(function (s, x) {
             return s + Math.max(0, N(x.target) - N(x.amount));
           }, 0),
-          d = document.createElement('div');
+          d = document.createElement('details');
         d.className = 'pg-ch';
         d.innerHTML =
-          '<span>Maior: <b>' +
+          '<summary>Destaques dos cofrinhos</summary><div><span>Maior saldo · <b>' +
           E(big.name) +
           '</b></span>' +
           (near
@@ -67,7 +67,8 @@
               Math.round((N(near.amount) / N(near.target)) * 100) +
               '%)</span>'
             : '') +
-          (miss > 0 ? '<span>Falta no total: <b class="acc-val">' + $$(miss) + '</b></span>' : '');
+          (miss > 0 ? '<span>Falta no total: <b class="acc-val">' + $$(miss) + '</b></span>' : '') +
+          '</div>';
         h.appendChild(d);
       }
     }
@@ -77,25 +78,27 @@
     if (!h || h.querySelector('.ffhc') || typeof appState === 'undefined') return;
     var A = appState.accounts || [];
     if (!A.length) return;
-    var d = document.createElement('div');
+    const d = document.createElement('details');
     d.className = 'ffhc';
-    d.innerHTML = A.slice()
-      .sort(function (a, b) {
-        return N(accBalance(b)) - N(accBalance(a));
-      })
-      .slice(0, 5)
-      .map(function (a) {
-        return (
-          '<span style="--c:' +
-          E(a.color || '#888') +
-          '"><i></i>' +
-          E(a.name) +
-          ' <small class="acc-val">' +
-          $$(N(accBalance(a))) +
-          '</small></span>'
-        );
-      })
-      .join('');
+    const top = A.map((account) => ({ account, balance: N(accBalance(account)) }))
+      .sort((a, b) => b.balance - a.balance)
+      .slice(0, 5);
+    d.innerHTML =
+      '<summary>' +
+      (A.length > 5 ? '5 maiores saldos' : 'Saldos por conta') +
+      '</summary>' +
+      top
+        .map(
+          ({ account, balance }) =>
+            '<div><i style="--c:' +
+            (/^#[0-9a-f]{6}$/i.test(account.color) ? account.color : 'var(--brand)') +
+            '"></i><span>' +
+            E(account.name) +
+            '</span><b class="acc-val">' +
+            $$(balance) +
+            '</b></div>'
+        )
+        .join('');
     h.appendChild(d);
   }
   var q = 0;

@@ -11,9 +11,12 @@ function getFilteredTransactions() {
 }
 function savingsOverview(goals) {
   const totalPiggy = goals.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-  const target = goals.reduce((sum, p) => sum + (Number(p.target) || 0), 0);
-  const goalsPct = target > 0 ? Math.min(100, Math.round((totalPiggy / target) * 100)) : 0;
-  return { totalPiggy, target, goalsPct };
+  // Mesma regra da guia Cofrinhos. Uma meta concluída não completa outra.
+  const withTarget = goals.filter((p) => Number(p.target) > 0);
+  const target = withTarget.reduce((sum, p) => sum + Number(p.target), 0);
+  const funded = withTarget.reduce((sum, p) => sum + Math.min(Number(p.amount) || 0, Number(p.target)), 0);
+  const progress = target > 0 ? (funded / target) * 100 : 0;
+  return { totalPiggy, target, funded, progress, goalsPct: Math.round(progress) };
 }
 function updateDashboard() {
   try {

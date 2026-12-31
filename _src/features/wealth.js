@@ -554,8 +554,8 @@
       '</b></td><td></td></tr></tfoot></table></div>'
     );
   }
-  function renderNW(el) {
-    take();
+  function renderNW(el, fromCloud = false) {
+    if (!fromCloud) take();
     var f = D(),
       t = totals(),
       pts = series(RNG),
@@ -684,13 +684,7 @@
       (t.p > 0 ? chip('', 'fa-scale-unbalanced', 'Dívidas ' + dr.toFixed(0) + '% dos ativos') : '');
     var head =
       '<div class="fx-stack">' +
-      hero(
-        'Patrimônio líquido',
-        M(t.l),
-        'Ativos ' + M(t.a) + ' · Passivos ' + M(t.p),
-        chips,
-        hb('fa-chart-line', 'Resumo', "ffNwView('res')") + hb('fa-house', 'Bens e dívidas', "ffNwView('bd')")
-      ) +
+      hero('Patrimônio líquido', M(t.l), 'Ativos ' + M(t.a) + ' · Passivos ' + M(t.p), chips, '') +
       '<div class="ac-tiles">' +
       tile('fa-arrow-trend-up', 'Ativos', M(t.a), 'Contas, cofrinhos, cripto e bens') +
       tile(
@@ -1283,7 +1277,7 @@
       if (CUR === 'fxcr' && $('fxChBody')) drawChart();
     }, 250);
   });
-  function renderCR(el) {
+  function renderCR(el, fromCloud = false) {
     var f = D(),
       all = pos(),
       ps = all.filter(function (p) {
@@ -1540,15 +1534,18 @@
       form +
       pnl('Últimas operações', 'As 15 mais recentes', opsT);
     drawChart();
-    fixRates();
+    if (!fromCloud) fixRates();
   }
   var RENDER = { fxnw: renderNW, fxcr: renderCR },
     CUR = null;
-  function draw(id) {
+  window.addEventListener('nexus:refresh-view', ({ detail }) => {
+    if (CUR && detail === 'tab-' + CUR) draw(CUR, true);
+  });
+  function draw(id, fromCloud = false) {
     var el = $('nb-' + id);
     if (!el) return;
     try {
-      RENDER[id](el);
+      RENDER[id](el, fromCloud);
     } catch (e) {
       console.error(e);
       el.innerHTML = '<div class="nb-card nb-mut">Não consegui montar esta aba.</div>';

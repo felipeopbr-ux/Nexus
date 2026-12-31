@@ -194,7 +194,5 @@ body.ff-off #ffOff {
   .vs-strip > *:nth-child(n + 2) {
     display: none !important;
   }
-  .vs-strip {
-    grid-template-columns: 1fr !important;
-  }
+
 }

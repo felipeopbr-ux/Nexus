@@ -109,8 +109,9 @@ n><button aria-label="Excluir" onclick="deleteTransaction('${t.id}')" class="tex
 `;tbody.appendChild(tr)})};function getFilteredTransactions(){const m=document.getElementById("filterMonth").value;const y=document.getElementById("filterYear").
 value;return appState.transactions.filter(t=>{if(!t.date)return true;const d=new Date(t.date+"T00:00:00");const matchYear=d.getFullYear().toString()===y.toString();
 const matchMonth=m==="all"||d.getMonth().toString()===m.toString();return matchYear&&matchMonth})}function savingsOverview(goals){const totalPiggy=goals.reduce(
-(sum,p)=>sum+(Number(p.amount)||0),0);const target=goals.reduce((sum,p)=>sum+(Number(p.target)||0),0);const goalsPct=target>0?Math.min(100,Math.round(totalPiggy/
-target*100)):0;return{totalPiggy,target,goalsPct}}function updateDashboard(){try{renderIncomesTable();renderExpensesTable();renderHistoryTable()}catch(_){}const filtered=getFilteredTransactions();
+(sum,p)=>sum+(Number(p.amount)||0),0);const withTarget=goals.filter(p=>Number(p.target)>0);const target=withTarget.reduce((sum,p)=>sum+Number(p.target),0);const funded=withTarget.
+reduce((sum,p)=>sum+Math.min(Number(p.amount)||0,Number(p.target)),0);const progress=target>0?funded/target*100:0;return{totalPiggy,target,funded,progress,goalsPct:Math.
+round(progress)}}function updateDashboard(){try{renderIncomesTable();renderExpensesTable();renderHistoryTable()}catch(_){}const filtered=getFilteredTransactions();
 const periodIncome=filtered.filter(t=>t.type==="income").reduce((a,b)=>a+b.amount,0);const periodExpense=filtered.filter(t=>t.type==="expense").reduce((a,b)=>a+
 b.amount,0);const{totalPiggy,goalsPct}=savingsOverview(appState.piggybanks);const periodLiquidBalance=periodIncome-periodExpense;const selectedMonth=document.getElementById(
 "filterMonth").value;const selectedYear=Number(document.getElementById("filterYear").value);const currentYear=new Date().getFullYear();const periodPiggy=selectedYear===

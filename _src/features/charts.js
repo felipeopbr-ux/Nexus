@@ -687,7 +687,7 @@ ${tile('fa-arrow-up', 'Gastos', `<span class="ac-neg">−${money(pe)}</span>`, e
             s = st[i],
             share = posSum > 0 ? (Math.max(0, b) / posSum) * 100 : 0;
           return `<div class="ac-card ${i === sel ? 'sel' : ''}" style="--ac:${esc(a.color)}" onclick="accSelect('${esc(a.id)}')">
-<div class="ac-top"><div class="ac-who">${logoHTML(a, 44)}<div style="min-width:0"><div class="ac-name">${esc(a.name)}</div><div class="ac-meta">${s.last ? 'Último lançamento ' + formatDate(s.last) : 'Sem lançamentos'}</div></div></div>
+<div class="ac-top"><div class="ac-who">${logoHTML(a, 44)}<div style="min-width:0"><div class="ac-name"><button type="button" aria-pressed="${i === sel}" aria-label="Ver extrato de ${esc(a.name)}">${esc(a.name)}</button></div><div class="ac-meta">${s.last ? 'Último lançamento ' + formatDate(s.last) : 'Sem lançamentos'}</div></div></div>
 <div class="ac-acts" onclick="event.stopPropagation()"><button class="ac-ib" aria-label="Editar conta" title="Editar nome e cor" onclick="editAccountMeta(${i})"><i class="fa-solid fa-pen"></i></button><button class="ac-ib" aria-label="Trocar logo" title="Trocar logo" onclick="pickLogo(${i})"><i class="fa-solid fa-image"></i></button>${a.logo ? `<button class="ac-ib" aria-label="Remover logo" title="Remover logo" onclick="rmLogo(${i})"><i class="fa-solid fa-eraser"></i></button>` : ''}<button class="ac-ib" aria-label="Ajustar saldo" title="Ajustar saldo" onclick="adjustAccount(${i})"><i class="fa-solid fa-sliders"></i></button><button class="ac-ib d" aria-label="Excluir conta" title="Excluir conta" onclick="delAccount(${i})"><i class="fa-solid fa-trash"></i></button></div></div>
 <div class="ac-bl">Saldo atual</div><div class="ac-bal acc-val ${b < 0 ? 'ac-neg' : ''}">${signed(b)}</div>
 <div class="ac-share"><i style="width:${share.toFixed(1)}%"></i></div>
@@ -766,8 +766,10 @@ ${A.length < 1 || A.length + PG.length < 2 ? '<div class="ac-empty">Cadastre ao 
 </div>`;
     const sec = (t, d) => `<div class="ac-sec"><h3>${t}</h3><span>${d}</span></div>`;
     el.innerHTML =
+      '<div class="fx-stack">' +
       hero +
       tiles +
+      '</div>' +
       (A.length ? charts : '') +
       (A.length
         ? sec('Contas', A.length + (A.length === 1 ? ' conta' : ' contas') + ' · toque para ver o extrato')
@@ -776,6 +778,15 @@ ${A.length < 1 || A.length + PG.length < 2 ? '<div class="ac-empty">Cadastre ao 
       detail +
       orphanCard +
       forms;
+    el.querySelectorAll('.ac-name button').forEach((button, index) => {
+      button.onclick = (event) => {
+        event.stopPropagation();
+        window.accSelect(A[index].id);
+        const target = el.querySelector('.ac-switch .on');
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: 'center', inline: 'nearest' });
+      };
+    });
     const pts = evoPts();
     const lc = $('acLine');
     if (lc) {

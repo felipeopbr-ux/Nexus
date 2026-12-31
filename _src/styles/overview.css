@@ -231,3 +231,27 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+
+@container dashboard (width < 680px) {
+  #ffD .r1 {
+    gap: 12px;
+  }
+  #ffD .nx-accounts,
+  #ffD .nx-savings {
+    gap: 10px;
+  }
+  #ffD .gr {
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 12px;
+  }
+  #ffD .gr h2 {
+    overflow-wrap: anywhere;
+  }
+  #ffD .nx-wallet .nx-logo > * {
+    width: 28px !important;
+    height: 28px !important;
+  }
+}

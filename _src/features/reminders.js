@@ -239,6 +239,9 @@
       }
       draw();
     };
+    window.addEventListener('nexus:refresh-view', ({ detail }) => {
+      if (detail === 'tab-obs') draw();
+    });
     var et = window.editTransaction;
     window.editTransaction = function (id) {
       et.apply(this, arguments);

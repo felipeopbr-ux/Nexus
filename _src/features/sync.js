@@ -260,6 +260,7 @@
       'tab-settings': renderSettings
     };
     refresh[current]?.();
+    window.dispatchEvent(new CustomEvent('nexus:refresh-view', { detail: current }));
     window.dispatchEvent(new Event('resize'));
     base = JSON.stringify(appState);
     lastOk = Date.now();
@@ -349,9 +350,22 @@
     $('nxFetch').onclick = () => reconcile(true, true);
   }
   function editing() {
+    // Um rascunho pode continuar aberto depois que o teclado do celular fecha.
+    const drafts = document.querySelectorAll(
+      'main > .tab-content:not(.hidden) :is(#obsTxt,#rbVal,#incDesc,#expDesc,#incAmount,#expAmount)'
+    );
+    if ([...drafts].some((field) => field.value.trim() && field.value !== field.defaultValue)) return true;
     return (
-      !!document.querySelector('#nvOv,#txEditModal,dialog[open],[role=dialog]:not(.hidden)') ||
-      document.activeElement?.matches('input,textarea,select,[contenteditable=true]')
+      [
+        ...document.querySelectorAll(
+          '#nvOv,#txEditModal,dialog[open],[role=dialog],.fixed.inset-0:not(.hidden)'
+        )
+      ].some(
+        (modal) =>
+          modal.getClientRects().length &&
+          getComputedStyle(modal).visibility !== 'hidden' &&
+          !modal.matches('#sidebarOverlay, #sidebar, [aria-hidden=true]')
+      ) || document.activeElement?.matches('input,textarea,select,[contenteditable=true]')
     );
   }
   async function reconcile(manual = false, discard = false) {
@@ -547,7 +561,28 @@
         reconcile(true);
       }, 0)
     );
-    addEventListener('online', () => (meta.dirty ? push() : reconcile()));
+    // Agrupa os eventos de retomada do Safari, inclusive ao restaurar a página.
+    let resumeTimer;
+    function resume() {
+      clearTimeout(resumeTimer);
+      if (!ready || !user || paused || document.hidden || !navigator.onLine) return;
+      resumeTimer = setTimeout(() => {
+        if (document.hidden || paused || !ready) return;
+        if (meta.dirty) push();
+        else reconcile();
+      }, 250);
+    }
+    addEventListener('online', () => {
+      if (meta.dirty) push();
+      else if (!paused) reconcile();
+    });
+    addEventListener('pageshow', (event) => {
+      if (event.persisted) resume();
+    });
+    addEventListener('pagehide', () => {
+      clearTimeout(resumeTimer);
+      if (meta.dirty) push();
+    });
     addEventListener('beforeunload', (e) => {
       if (meta.dirty || writing) {
         e.preventDefault();
@@ -555,8 +590,10 @@
       }
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) push();
-      else if (Date.now() - lastOk > 12000) reconcile();
+      if (document.hidden) {
+        clearTimeout(resumeTimer);
+        push();
+      } else resume();
     });
     setInterval(() => {
       if (
@@ -565,10 +602,10 @@
         !document.hidden &&
         !paused &&
         !meta.dirty &&
-        Date.now() - lastOk >= 55000
+        Date.now() - lastOk >= 30000
       )
         reconcile();
-    }, 60000);
+    }, 15000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

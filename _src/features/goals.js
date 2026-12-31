@@ -151,20 +151,8 @@
     );
   }
   function hero() {
-    var ps = P(),
-      tot = ps.reduce(function (s, p) {
-        return s + N(p.amount);
-      }, 0);
-    var withT = ps.filter(function (p) {
-        return N(p.target) > 0;
-      }),
-      tt = withT.reduce(function (s, p) {
-        return s + N(p.target);
-      }, 0),
-      tc = withT.reduce(function (s, p) {
-        return s + Math.min(N(p.amount), N(p.target));
-      }, 0);
-    var pct = tt > 0 ? (tc / tt) * 100 : 0;
+    const ps = P();
+    const { totalPiggy: tot, target: tt, funded: tc, progress: pct } = savingsOverview(ps);
     return (
       '<div class="pg-hero"><div class="pg-hero-top"><div><small>Total guardado</small><div class="v acc-val">' +
       formatCurr(tot) +

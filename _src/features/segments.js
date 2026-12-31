@@ -12,6 +12,7 @@
     function paint() {
       [].forEach.call(box.children, function (b) {
         b.classList.toggle('on', b.dataset.v === sel.value);
+        b.setAttribute('aria-pressed', String(b.dataset.v === sel.value));
       });
     }
     [].forEach.call(sel.options, function (o) {

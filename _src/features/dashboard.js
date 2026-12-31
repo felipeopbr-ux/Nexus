@@ -90,7 +90,7 @@
           '</button>'
         );
       }).join('') +
-      '</nav><div class="rt"><button class="ib" id="ffTs" aria-label="Buscar">' +
+      '</nav><div class="rt"><button type="button" class="nx-quick-wide" onclick="quickAdd()" aria-label="Novo lançamento">+</button><button class="ib" id="ffTs" aria-label="Buscar">' +
       IC.s +
       '</button><button class="ib nf-bell" id="ffTb" aria-label="Notificações">' +
       IC.b +
@@ -348,7 +348,7 @@
     return d === k ? 'Hoje' : d === ky ? 'Ontem' : d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
   }
   function savingsPanel(goals) {
-    const { totalPiggy, target, goalsPct } = savingsOverview(goals);
+    const { totalPiggy, target, funded, goalsPct } = savingsOverview(goals);
     const highlights = [...goals].sort((a, b) => N(b.amount) - N(a.amount)).slice(0, 3);
     const rows = highlights
       .map((p) => {
@@ -372,7 +372,7 @@
           ${target > 0 ? `<strong class="acc-val">${goalsPct}%</strong>` : '<i class="fa-solid fa-piggy-bank" aria-hidden="true"></i>'}
         </div>
         <div><small>Total guardado</small><b class="acc-val">${$$(totalPiggy)}</b>
-        ${target > 0 ? `<small class="acc-val">Meta de ${$$(target)}</small>` : ''}</div>
+        ${target > 0 ? `<small class="acc-val">Metas · ${$$(funded)} de ${$$(target)}</small>` : ''}</div>
       </div>
       ${rows ? `<ul class="nx-goals">${rows}</ul>` : '<p class="nx-goal-empty">Crie um cofrinho para acompanhar sua primeira meta.</p>'}
       <button type="button" class="nx-open-goals" onclick="switchTab('piggybanks')">${goals.length ? 'Ver cofrinhos' : 'Abrir cofrinhos'} <span aria-hidden="true">→</span></button>

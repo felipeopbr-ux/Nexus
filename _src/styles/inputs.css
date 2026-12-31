@@ -95,21 +95,38 @@ html:root #nb-pig2 .pg-hero .pg-new {
   background: var(--mint-ink, #fff) !important;
   color: rgb(var(--g6)) !important;
 }
-.pg-ch {
+.pg-ch,
+.ffhc {
+  margin-top: 8px;
+  font-size: 0.8rem;
+}
+.pg-ch summary,
+.ffhc summary,
+.nx-duplicates summary {
+  padding: 8px 0;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.pg-ch > div {
   display: flex;
-  gap: 0.55rem;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-top: 0.95rem;
 }
 .pg-ch span {
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 0.38rem 0.75rem;
-  border-radius: 0.7rem;
-  background: color-mix(in srgb, var(--mint-ink, #fff) 18%, transparent);
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #ffffff19;
+  overflow-wrap: anywhere;
 }
-.pg-ch b {
-  font-weight: 800;
+@media (pointer: coarse) {
+  .pg-ch summary,
+  .ffhc summary,
+  .nx-duplicates summary {
+    padding-block: 14px;
+  }
 }
 /* Contas */
 .ac-cards {
@@ -143,32 +160,19 @@ html:root #nb-pig2 .pg-hero .pg-new {
 .ac-share i {
   background: var(--ac) !important;
 }
-.ffhc {
-  display: flex;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-  margin-top: 1rem;
-}
-.ffhc span {
-  display: inline-flex;
+.ffhc > div {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.76rem;
-  font-weight: 700;
-  padding: 0.4rem 0.8rem;
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--mint-ink, #fff) 18%, transparent);
+  gap: 10px;
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+  border-top: var(--nx-edge);
 }
 .ffhc i {
-  width: 0.6rem;
-  height: 0.6rem;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: var(--c);
-  box-shadow: 0 0 0 2px #fff8;
-}
-.ffhc small {
-  opacity: 0.8;
-  font-weight: 600;
 }
 @media (max-width: 560px) {
   .pg-grid,
