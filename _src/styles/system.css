@@ -1,8 +1,8 @@
 /* 1 · TOKENS ------------------------------------------------------------- */
 /* Cores como tripletos "R G B" (mesmo formato do app) → rgb(var(--cf-x) / .12) */
 html:root[data-theme='light'] {
-  --cf-success: 21 128 61;
-  --cf-error: 185 28 28;
+  --cf-success: var(--c-in);
+  --cf-error: var(--c-out);
   --cf-warning: 180 83 9;
   --cf-info: 29 78 216;
   --cf-shadow: 16 24 40;
@@ -11,8 +11,8 @@ html:root[data-theme='light'] {
   --cf-sh-c: 0.22;
 }
 html:root[data-theme='dark'] {
-  --cf-success: 74 222 128;
-  --cf-error: 248 113 113;
+  --cf-success: var(--c-in);
+  --cf-error: var(--c-out);
   --cf-warning: 251 191 36;
   --cf-info: 96 165 250;
   --cf-shadow: 0 0 0;
@@ -21,11 +21,11 @@ html:root[data-theme='dark'] {
   --cf-sh-c: 0.55;
 }
 html:root {
-  --cf-grad: linear-gradient(135deg, rgb(var(--cf-grad-a)), rgb(var(--cf-grad-b)));
-  --cf-r-sm: 10px;
-  --cf-r-md: 14px;
-  --cf-r-lg: 18px;
-  --cf-r-xl: 22px;
+  --cf-grad: var(--brand);
+  --cf-r-sm: 8px;
+  --cf-r-md: 10px;
+  --cf-r-lg: var(--nx-radius);
+  --cf-r-xl: 16px;
   --cf-r-pill: 999px;
   --cf-s1: 4px;
   --cf-s2: 8px;
@@ -33,7 +33,7 @@ html:root {
   --cf-s4: 16px;
   --cf-s5: 24px;
   --cf-s6: 32px;
-  --cf-sh-sm: 0 1px 2px rgb(var(--cf-shadow)/var(--cf-sh-a)), 0 2px 6px rgb(var(--cf-shadow)/var(--cf-sh-a));
+  --cf-sh-sm: var(--nx-depth);
   --cf-sh-md: 0 10px 28px -10px rgb(var(--cf-shadow)/var(--cf-sh-b));
   --cf-sh-lg: 0 28px 56px -18px rgb(var(--cf-shadow)/var(--cf-sh-c));
   --cf-dur-fast: 0.15s;
@@ -130,14 +130,14 @@ html:root {
     background: rgb(var(--cf-primary-deep)) !important;
     color: rgb(var(--cf-on-primary)) !important;
     border: 1px solid transparent !important;
-    box-shadow: 0 6px 16px -6px rgb(var(--cf-primary) / 0.6);
+    box-shadow: var(--nx-depth);
   }
   & body :is(.cf-btn--primary, button.bg-gold-500, .nb-b.p, .ac-btn, #ffV .vb button.dk) :is(i, svg, span) {
     color: inherit !important;
   }
   & body :is(.cf-btn--primary, button.bg-gold-500, .nb-b.p, .ac-btn, #ffV .vb button.dk):hover {
     filter: brightness(0.94);
-    box-shadow: 0 10px 22px -8px rgb(var(--cf-primary) / 0.7);
+    box-shadow: none;
   }
   & body :is(.cf-btn--secondary, #ffV .vb button:not(.dk)) {
     background: rgb(var(--cf-surface));
@@ -249,13 +249,15 @@ html:root {
 
   /* 7 · ÍCONE DE CATEGORIA (quadradinho a 12%) E CHIPS — mapa único CAT_META já existente */
   & .cat-ico {
-    background: color-mix(in srgb, currentColor 12%, transparent) !important;
+    color:color-mix(in srgb,var(--category) 54%,var(--on-surface));
+    background: color-mix(in srgb, var(--category) 10%, var(--surface)) !important;
     border: 0 !important;
     border-radius: var(--cf-r-md) !important;
     box-shadow: none !important;
   }
   & .cat-chip {
-    background: color-mix(in srgb, currentColor 10%, transparent) !important;
+    color:color-mix(in srgb,var(--category) 40%,var(--on-surface));
+    background: color-mix(in srgb, var(--category) 8%, var(--surface)) !important;
     border-color: transparent !important;
     border-radius: var(--cf-r-pill);
     padding: 0.25rem 0.65rem 0.25rem 0.5rem;
@@ -297,7 +299,7 @@ html:root {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, rgb(var(--cf-primary-2)), rgb(var(--cf-primary))) !important;
+    background: var(--brand) !important;
     text-decoration: none;
   }
   & #dashGoalsProgressBar {
@@ -1083,7 +1085,7 @@ html:root {
     }
     & body .nb-bar i {
       border-radius: inherit;
-      background: linear-gradient(90deg, rgb(var(--cf-primary-2)), rgb(var(--cf-primary)));
+      background: var(--brand);
     }
     & body :is(.nb-mut, .ac-lbl, .ac-sub, .da-s) {
       color: rgb(var(--cf-text-soft)) !important;

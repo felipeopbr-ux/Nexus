@@ -37,7 +37,7 @@
       'Dezembro'
     ],
     WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
-    PAL = ['#6C8CFF', '#A78BFA', '#F5B544', '#34C3B0', '#F27D96', '#8FA3B8', '#9CCB5B', '#E8896B'],
+    PAL = ['#45769b', '#81749c', '#ad8048', '#36877f', '#b57272', '#657a90', '#718960', '#9e6f50'],
     S = { p: 'm1', v: 'ov', open: null },
     LB = { m1: 'Este mês', m3: '3 meses', m6: '6 meses', m12: '12 meses' },
     LN = { m1: 1, m3: 3, m6: 6, m12: 12 };

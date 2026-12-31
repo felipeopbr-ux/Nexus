@@ -245,7 +245,7 @@ body.ffd-on .cf-page-head,
   align-items: center;
   gap: 0.8rem;
   padding: 0.7rem 0;
-  border-top: 1px solid rgb(var(--c-border));
+  border-top: 1px solid var(--nx-divider);
 }
 #ffD .tx:first-of-type {
   border-top: 0;
@@ -254,12 +254,20 @@ body.ffd-on .cf-page-head,
   flex: none;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 0.8rem;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.95rem;
-  color: #fff;
+  color: var(--subtle);
+  background: var(--nx-soft);
+}
+#ffD .ic.credit {
+  background: rgb(var(--c-in) / 0.09);
+  color: var(--nx-positive);
+}
+#ffD .ic.debit {
+  color: var(--on-surface);
 }
 #ffD .tx .m {
   flex: 1;
@@ -268,29 +276,29 @@ body.ffd-on .cf-page-head,
 #ffD .tx .m b {
   display: block;
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 620;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 #ffD .tx .m small {
   font-size: 0.74rem;
-  opacity: 0.55;
+  color: var(--subtle);
 }
 #ffD .st {
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.28rem 0.6rem;
-  border-radius: 9999px;
-  background: rgb(var(--g5) / 0.13);
-  color: rgb(var(--g5));
+  border-radius: 6px;
+  background: var(--nx-soft);
+  color: var(--subtle);
   white-space: nowrap;
   max-width: 7rem;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 #ffD .am {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.92rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -298,10 +306,10 @@ body.ffd-on .cf-page-head,
   text-align: right;
 }
 #ffD .am.n {
-  color: #e5484d;
+  color: var(--nx-negative);
 }
 #ffD .am.p {
-  color: #18a957;
+  color: var(--nx-positive);
 }
 #ffD .cg {
   display: grid;
@@ -320,8 +328,10 @@ body.ffd-on .cf-page-head,
 #ffD .ct .ic {
   width: 2.3rem;
   height: 2.3rem;
-  border-radius: 0.7rem;
+  border-radius: 50%;
   font-size: 0.85rem;
+  color: color-mix(in srgb, var(--tone) 52%, var(--on-surface));
+  background: color-mix(in srgb, var(--tone) 10%, var(--surface));
 }
 #ffD .ct .ic {
   display: grid;
@@ -342,7 +352,7 @@ body.ffd-on .cf-page-head,
 #ffD .ct b {
   display: block;
   font-size: 0.92rem;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -434,13 +444,13 @@ body.ffd-on .cf-page-head,
   display: flex;
   align-items: center;
   gap: 0.2rem;
-  margin-left: clamp(0px,1vw,16px);
+  margin-left: clamp(0px, 1vw, 16px);
   flex: 1;
   min-width: 0;
 }
 #ffTop nav button {
   height: 44px;
-  padding: 0 .95rem;
+  padding: 0 0.95rem;
   border-radius: 9999px;
   border: 0;
   background: none;

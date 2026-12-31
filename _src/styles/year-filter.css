@@ -96,5 +96,5 @@ html[data-theme='light']:root:root body input.bg-transparent {
 #ffD .ic i,
 #ffD .ct .ic i {
   font-size: 0.95rem;
-  color: #fff;
+  color: inherit;
 }

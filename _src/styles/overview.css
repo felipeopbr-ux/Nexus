@@ -11,7 +11,7 @@
   flex-wrap: wrap;
 }
 #ffD .r1 .tt {
-  font-weight: 750;
+  font-weight: 680;
   font-size: 0.96rem;
 }
 #ffD :is(.nx-accounts, .nx-savings) .pill {
@@ -98,7 +98,7 @@
   letter-spacing: -0.035em;
   font-size: clamp(1.1rem, 6cqi, 1.35rem);
   line-height: 1.35;
-  font-weight: 800;
+  font-weight: 720;
   overflow-wrap: anywhere;
 }
 .nx-savings small {

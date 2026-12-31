@@ -64,15 +64,15 @@ A"],contas:["solid","file-invoice-dollar","#FF453A"],moradia:["solid","house","#
 #0ea5e9"],presentes:["solid","gift","#FF375F"],reembolsos:["solid","rotate-left","#BF5AF2"],investimentos:["solid","chart-line","#30D158"],rendimentos:["solid",
 "coins","#FFD60A"],vendas:["solid","tags","#FF9F0A"],outros:["solid","wallet","#30D158"]}};function _catKey(c){return String(c||"Outros").trim().toLowerCase().normalize(
 "NFD").replace(/[\u0300-\u036f]/g,"")}function catMeta(category,type){const t=type==="income"?"income":"expense";const k=_catKey(category);return CAT_META[t][k]||
-(t==="income"?["solid","wallet","#30D158"]:["solid","tag","#8793ab"])}function catColor(category,type){return catMeta(category,type)[2]}function _hexA(hex,a){const n=parseInt(
-hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}function categoryIconHTML(category,type,size){const[pre,ic,col]=catMeta(category,type);const sz=size||
-32;return`<span class="cat-ico" style="width:${sz}px;height:${sz}px;color:${col};background:linear-gradient(135deg,${_hexA(col,.22)},${_hexA(col,.08)});border-c\
-olor:${_hexA(col,.35)}"><i class="fa-${pre} fa-${ic}"></i></span>`}function categoryChipHTML(category,type){const[pre,ic,col]=catMeta(category,type);return`<spa\
-n class="cat-chip" style="color:${col};background:${_hexA(col,.12)};border-color:${_hexA(col,.3)}"><i class="fa-${pre} fa-${ic}"></i><span>${esc(category||"-")}\
-</span></span>`}function renderIncomesTable(){const tbody=document.getElementById("incomeTableBody");if(!tbody)return;tbody.innerHTML="";const incomes=getFilteredTransactions().
-filter(t=>t.type==="income").sort((a,b)=>new Date(b.date)-new Date(a.date));document.getElementById("incomeCountBadge").textContent=`${incomes.length} ${incomes.
-length===1?"Registro":"Registros"}`;if(incomes.length===0){tbody.innerHTML=`<tr><td colspan="5" class="py-6 text-center text-gray-500">Nenhuma entrada neste per\
-íodo.</td></tr>`;return}incomes.forEach(t=>{const tr=document.createElement("tr");tr.className="hover:bg-dark-hover transition";tr.innerHTML=`
+(t==="income"?["solid","wallet","#30D158"]:["solid","tag","#8793ab"])}function catColor(category,type){return window.ffCatColor?.(category)||catMeta(category,type)[2]}
+function _hexA(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}function categoryIconHTML(category,type,size){const[pre,
+ic]=catMeta(category,type);const col=catColor(category,type);const sz=size||32;return`<span class="cat-ico" style="width:${sz}px;height:${sz}px;--category:${col}\
+"><i class="fa-${pre} fa-${ic}"></i></span>`}function categoryChipHTML(category,type){const[pre,ic]=catMeta(category,type);const col=catColor(category,type);return`\
+<span class="cat-chip" style="--category:${col}"><i class="fa-${pre} fa-${ic}"></i><span>${esc(category||"-")}</span></span>`}function renderIncomesTable(){const tbody=document.
+getElementById("incomeTableBody");if(!tbody)return;tbody.innerHTML="";const incomes=getFilteredTransactions().filter(t=>t.type==="income").sort((a,b)=>new Date(
+b.date)-new Date(a.date));document.getElementById("incomeCountBadge").textContent=`${incomes.length} ${incomes.length===1?"Registro":"Registros"}`;if(incomes.length===
+0){tbody.innerHTML=`<tr><td colspan="5" class="py-6 text-center text-gray-500">Nenhuma entrada neste período.</td></tr>`;return}incomes.forEach(t=>{const tr=document.
+createElement("tr");tr.className="hover:bg-dark-hover transition";tr.innerHTML=`
 <td class="p-3">
 <div class="flex items-center space-x-2">
 ${categoryIconHTML(t.category,"income")}

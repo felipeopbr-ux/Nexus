@@ -73,18 +73,11 @@ html[data-theme='light'] body :is(input, select, textarea).bg-transparent {
 .pg-act .pg-i {
   width: 2.1rem;
 }
-html:root #nb-pig2 .pg-hero {
-  background: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6))) !important;
-  background-image: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6))) !important;
-  border-color: transparent !important;
-  color: var(--mint-ink, #fff) !important;
-  box-shadow: 0 22px 44px -28px rgb(var(--g6) / 0.85) !important;
-}
 html:root #nb-pig2 .pg-hero .bar {
-  background: color-mix(in srgb, var(--mint-ink, #fff) 25%, transparent) !important;
+  background: rgb(255 255 255 / 0.2) !important;
 }
 html:root #nb-pig2 .pg-hero .bar i {
-  background: var(--mint-ink, #fff) !important;
+  background: var(--flow-in) !important;
 }
 html:root #nb-pig2 .pg-hero .pg-new {
   background: var(--mint-ink, #fff) !important;
@@ -153,9 +146,7 @@ html:root #nb-pig2 .pg-hero .pg-new {
   transform: translateY(-2px);
 }
 .ac-card.sel {
-  box-shadow:
-    0 0 0 2px var(--ac),
-    0 16px 32px -22px rgb(15 23 42/0.45) !important;
+  box-shadow: inset 0 0 0 1px var(--brand),var(--nx-depth) !important;
 }
 .ac-share i {
   background: var(--ac) !important;

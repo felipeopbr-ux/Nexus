@@ -503,6 +503,7 @@ html body #ffD .hd {
 .nx-totals b {
   display: block;
   font-size: clamp(15px, 3.5cqw, 19px);
+  font-weight: 680;
   margin-top: 2px;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
@@ -764,7 +765,7 @@ html body #ffD .nx-accounts .em {
 }
 #ffD .nx-bank {
   --base: rgb(var(--ink));
-  --glow: color-mix(in srgb, var(--brand), #101826 45%);
+  --rim: #a9bdcb;
   display: block;
   width: 100%;
   padding: 0;
@@ -778,16 +779,16 @@ html body #ffD .nx-accounts .em {
   touch-action: manipulation;
 }
 #ffD .nx-bank.sea {
-  --base: #003457;
-  --glow: #007fa9;
+  --base: #174155;
+  --rim: #8dc6d3;
 }
 #ffD .nx-bank.iris {
-  --base: #381178;
-  --glow: #8733d1;
+  --base: #38304b;
+  --rim: #c7b8de;
 }
 #ffD .nx-bank.plum {
-  --base: #231442;
-  --glow: #6742a6;
+  --base: #30293e;
+  --rim: #b7a1bf;
 }
 #ffD .nx-bank:focus-visible {
   outline: 3px solid var(--brand);
@@ -815,40 +816,15 @@ html body #ffD .nx-accounts .em {
   min-width: 0;
   min-height: 54px;
   border-radius: inherit;
-  background:
-    radial-gradient(ellipse at 88% 110%, #ffffff21, transparent 51%),
-    linear-gradient(112deg, var(--base), var(--glow));
+  background: var(--base);
   box-shadow:
-    inset 0 1px 1px #ffffff55,
-    inset 0 -2px 1px #0002,
-    0 9px 17px -11px var(--base);
+    inset 0 0 0 1px color-mix(in srgb, var(--rim) 26%, transparent),
+    inset 3px 0 var(--rim),
+    0 2px 3px #0815200a;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transform: translateZ(0.5px);
   color: white;
-}
-#ffD .nx-face::before {
-  content: '';
-  position: absolute;
-  inset: -100% -25% -125% 36%;
-  z-index: -1;
-  transform: rotate(-29deg);
-  background: repeating-radial-gradient(
-    ellipse at 63% 54%,
-    transparent 0 7px,
-    #fff3 7.4px 8px,
-    transparent 8.5px 10px
-  );
-  mask-image: linear-gradient(90deg, transparent, #000 65%);
-  pointer-events: none;
-}
-#ffD .nx-face::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, #ffffff18 50%, transparent 70%);
-  transform: translateX(-110%);
 }
 #ffD .nx-id {
   display: flex;
@@ -873,7 +849,7 @@ html body #ffD .nx-accounts .em {
 }
 #ffD .nx-money {
   font-size: clamp(16px, 5cqi, 18px);
-  font-weight: 800;
+  font-weight: 710;
   letter-spacing: -0.035em;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -891,7 +867,7 @@ html body #ffD .nx-accounts .em {
 }
 #ffD .nx-reverse {
   transform: rotateX(180deg) translateZ(0.5px);
-  background: linear-gradient(115deg, var(--base) 25%, var(--glow));
+  background: color-mix(in srgb, var(--base) 86%, black);
 }
 #ffD .nx-reverse .nx-id {
   justify-content: space-between;
@@ -937,9 +913,8 @@ html body #ffD .nx-accounts .em {
   #ffD .nx-bank:active {
     scale: 0.982;
   }
-  #ffD .nx-bank:is(:hover, :focus-visible) .nx-face::after {
-    transform: translateX(110%);
-    transition: transform 350ms;
+  #ffD .nx-bank:is(:hover, :focus-visible) .nx-face {
+    background: color-mix(in srgb, var(--base) 90%, var(--rim));
   }
   @keyframes nxDeal {
     from {
@@ -1006,15 +981,13 @@ html:root {
 html:root body #ffTop,
 html:root body #mobileHeader,
 html:root body #bottomNav {
-  background: rgb(var(--c-card) / 0.91) !important;
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 3px 20px #0b1a3410 !important;
+  background: var(--surface) !important;
+  box-shadow: var(--nx-depth) !important;
   border: var(--nx-edge) !important;
 }
 html body :is(#pageTitle, #nxHomeHead .gr h2) {
   font-size: clamp(19px, 1.42vw, 23px) !important;
-  letter-spacing: -0.045em !important;
+  letter-spacing: -0.035em !important;
   line-height: 1.2;
 }
 html body :is(#pageSubtitle, #nxHomeHead .gr p) {
@@ -1041,12 +1014,12 @@ html:root
   min-height: 44px;
 }
 html body :is(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid rgb(var(--g5)) !important;
-  outline-offset: 3px;
+  outline: 2px solid var(--brand) !important;
+  outline-offset: 2px;
 }
 html body #toastContent,
 html body .nx-panel {
-  box-shadow: 0 24px 64px -20px #09132e60 !important;
+  box-shadow: var(--cf-sh-lg) !important;
   border: var(--nx-edge);
 }
 html body .tab-content :is(.em, .empty-state) {
@@ -1146,8 +1119,8 @@ html body #ffD .nx-annual {
   visibility: hidden;
 }
 #ffD .nx-month[data-active='true'] {
-  background: linear-gradient(#ffffff21, #ffffff05);
-  box-shadow: inset 0 2px #ffffff75;
+  background: #ffffff0f;
+  box-shadow: inset 0 -2px #ffffff9c;
 }
 #ffD .nx-tick {
   border-color: #ffffff2b;
@@ -1291,8 +1264,7 @@ html body #ffD .nx-annual {
   }
   .ac-hero,
   .an-h {
-    background:
-      radial-gradient(ellipse at 105% -5%, rgb(var(--g5) / 0.22), transparent 55%), rgb(var(--c-card)) !important;
+    background: var(--surface) !important;
     border-radius: var(--nx-radius) !important;
     border: var(--nx-edge) !important;
     box-shadow: var(--nx-depth) !important;
@@ -1330,8 +1302,8 @@ html body #ffD .nx-annual {
   #ffTop,
   #mobileHeader,
   #bottomNav {
-    background: rgb(var(--c-card) / 0.93) !important;
-    box-shadow: 0 4px 18px #10172b10 !important;
+    background: var(--surface) !important;
+    box-shadow: var(--nx-depth) !important;
   }
   #tab-history #histSearch {
     padding-inline-start: 42px !important;
@@ -1346,10 +1318,23 @@ html body #ffD .nx-annual {
   }
   #ffTop nav button.on {
     color: var(--brand) !important;
-    background: var(--brand-soft) !important;
+    background: transparent !important;
   }
   #ffTop nav button {
     border-radius: var(--nx-control) !important;
+  }
+  :is(#incomeForm, #expenseForm) button[type='submit'] {
+    color: var(--mint-ink) !important;
+    background: var(--brand) !important;
+    box-shadow: none !important;
+    border-radius: var(--nx-control) !important;
+  }
+  :is(#incomeForm, #expenseForm) button[type='submit'] :is(span, i) {
+    color: inherit !important;
+  }
+  #accBody :is(.ac-lbl, .ac-meta, .ac-sharel, .ac-sub, .ac-ib:not(:hover)) {
+    color: var(--subtle) !important;
+    opacity: 1 !important;
   }
   .ac-hero .ac-hero-act button {
     background: var(--brand-soft) !important;
@@ -1638,10 +1623,8 @@ html body #ffD .nx-annual {
   vertical-align: middle;
   border-radius: 30%;
   overflow: hidden;
-  background: linear-gradient(145deg, #ffffff42, transparent 48%, #00000030), var(--mark, #315a9c);
-  box-shadow:
-    inset 0 1px 1px #ffffff70,
-    0 4px 8px -3px #0005;
+  background: var(--mark, #315a9c);
+  box-shadow: inset 0 0 0 1px #ffffff25;
 }
 .nx-bank-mark svg {
   display: block;
@@ -1650,13 +1633,7 @@ html body #ffD .nx-annual {
   transition: transform 240ms cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 #ffD .nx-bank:is(:hover, :focus-visible) .nx-bank-mark {
-  transform: translateZ(8px) rotate(-5deg);
-}
-#ffD .nx-face {
-  background:
-    radial-gradient(ellipse at 95% 5%, #ffffff30, transparent 45%),
-    radial-gradient(ellipse at 0 110%, #00000035, transparent 55%),
-    linear-gradient(115deg, var(--base), var(--glow));
+  transform: translateZ(5px);
 }
 .an-chart svg,
 .nx-chart svg {

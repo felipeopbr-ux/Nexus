@@ -552,9 +552,7 @@
               var c = t.category || 'Outros',
                 inc = t.type === 'income';
               return (
-                '<div class="tx"><span class="ic" style="background:' +
-                col(c) +
-                '">' +
+                '<div class="tx"><span class="ic ' + (inc ? 'credit' : 'debit') + '" aria-hidden="true">' +
                 ico(c, t.type) +
                 '</span><div class="m"><b>' +
                 E(t.desc || c) +
@@ -585,9 +583,7 @@
                 Math.max(0, Math.min(100, tot ? (cat[k] / tot) * 100 : 0)) +
                 '%;--tone:' +
                 col(k) +
-                '"><span class="ic" style="background:' +
-                col(k) +
-                '">' +
+                '"><span class="ic" aria-hidden="true">' +
                 ico(k, 'expense') +
                 '</span><div><span>' +
                 E(k) +

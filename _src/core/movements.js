@@ -103,20 +103,22 @@ function catMeta(category, type) {
   return CAT_META[t][k] || (t === 'income' ? ['solid', 'wallet', '#30D158'] : ['solid', 'tag', '#8793ab']);
 }
 function catColor(category, type) {
-  return catMeta(category, type)[2];
+  return window.ffCatColor?.(category) || catMeta(category, type)[2];
 }
 function _hexA(hex, a) {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
 }
 function categoryIconHTML(category, type, size) {
-  const [pre, ic, col] = catMeta(category, type);
+  const [pre, ic] = catMeta(category, type);
+  const col = catColor(category, type);
   const sz = size || 32;
-  return `<span class="cat-ico" style="width:${sz}px;height:${sz}px;color:${col};background:linear-gradient(135deg,${_hexA(col, 0.22)},${_hexA(col, 0.08)});border-color:${_hexA(col, 0.35)}"><i class="fa-${pre} fa-${ic}"></i></span>`;
+  return `<span class="cat-ico" style="width:${sz}px;height:${sz}px;--category:${col}"><i class="fa-${pre} fa-${ic}"></i></span>`;
 }
 function categoryChipHTML(category, type) {
-  const [pre, ic, col] = catMeta(category, type);
-  return `<span class="cat-chip" style="color:${col};background:${_hexA(col, 0.12)};border-color:${_hexA(col, 0.3)}"><i class="fa-${pre} fa-${ic}"></i><span>${esc(category || '-')}</span></span>`;
+  const [pre, ic] = catMeta(category, type);
+  const col = catColor(category, type);
+  return `<span class="cat-chip" style="--category:${col}"><i class="fa-${pre} fa-${ic}"></i><span>${esc(category || '-')}</span></span>`;
 }
 function renderIncomesTable() {
   const tbody = document.getElementById('incomeTableBody');

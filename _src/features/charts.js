@@ -269,15 +269,9 @@
       }
       const hi = (d.i / mx) * ph,
         he = (d.e / mx) * ph;
-      let gr = ctx.createLinearGradient(0, base - hi, 0, base);
-      gr.addColorStop(0, tc('in'));
-      gr.addColorStop(1, tc('in', 0.74));
-      ctx.fillStyle = gr;
+      ctx.fillStyle = tc('in');
       topRound(ctx, cx - bw - 1, base - hi, bw, hi, 4);
-      gr = ctx.createLinearGradient(0, base - he, 0, base);
-      gr.addColorStop(0, tc('out'));
-      gr.addColorStop(1, tc('out', 0.74));
-      ctx.fillStyle = gr;
+      ctx.fillStyle = tc('out');
       topRound(ctx, cx + 1, base - he, bw, he, 4);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
@@ -457,7 +451,7 @@
     }
     const hov = cv._hover == null ? -1 : cv._hover;
     const gr = ctx.createLinearGradient(0, T, 0, base);
-    gr.addColorStop(0, gold(0.35));
+    gr.addColorStop(0, gold(0.14));
     gr.addColorStop(1, gold(0));
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(X(i), Y(p.value)) : ctx.moveTo(X(i), Y(p.value))));
@@ -668,7 +662,7 @@ ${tile('fa-arrow-up', 'Gastos', `<span class="ac-neg">−${money(pe)}</span>`, '
     const dsegs = A.map((a, i) => ({ label: a.name, value: Math.max(0, bal[i]), color: a.color })).filter(
       (s) => s.value > 0
     );
-    if (piggy > 0) dsegs.push({ label: 'Cofrinhos', value: piggy, color: '#14B8A6' });
+    if (piggy > 0) dsegs.push({ label: 'Cofrinhos', value: piggy, color: '#38887f' });
     const dtotal = dsegs.reduce((s, x) => s + x.value, 0);
     const legend = dsegs.length
       ? dsegs
@@ -900,7 +894,7 @@ ${A.length < 1 || A.length + PG.length < 2 ? '<div class="ac-empty">Cadastre ao 
     const X = (i) => 6 + ((w - 12) * i) / (pts.length - 1),
       Y = (v) => 6 + (h - 12) * (1 - (v - lo) / (hi - lo));
     const gr = ctx.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, gold(0.35));
+    gr.addColorStop(0, gold(0.14));
     gr.addColorStop(1, gold(0));
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(X(i), Y(p.value)) : ctx.moveTo(X(i), Y(p.value))));

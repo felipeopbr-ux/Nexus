@@ -54,11 +54,11 @@
 }
 .ffi-c.up b,
 .ffi-c.up em {
-  color: #ff6b5e;
+  color: var(--nx-negative);
 }
 .ffi-c.dn b,
 .ffi-c.dn em {
-  color: rgb(var(--g5));
+  color: var(--nx-positive);
 }
 .ffi-nx {
   margin-top: 0.8rem;
