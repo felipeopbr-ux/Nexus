@@ -657,12 +657,13 @@
     const orphan = T.filter((t) => !t.account).length;
     const opts = A.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
     const rs = pi - pe;
-    const hero = `<div class="ac-hero"><div class="ac-hero-top"><div><div class="ac-hero-l">Patrimônio total</div><div class="ac-hero-v acc-val">${money(total + piggy)}</div><div class="ac-hero-s">${A.length} ${A.length === 1 ? 'conta' : 'contas'}${neg ? ' · ' + neg + (neg > 1 ? ' negativas' : ' negativa') : ''} · ${esc(P.label)}</div></div><div class="ac-hero-act"><button type="button" onclick="acGo()"><i class="fa-solid fa-plus"></i>Nova conta</button><button type="button" onclick="acGo(true)"><i class="fa-solid fa-right-left"></i>Transferir</button></div></div><div class="ac-hero-chips"><span class="${rs >= 0 ? 'up' : 'dn'}"><i class="fa-solid fa-arrow-trend-${rs >= 0 ? 'up' : 'down'}"></i>Resultado do período <b class="acc-val">${signed(rs)}</b></span></div></div>`;
+    const hero = `<div class="ac-hero"><div class="ac-hero-top"><div><div class="ac-hero-l">Contas e cofrinhos</div><div class="ac-hero-v acc-val">${money(total + piggy)}</div><div class="ac-hero-s">Saldo total · ${esc(P.label)}</div></div><div class="ac-hero-act"><button type="button" onclick="acGo()"><i class="fa-solid fa-plus"></i>Nova conta</button><button type="button" onclick="acGo(true)"><i class="fa-solid fa-right-left"></i>Transferir</button></div></div><div class="ac-hero-chips"><span class="${rs >= 0 ? 'up' : 'dn'}"><i class="fa-solid fa-arrow-trend-${rs >= 0 ? 'up' : 'down'}"></i>Resultado do período <b class="acc-val">${signed(rs)}</b></span></div></div>`;
+    const PG = appState.piggybanks || [];
     const tiles = `<div class="ac-tiles">
 ${tile('fa-building-columns', 'Total nas contas', money(total), A.length + (A.length === 1 ? ' conta' : ' contas') + (neg ? ` · <span class="ac-neg">${neg} negativa${neg > 1 ? 's' : ''}</span>` : ''))}
-${tile('fa-piggy-bank', 'Em cofrinhos', money(piggy), 'Guardado / reservado')}
-${tile('fa-arrow-down', 'Entradas', `<span class="ac-pos">+${money(pi)}</span>`, esc(P.label))}
-${tile('fa-arrow-up', 'Gastos', `<span class="ac-neg">−${money(pe)}</span>`, esc(P.label))}
+${tile('fa-piggy-bank', 'Em cofrinhos', money(piggy), PG.length + (PG.length === 1 ? ' cofrinho' : ' cofrinhos'))}
+${tile('fa-arrow-down', 'Entradas', `<span class="ac-pos">+${money(pi)}</span>`, '')}
+${tile('fa-arrow-up', 'Gastos', `<span class="ac-neg">−${money(pe)}</span>`, '')}
 </div>`;
     const dsegs = A.map((a, i) => ({ label: a.name, value: Math.max(0, bal[i]), color: a.color })).filter(
       (s) => s.value > 0
@@ -679,7 +680,7 @@ ${tile('fa-arrow-up', 'Gastos', `<span class="ac-neg">−${money(pe)}</span>`, e
       : '<div class="ac-empty">Sem saldo positivo para distribuir.</div>';
     const charts = `<div class="ac-row2">
 <div class="ac-panel"><div class="ac-head"><div><div class="ac-h">Evolução do saldo nas contas</div><div class="ac-hs">Saldo ao fim de cada mês · últimos 6 meses</div></div></div><div class="ac-chart"><canvas id="acLine"></canvas></div></div>
-<div class="ac-panel"><div class="ac-head"><div><div class="ac-h">Distribuição do patrimônio</div><div class="ac-hs">Onde está o seu dinheiro</div></div></div><div class="ac-donutwrap"><div class="ac-donut"><canvas id="acDonut"></canvas></div><div>${legend}</div></div></div>
+<div class="ac-panel"><div class="ac-head"><div><div class="ac-h">Distribuição do patrimônio</div></div></div><div class="ac-donutwrap"><div class="ac-donut"><canvas id="acDonut"></canvas></div><div>${legend}</div></div></div>
 </div>`;
     const cards = A.length
       ? `<div class="ac-cards">${A.map((a, i) => {
@@ -689,13 +690,12 @@ ${tile('fa-arrow-up', 'Gastos', `<span class="ac-neg">−${money(pe)}</span>`, e
           return `<div class="ac-card ${i === sel ? 'sel' : ''}" style="--ac:${esc(a.color)}" onclick="accSelect('${esc(a.id)}')">
 <div class="ac-top"><div class="ac-who">${logoHTML(a, 44)}<div style="min-width:0"><div class="ac-name"><button type="button" aria-pressed="${i === sel}" aria-label="Ver extrato de ${esc(a.name)}">${esc(a.name)}</button></div><div class="ac-meta">${s.last ? 'Último lançamento ' + formatDate(s.last) : 'Sem lançamentos'}</div></div></div>
 <div class="ac-acts" onclick="event.stopPropagation()"><button class="ac-ib" aria-label="Editar conta" title="Editar nome e cor" onclick="editAccountMeta(${i})"><i class="fa-solid fa-pen"></i></button><button class="ac-ib" aria-label="Trocar logo" title="Trocar logo" onclick="pickLogo(${i})"><i class="fa-solid fa-image"></i></button>${a.logo ? `<button class="ac-ib" aria-label="Remover logo" title="Remover logo" onclick="rmLogo(${i})"><i class="fa-solid fa-eraser"></i></button>` : ''}<button class="ac-ib" aria-label="Ajustar saldo" title="Ajustar saldo" onclick="adjustAccount(${i})"><i class="fa-solid fa-sliders"></i></button><button class="ac-ib d" aria-label="Excluir conta" title="Excluir conta" onclick="delAccount(${i})"><i class="fa-solid fa-trash"></i></button></div></div>
-<div class="ac-bl">Saldo atual</div><div class="ac-bal acc-val ${b < 0 ? 'ac-neg' : ''}">${signed(b)}</div>
-<div class="ac-share"><i style="width:${share.toFixed(1)}%"></i></div>
+<div class="ac-bal acc-val ${b < 0 ? 'ac-neg' : ''}">${signed(b)}</div>
 <div class="ac-sharel"><span>${share.toFixed(0)}% do saldo positivo</span>${b < 0 ? '<span class="ac-warn"><i class="fa-solid fa-triangle-exclamation"></i>Saldo negativo</span>' : `<span>${s.n} lanç. no período</span>`}</div>
 <div class="ac-io"><div><small>Entradas</small><b class="ac-pos acc-val">+ ${money(s.i)}</b></div><div><small>Gastos</small><b class="ac-neg acc-val">− ${money(s.e)}</b></div></div>
 </div>`;
         }).join('')}</div>`
-      : `<div class="ac-panel"><div class="ac-empty">Adicione suas contas em Configurações › Contas e transferências para ver o saldo, o extrato e os gráficos de cada uma.</div></div>`;
+      : `<div class="ac-panel"><div class="ac-empty">Use “Nova conta” para começar.</div></div>`;
     let detail = '';
     if (A.length && sel >= 0) {
       const a = A[sel],
@@ -747,7 +747,6 @@ ${rows.length ? `<div class="ac-tblwrap"><table class="ac-tbl"><thead><tr><th>Da
           `<div class="ac-trf"><span class="d">${formatDate(f.date)}</span><span class="x">${esc(nm(f.from))} → ${esc(nm(f.to))}${f.desc ? ' · ' + esc(f.desc) : ''}</span><b class="acc-val">${money(f.amount)}</b><button class="ac-ib d" aria-label="Excluir transferência" onclick="delTransfer('${esc(f.id)}')"><i class="fa-solid fa-trash"></i></button></div>`
       )
       .join('');
-    const PG = appState.piggybanks || [];
     const trOpts = (sel) =>
       `<optgroup label="Contas">${A.map((a) => `<option value="${esc(a.id)}" ${a.id === sel ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</optgroup>` +
       (PG.length
@@ -764,17 +763,13 @@ ${rows.length ? `<div class="ac-tblwrap"><table class="ac-tbl"><thead><tr><th>Da
 <div class="ac-panel"><div class="ac-head" style="margin-bottom:.6rem"><div><div class="ac-h">Transferir entre contas e cofrinhos</div><div class="ac-hs">Move o saldo sem contar como gasto ou entrada</div></div></div>
 ${A.length < 1 || A.length + PG.length < 2 ? '<div class="ac-empty">Cadastre ao menos uma conta e mais uma conta ou cofrinho.</div>' : `<div class="ac-form"><select id="tfFrom" class="ac-in">${trOpts(A[0].id)}</select><select id="tfTo" class="ac-in">${trOpts(A.length > 1 ? A[1].id : 'pg:' + PG[0].id)}</select><input id="tfAmt" type="number" min="0.01" step="0.01" placeholder="Valor" class="ac-in"><input id="tfDate" type="date" value="${localToday()}" class="ac-in"><input id="tfDesc" placeholder="Descrição (opcional)" class="ac-in"><button onclick="addTransfer()" class="ac-btn">Transferir</button></div>${tfs ? `<div style="margin-top:.7rem">${tfs}</div>` : ''}`}</div>
 </div>`;
-    const sec = (t, d) => `<div class="ac-sec"><h3>${t}</h3><span>${d}</span></div>`;
     el.innerHTML =
       '<div class="fx-stack">' +
       hero +
       tiles +
       '</div>' +
-      (A.length ? charts : '') +
-      (A.length
-        ? sec('Contas', A.length + (A.length === 1 ? ' conta' : ' contas') + ' · toque para ver o extrato')
-        : '') +
       cards +
+      (A.length ? charts : '') +
       detail +
       orphanCard +
       forms;

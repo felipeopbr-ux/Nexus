@@ -1233,11 +1233,7 @@ html[data-theme='light'] #accBody {
   margin-top: 0.7rem;
 }
 .ac-io div {
-  flex: 1 1 126px;
-  border-radius: 0.65rem;
-  padding: 0.4rem 0.55rem;
-  background: rgb(var(--c-bg) / 0.55);
-  border: 1px solid rgb(var(--c-border) / 0.7);
+  flex: 1 1 110px;
   min-width: 0;
 }
 .ac-io small {
@@ -2309,7 +2305,11 @@ html[data-theme='light'] :is(.nb-neg, #accBody .ac-neg, .da-card .neg) {
 }
 @media (min-width: 1024px) {
   .fx-stack {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(370px, 1fr) minmax(0, 1.75fr);
+  }
+  #accBody .ac-hero-act button {
+    padding: 7px 10px;
+    border-radius: 10px;
   }
   .fx-stack .ac-hero {
     align-self: stretch;
@@ -2334,6 +2334,18 @@ html body .fx-stack .ac-tiles {
   gap: 10px;
   align-self: stretch;
 }
+@media (min-width: 651px) {
+  html body .fx-stack .ac-tiles {
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 0;
+    border-radius: var(--nx-radius);
+    background: var(--surface);
+    border: var(--nx-edge);
+    box-shadow: var(--nx-depth);
+    padding-block: 8px;
+  }
+  .fx-stack .ac-sub:empty {display:none}
+}
 html body :is(#accBody, .nb, .tab-content) .fx-stack .ac-tile {
   padding: 8px 13px;
   display: grid;
@@ -2343,14 +2355,7 @@ html body :is(#accBody, .nb, .tab-content) .fx-stack .ac-tile {
 .fx-stack .ac-lbl {
   letter-spacing: .04em;
 }
-.fx-stack .ac-lbl .ac-ico {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-}
-.fx-stack .ac-lbl > span:first-child {
-  padding-right: 32px;
-}
+.fx-stack .ac-lbl > span:first-child {overflow-wrap:anywhere}
 html body :is(#accBody, .tab-content) .fx-stack .ac-tile .ac-big {
   font-size: var(--value-secondary);
   line-height: 1.35;
@@ -3159,6 +3164,40 @@ html body #backupBox .sb-item:hover {
     min-height: 3.5rem;
   }
 }
+header.vs-strip {
+  margin-bottom: var(--space-grid);
+}
+header.vs-strip > div {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-content: center;
+  gap: 3px 6px;
+  padding: 9px 12px;
+}
+header.vs-strip .vs-hero {
+  grid-template-columns: minmax(0,1fr) auto;
+}
+header.vs-strip .vs-hero:not(:last-child) b {
+  grid-column: 1/-1;
+}
+header.vs-strip > div :is(small,span,b) {
+  order: initial;
+  margin: 0;
+  overflow-wrap:anywhere;
+}
+header.vs-strip.vs-single .vs-hero {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  min-height: 46px;
+}
+header.vs-strip.vs-single .vs-hero b {margin-left:auto}
+.vs-strip.vs-single .vs-s {
+  display: none;
+}
+.vs-strip.vs-single {
+  grid-template-columns: minmax(0,1fr);
+}
 .vs-strip {
   display: grid;
   grid-template-columns: minmax(0,1.4fr) repeat(2,minmax(0,1fr));
@@ -3256,8 +3295,8 @@ html body #backupBox .sb-item:hover {
     align-items: center;
     flex-wrap: wrap;
     gap: 4px 12px;
-    padding: 10px var(--space-panel);
-    min-height: 60px;
+    padding: 7px var(--space-panel);
+    min-height: 48px;
   }
   .vs-strip b {
     margin: 0 0 0 auto;
@@ -3286,7 +3325,7 @@ html body #backupBox .sb-item:hover {
     min-width: 0;
     padding: var(--space-panel);
   }
-  :is(#tab-incomes,#tab-expenses) > .grid > .bg-dark-card > div:first-child {
+  :is(#tab-incomes,#tab-expenses) > .grid > .bg-dark-card > :first-child {
     margin-bottom: 12px;
   }
   #tab-incomes > .grid > div:first-child,
@@ -3897,9 +3936,6 @@ html body :is(#incAmount, #expAmount) {
     flex-direction: row;
     align-items: center;
   }
-  #tab-history > .bg-dark-card h3 {
-    flex: none;
-  }
   #tab-history .flex.flex-wrap.w-full {
     flex: 1;
   }
@@ -4395,24 +4431,6 @@ html body #accBody .ac-tile .ac-ico {
 html body #accBody .ac-tile .ac-big {
   margin-top: 0.55rem;
 }
-.ac-sec {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.6rem;
-  margin-top: 0.5rem !important;
-}
-.ac-sec h3 {
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: rgb(var(--c-text));
-}
-.ac-sec span {
-  font-size: 0.75rem;
-  color: rgb(var(--c-text) / 0.5);
-  text-align: right;
-}
 html body :is(#accBody) .ac-panel {
   padding: var(--space-panel);
 }
@@ -4506,16 +4524,8 @@ html body #accBody .ac-name {
   font-size: .95rem;
   font-weight: 800;
 }
-.ac-bl {
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-weight: 700;
-  color: var(--caption);
-  margin-top: .6rem;
-}
 html body #accBody .ac-bal {
-  font-size: clamp(1.15rem, 7.3cqi, 1.5rem);
+  font-size: clamp(1.1rem, 6cqi, 1.3rem);
   overflow-wrap: anywhere;
   margin-top: 0.1rem;
 }
@@ -4548,9 +4558,10 @@ html body #accBody .ac-ib {
     justify-content: flex-end;
   }
 }
-html body #accBody .ac-io div {
-  border-radius: 0.9rem;
-  padding: 0.5rem 0.7rem;
+html body #accBody .ac-io {
+  border-top: var(--nx-edge);
+  padding-top: 7px;
+  margin-top: 7px;
 }
 .ac-switch {
   display: flex;
@@ -4904,10 +4915,6 @@ html
   padding-right: 0.9rem;
   background: rgb(var(--c-bg) / 0.55);
   border: 1px solid rgb(var(--c-border));
-}
-html body #tab-incomes .bg-dark-card .rounded-full[id$='CountBadge'],
-html body #tab-expenses .bg-dark-card .rounded-full[id$='CountBadge'] {
-  font-weight: 700;
 }
 html body :is(#piggyMonthlyBody, #piggyEvolutionBody) {
   display: table-row-group;

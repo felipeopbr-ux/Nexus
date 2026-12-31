@@ -180,7 +180,7 @@
     };
     var card = function (l, v, c) {
       return (
-        '<div class="bg-dark-card border border-dark-border rounded-2xl p-4"><div class="text-[11px] text-gray-500">' +
+        '<div><div class="text-xs text-gray-500">' +
         l +
         '</div><div class="text-lg font-bold ' +
         c +
@@ -190,11 +190,11 @@
       );
     };
     box.innerHTML =
-      '<div class="grid grid-cols-2 gap-3">' +
+      '<div class="hx-balances">' +
       card('A receber', toRecv, 'text-emerald-400') +
       card('Já recebido', got, 'text-white') +
       '</div>' +
-      '<div class="bg-dark-card border border-dark-border rounded-2xl p-5 hx-editor"><h3 class="font-bold text-white text-sm">Novo reembolso esperado</h3>' +
+      '<div class="bg-dark-card border border-dark-border rounded-2xl p-5 hx-editor"><h3 class="font-bold text-white text-sm">Novo reembolso</h3>' +
       '<label>Gasto<select id="rbTx" class="' +
       IN +
       '">' +
@@ -371,8 +371,6 @@
       sw.apply(this, arguments);
       if (id === 'obs') dupCard();
       if (id !== 'reimb') return;
-      var mb = $('monthBar');
-      if (mb) mb.style.display = 'none';
       $('pageTitle').textContent = 'Reembolsos';
       $('pageSubtitle').textContent = 'Dinheiro que deve voltar para você';
       var h = $('pageHeaderLogo');

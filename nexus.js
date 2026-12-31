@@ -67,7 +67,7 @@
     badge.classList.remove('nx-expired');
     if (badge.dataset.kind === 'ok') expiry = setTimeout(() => badge.classList.add('nx-expired'), 2600);
   }).observe(badge, { childList: true });
-  const values = '.bal b.acc-val,.ex-k b.acc-val';
+  const values = '.nx-funds b.acc-val,.ex-k b.acc-val';
   function count() {
     frame = 0;
     if (
@@ -96,7 +96,7 @@
         document.documentElement.hasAttribute('data-noanim') ||
         document.body.classList.contains('hide-vals')
           ? 1
-          : Math.min(1, (now - start) / 300);
+          : Math.max(0, Math.min(1, (now - start) / 250));
       for (const item of items) {
         if (!item.el.isConnected || item.el.textContent !== item.last) continue;
         item.last = t === 1 ? item.final : currency.format(item.amount * (1 - (1 - t) ** 3));

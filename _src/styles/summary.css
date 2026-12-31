@@ -24,13 +24,6 @@ html body :is(.da-t, .ac-h) {
   font-weight: 650 !important;
   letter-spacing: -0.01em;
 }
-.ex-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-}
-.ex-top small,
 .ex-k small {
   display: block;
   font-size: 0.68rem;
@@ -38,14 +31,6 @@ html body :is(.da-t, .ac-h) {
   letter-spacing: 0.07em;
   text-transform: uppercase;
   opacity: 0.6;
-}
-.ex-big {
-  display: block;
-  font-size: 1.25rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  margin-top: 0.3rem;
 }
 .ex-eye {
   flex: none;
@@ -122,11 +107,6 @@ html body :is(.da-t, .ac-h) {
   opacity: 0.7;
   font-size: 0.66rem;
 }
-.ex-kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.6rem;
-}
 .ex-k {
   padding: 0.8rem 0.9rem;
   border-radius: 1rem;
@@ -188,12 +168,6 @@ html body :is(.da-t, .ac-h) {
   cursor: pointer;
 }
 @media (max-width: 700px) {
-  .ex-big {
-    font-size: 1.4rem;
-  }
-  .ex-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .ex-chart {
     height: 8rem;
   }

@@ -49,7 +49,7 @@ const volatileUI=(()=>{
 <meta name="msapplication-TileColor" content="#060D18">
 <meta name="msapplication-TileImage" content="./icon-192.png">
 <meta name="application-name" content="Nexus">
-<link rel="stylesheet" href="./base.css?v=52c5bcf31a32">
+<link rel="stylesheet" href="./base.css?v=c7d59f115977">
 <script>
 (function(){
 var u='./assets/nexus-mark.svg';
@@ -94,8 +94,8 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
 :where(.nx-flows b){display:block}
 :where(.nx-face[aria-hidden="true"]){visibility:hidden}
 </style>
-<link rel="stylesheet" href="./nexus.css?v=76ed4ddef6d1">
-<link rel="stylesheet" href="./views.css?v=885bdeade2da">
+<link rel="stylesheet" href="./nexus.css?v=d55dbceec340">
+<link rel="stylesheet" href="./views.css?v=a2af5a6dfac8">
 </head>
 <body class="bg-dark-bg text-gray-100 min-h-screen flex flex-col md:flex-row antialiased selection:bg-gold-500 selection:text-black"><div id="waiting" role="status"><span class="nx-loader"></span>Carregando Nexus…<button onclick="location.reload()">Recarregar</button></div>
     <!-- Mobile Header -->
@@ -358,7 +358,6 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
                         </div>
                         <div>
                             <h3 class="text-base font-bold text-white">Nova Entrada</h3>
-                            <p class="text-xs text-emerald-400 font-medium">Cadastrar Ganho / Receita</p>
                         </div>
                     </div>
                     <form id="incomeForm" onsubmit="addIncome(event)" class="space-y-4">
@@ -393,15 +392,9 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
                 </div>
                 <!-- Income List & Summary Table -->
                 <div class="bg-dark-card border border-dark-border rounded-2xl p-6 lg:col-span-2">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-sack-dollar"></i>
-                            </div>
-                            <h3 class="text-base font-bold text-white">Entradas do período</h3>
-                        </div>
-                        <span id="incomeCountBadge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">0 Registros</span>
-                    </div>
+                    <header class="vs-strip i"><div class="vs-hero"><small>Total de entradas</small><span id="incomeCountBadge"></span><b id="vsIT">—</b></div>
+                        <div class="vs-s"><small>Média</small><b id="vsIA">—</b></div>
+                        <div class="vs-s"><small>Maior entrada</small><b id="vsIM">—</b></div></header>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
                             <thead class="text-gray-400 border-b border-dark-border uppercase bg-dark-bg/50">
@@ -433,7 +426,6 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
                         </div>
                         <div>
                             <h3 class="text-base font-bold text-white">Novo Gasto</h3>
-                            <p class="text-xs text-rose-400 font-medium">Cadastrar Despesa / Saída</p>
                         </div>
                     </div>
                     <form id="expenseForm" onsubmit="addExpense(event)" class="space-y-4">
@@ -484,15 +476,9 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
                 </div>
                 <!-- Expense List & Summary Table -->
                 <div class="bg-dark-card border border-dark-border rounded-2xl p-6 lg:col-span-2">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-cart-shopping"></i>
-                            </div>
-                            <h3 class="text-base font-bold text-white">Gastos do período</h3>
-                        </div>
-                        <span id="expenseCountBadge" class="text-xs px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 font-medium">0 Registros</span>
-                    </div>
+                    <header class="vs-strip e"><div class="vs-hero"><small>Total de gastos</small><span id="expenseCountBadge"></span><b id="vsET">—</b></div>
+                        <div class="vs-s"><small>Média</small><b id="vsEA">—</b></div>
+                        <div class="vs-s"><small>Maior gasto</small><b id="vsEM">—</b></div></header>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
                             <thead class="text-gray-400 border-b border-dark-border uppercase bg-dark-bg/50">
@@ -550,9 +536,9 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
         </section>
 <!-- TAB 6: CENTRAL HISTORY -->
         <section id="tab-history" class="tab-content hidden space-y-6">
+            <section class="vs-strip a"><div class="vs-hero"><small>Resultado do período</small><b id="vsHT">—</b><span id="vsHN"></span></div><div class="vs-s"><small>Entradas</small><b id="vsHI" class="vs-pos">—</b></div><div class="vs-s"><small>Gastos</small><b id="vsHE" class="vs-neg">—</b></div></section>
             <div class="bg-dark-card border border-dark-border rounded-2xl p-6">
                 <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
-                    <h3 class="text-lg font-bold text-white">Histórico de Transações</h3>
 
                     <!-- Search & Filter Controls -->
                     <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
@@ -695,11 +681,11 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
         </div>
     </div>
     <!-- JAVASCRIPT LOGIC -->
-    <script src="./core.js?v=f244c189c7f9"></script>
+    <script src="./core.js?v=fd98cc57fba6"></script>
 
 <!-- nuvem-supabase -->
 <script src="./supabase.js?v=99a354a7e380"></script>
-<script src="./features.js?v=503af921ba2f"></script>
+<script src="./features.js?v=00e00a965573"></script>
 
 <div id="ffOffline">Sem internet. Alterações ainda não enviadas podem ser perdidas.</div>
 
@@ -711,5 +697,5 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
 
 <button type="button" hidden id="nxSync" aria-live="polite"></button>
 
-<script src="./nexus.js?v=27acf46fcb20"></script>
+<script src="./nexus.js?v=30347d43a34c"></script>
 </body></html>

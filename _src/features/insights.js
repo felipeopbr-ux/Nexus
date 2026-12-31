@@ -47,21 +47,16 @@
       tx = appState.transactions || [],
       sp = 0,
       inc = 0,
-      psp = 0,
-      cat = {};
+      psp = 0;
     tx.forEach(function (t) {
       var a = N(t.amount),
         dt = t.date || '';
       if (dt.indexOf(pre) === 0) {
         if (t.type === 'expense') {
           sp += a;
-          cat[t.category || 'Outros'] = (cat[t.category || 'Outros'] || 0) + a;
         } else if (t.type === 'income') inc += a;
       } else if (dt.indexOf(ppre) === 0 && t.type === 'expense' && N(dt.slice(8, 10)) <= day) psp += a;
     });
-    var top = Object.keys(cat).sort(function (a, b) {
-      return cat[b] - cat[a];
-    })[0];
     return {
       sp: sp,
       inc: inc,
@@ -69,9 +64,6 @@
       avg: sp / day,
       proj: (sp / day) * dim,
       left: dim - day,
-      top: top,
-      topv: top ? cat[top] : 0,
-      free: inc - sp,
       perDay: Math.max(0, inc - sp) / Math.max(1, dim - day + 1)
     };
   }
@@ -138,12 +130,13 @@
       })
       .join('');
     var h =
-      '<h3><span>Insights do mês</span><button type="button" id="ffRecBtn">Recorrências</button></h3><div class="ffi-grid">' +
+      '<h3><span>Ritmo do mês atual</span><button type="button" id="ffRecBtn">Recorrências</button></h3><div class="ffi-grid">' +
       '<div class="ffi-c"><small>Média por dia</small><b class="acc-val">' +
       f(s.avg) +
       '</b><em>' +
       s.left +
-      (s.left === 1 ? ' dia restante' : ' dias restantes') + '</em></div>' +
+      (s.left === 1 ? ' dia restante' : ' dias restantes') +
+      '</em></div>' +
       '<div class="ffi-c ' +
       (df != null && df > 0 ? 'up' : 'dn') +
       '"><small>Projeção de gastos</small><b class="acc-val">' +
@@ -155,11 +148,6 @@
       (s.inc > 0 ? f(s.perDay) : '—') +
       '</b><em>' +
       (s.inc > 0 ? 'entradas − gastos do mês' : 'sem entradas no mês') +
-      '</em></div>' +
-      '<div class="ffi-c"><small>Maior categoria</small><b>' +
-      (s.top ? E(s.top) : '—') +
-      '</b><em class="acc-val">' +
-      (s.top ? f(s.topv) : '') +
       '</em></div></div>' +
       (nx ? '<div class="ffi-nx"><small>Próximas recorrências</small>' + nx + '</div>' : '');
     if (c.dataset.h !== h) {

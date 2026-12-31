@@ -17,59 +17,59 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!sidebar.cl
 const select=document.getElementById("filterYear");const currentYear=new Date().getFullYear();select.innerHTML="";for(let y=currentYear-2;y<=currentYear+2;y++){
 const opt=document.createElement("option");opt.value=y;opt.textContent=y;opt.className="bg-dark-card";if(y===currentYear)opt.selected=true;select.appendChild(opt)}}
 function setTodayDates(){const today=localToday();document.getElementById("incDate").value=today;document.getElementById("expDate").value=today}function switchTab(tabId){
-document.querySelectorAll(".tab-content").forEach(el=>el.classList.add("hidden"));document.getElementById(`tab-${tabId}`).classList.remove("hidden");document.querySelectorAll(
-".nav-btn").forEach(btn=>{btn.className="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm text-gray-400 hover:text-white hove\
-r:bg-dark-hover transition-all duration-200"});const activeNav=document.getElementById(`nav-${tabId}`);if(activeNav){if(tabId==="incomes"){activeNav.className="\
-nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-emerald-400 bg-emerald-500/10 border border\
--emerald-500/20"}else if(tabId==="expenses"){activeNav.className="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition\
--all duration-200 text-rose-400 bg-rose-500/10 border border-rose-500/20"}else{activeNav.className="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded\
--xl font-medium text-sm transition-all duration-200 text-gold-500 bg-gold-500/10 border border-gold-500/20"}}const headerConfig={accounts:{title:"Minhas Contas",
-subtitle:"Saldo de cada banco e transferências entre contas",icon:'<i class="fa-solid fa-building-columns"></i>',style:"bg-blue-500/10 text-blue-400 border-blu\
-e-500/20"},dashboard:{title:"Dashboard",subtitle:"Visão geral do seu patrimônio e fluxo financeiro",icon:'<i class="fa-solid fa-table-cells-large"></i>',style:"\
-bg-gold-500/10 text-gold-500 border-gold-500/20"},incomes:{title:"Entradas de Dinheiro",subtitle:"Gestão completa de recebimentos, salários e ganhos extras",icon:'\
-<i class="fa-solid fa-hand-holding-dollar"></i>',style:"bg-emerald-500/20 text-emerald-400 border-emerald-500/30"},expenses:{title:"Lista de Gastos",subtitle:"C\
-ontrole rigoroso de despesas e saídas operacionais",icon:'<i class="fa-solid fa-credit-card"></i>',style:"bg-rose-500/20 text-rose-400 border-rose-500/30"},piggybanks:{
-title:"Cofrinhos e Metas",subtitle:"Organize seus objetivos e acompanhe as movimentações por mês",icon:'<i class="fa-solid fa-piggy-bank"></i>',style:"bg-blu\
-e-500/10 text-blue-400 border-blue-500/20"},history:{title:"Histórico Central",subtitle:"Auditoria completa e busca de todas as movimentações",icon:'<i class\
-="fa-solid fa-clock-rotate-left"></i>',style:"bg-gold-500/10 text-gold-500 border-gold-500/20"}};if(headerConfig[tabId]){const cfg=headerConfig[tabId];document.
-getElementById("pageTitle").textContent=cfg.title;document.getElementById("pageSubtitle").textContent=cfg.subtitle;const headerLogo=document.getElementById("pag\
-eHeaderLogo");headerLogo.className=`w-12 h-12 rounded-2xl border flex items-center justify-center text-xl shadow-lg ${cfg.style}`;headerLogo.innerHTML=cfg.icon}
-if(tabId==="dashboard")updateDashboard();if(tabId==="incomes")renderIncomesTable();if(tabId==="expenses")renderExpensesTable();if(tabId==="piggybanks"){renderPiggybanks();
-renderPiggyMonthly()}if(tabId==="history")renderHistoryTable();if(tabId==="accounts")renderAccounts();document.getElementById("sidebar").classList.add("-transla\
-te-x-full");document.getElementById("sidebarOverlay").classList.add("hidden")}function formatCurr(val){return window.fmtMoney?fmtMoney(val||0):new Intl.NumberFormat(
-"pt-BR",{style:"currency",currency:"BRL"}).format(val||0)}function formatDate(dateStr){if(!dateStr)return"";const parts=dateStr.split("-");if(parts.length===3)return window.
-fmtDate?fmtDate(parts):`${parts[2]}/${parts[1]}/${parts[0]}`;return dateStr}function piggyTypeLabel(type){return{deposit:"Depósito",withdraw:"Resgate",transfer_in:"\
-Transferência recebida",transfer_out:"Transferência enviada"}[type]||type}function r2(v){return Math.round((Number(v)+Number.EPSILON)*100)/100}function showToast(msg,type="\
-success"){const toast=document.getElementById("toast");const content=document.getElementById("toastContent");const colorClass=type==="success"?"text-emerald-400\
- border-emerald-500/30":"text-rose-400 border-rose-500/30";const icon=type==="success"?"fa-check-circle":"fa-exclamation-circle";content.className=`flex items-c\
-enter space-x-3 px-4 py-3 rounded-xl shadow-2xl bg-dark-card border text-sm font-medium ${colorClass}`;content.innerHTML=`<i class="fa-solid ${icon}"></i><span>\
-</span>`;content.lastElementChild.textContent=msg;toast.setAttribute("role","status");toast.classList.remove("hidden");clearTimeout(window._tt);window._tt=setTimeout(
-()=>toast.classList.add("hidden"),6e3)};function parseTags(value){return String(value||"").split(",").map(tag=>tag.replace(/[<>"'&\\]/g,"").trim().replace(/^#/,
-"").slice(0,20)).filter(Boolean).slice(0,6)}function addIncome(event){submitMovement(event,"income","inc")}function addExpense(event){submitMovement(event,"expe\
-nse","exp")}function submitMovement(event,type,prefix){event.preventDefault();const field=name=>document.getElementById(prefix+name);const desc=field("Desc").value.
-trim(),amount=r2(parseFloat(field("Amount").value));if(!Number.isFinite(amount)||amount<=0)return showToast("Informe um valor maior que zero.","error");const date=field(
-"Date").value;if(!desc||!date)return showToast("Informe descrição e data.","error");const record={id:uid(),type,desc,amount,date,category:field("Category").value};
-if(type==="expense")record.method=field("Method").value;const account=field("Account")?.value;if(account)record.account=account;const tags=parseTags(field("Tags")?.
-value);if(tags.length)record.tags=tags;appState.transactions.push(record);saveData();document.getElementById(type+"Form").reset();setTodayDates();if(account)field(
-"Account").value=account;if(type==="income")renderIncomesTable();else renderExpensesTable();updateDashboard();showToast(type==="income"?"Entrada registrada com \
-sucesso!":"Gasto registrado com sucesso!")}function deleteTransaction(id){const t=appState.transactions.find(x=>x.id===id);if(!t)return;appState.transactions=appState.
-transactions.filter(x=>x.id!==id);window._undo=t;saveData();refreshAll();showToast('Registro removido. <button onclick="undoDelete()" class="underline font-bold\
- ml-2">Desfazer</button>',"error")}const CAT_META={expense:{alimentacao:["solid","utensils","#FF9F0A"],mercado:["solid","basket-shopping","#FF9F0A"],transporte:[
-"solid","car-side","#0A84FF"],combustivel:["solid","gas-pump","#0A84FF"],lazer:["solid","gamepad","#FF375F"],viagem:["solid","plane","#FF375F"],compras:["solid",
-"bag-shopping","#BF5AF2"],"compras online":["solid","cart-shopping","#FF6B9D"],vestuario:["solid","shirt","#BF5AF2"],assinaturas:["solid","tv","#64D2FF"],estudos:[
-"solid","graduation-cap","#30D158"],saude:["solid","heart-pulse","#40C8E0"],familia:["solid","people-roof","#FF9F0A"],contas:["solid","file-invoice-dollar","#FF\
-453A"],moradia:["solid","house","#30D158"],pets:["solid","paw","#FF9500"],beleza:["solid","scissors","#FF375F"],academia:["solid","dumbbell","#30D158"],cartao:[
-"solid","credit-card","#8793ab"],impostos:["solid","landmark","#FF453A"],outros:["solid","ellipsis","#828ea6"]},income:{youtube:["brands","youtube","#FF453A"],salario:[
-"solid","money-bill-wave","#30D158"],"servicos extras":["solid","briefcase","#0ea5e9"],freelance:["solid","laptop-code","#0ea5e9"],presentes:["solid","gift","#F\
-F375F"],reembolsos:["solid","rotate-left","#BF5AF2"],investimentos:["solid","chart-line","#30D158"],rendimentos:["solid","coins","#FFD60A"],vendas:["solid","tag\
-s","#FF9F0A"],outros:["solid","wallet","#30D158"]}};function _catKey(c){return String(c||"Outros").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,
-"")}function catMeta(category,type){const t=type==="income"?"income":"expense";const k=_catKey(category);return CAT_META[t][k]||(t==="income"?["solid","wallet",
-"#30D158"]:["solid","tag","#8793ab"])}function catColor(category,type){return catMeta(category,type)[2]}function _hexA(hex,a){const n=parseInt(hex.slice(1),16);
-return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}function categoryIconHTML(category,type,size){const[pre,ic,col]=catMeta(category,type);const sz=size||32;return`\
-<span class="cat-ico" style="width:${sz}px;height:${sz}px;color:${col};background:linear-gradient(135deg,${_hexA(col,.22)},${_hexA(col,.08)});border-color:${_hexA(
-col,.35)}"><i class="fa-${pre} fa-${ic}"></i></span>`}function categoryChipHTML(category,type){const[pre,ic,col]=catMeta(category,type);return`<span class="cat-\
-chip" style="color:${col};background:${_hexA(col,.12)};border-color:${_hexA(col,.3)}"><i class="fa-${pre} fa-${ic}"></i><span>${esc(category||"-")}</span></span\
->`}function renderIncomesTable(){const tbody=document.getElementById("incomeTableBody");if(!tbody)return;tbody.innerHTML="";const incomes=getFilteredTransactions().
+window.nxSyncPeriod?.(tabId);document.querySelectorAll(".tab-content").forEach(el=>el.classList.add("hidden"));document.getElementById(`tab-${tabId}`).classList.
+remove("hidden");document.querySelectorAll(".nav-btn").forEach(btn=>{btn.className="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium \
+text-sm text-gray-400 hover:text-white hover:bg-dark-hover transition-all duration-200"});const activeNav=document.getElementById(`nav-${tabId}`);if(activeNav){
+if(tabId==="incomes"){activeNav.className="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-\
+emerald-400 bg-emerald-500/10 border border-emerald-500/20"}else if(tabId==="expenses"){activeNav.className="nav-btn w-full flex items-center space-x-3 px-4 py-\
+3 rounded-xl font-medium text-sm transition-all duration-200 text-rose-400 bg-rose-500/10 border border-rose-500/20"}else{activeNav.className="nav-btn w-full fl\
+ex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-gold-500 bg-gold-500/10 border border-gold-500/20"}}const headerConfig={
+accounts:{title:"Minhas Contas",subtitle:"Saldo de cada banco e transferências entre contas",icon:'<i class="fa-solid fa-building-columns"></i>',style:"bg-blue\
+-500/10 text-blue-400 border-blue-500/20"},dashboard:{title:"Dashboard",subtitle:"Visão geral do seu patrimônio e fluxo financeiro",icon:'<i class="fa-solid f\
+a-table-cells-large"></i>',style:"bg-gold-500/10 text-gold-500 border-gold-500/20"},incomes:{title:"Entradas de Dinheiro",subtitle:"Gestão completa de recebimen\
+tos, salários e ganhos extras",icon:'<i class="fa-solid fa-hand-holding-dollar"></i>',style:"bg-emerald-500/20 text-emerald-400 border-emerald-500/30"},expenses:{
+title:"Lista de Gastos",subtitle:"Controle rigoroso de despesas e saídas operacionais",icon:'<i class="fa-solid fa-credit-card"></i>',style:"bg-rose-500/20 tex\
+t-rose-400 border-rose-500/30"},piggybanks:{title:"Cofrinhos e Metas",subtitle:"Organize seus objetivos e acompanhe as movimentações por mês",icon:'<i class=\
+"fa-solid fa-piggy-bank"></i>',style:"bg-blue-500/10 text-blue-400 border-blue-500/20"},history:{title:"Histórico Central",subtitle:"Auditoria completa e busca\
+ de todas as movimentações",icon:'<i class="fa-solid fa-clock-rotate-left"></i>',style:"bg-gold-500/10 text-gold-500 border-gold-500/20"}};if(headerConfig[tabId]){
+const cfg=headerConfig[tabId];document.getElementById("pageTitle").textContent=cfg.title;document.getElementById("pageSubtitle").textContent=cfg.subtitle;const headerLogo=document.
+getElementById("pageHeaderLogo");headerLogo.className=`w-12 h-12 rounded-2xl border flex items-center justify-center text-xl shadow-lg ${cfg.style}`;headerLogo.
+innerHTML=cfg.icon}if(tabId==="dashboard")updateDashboard();if(tabId==="incomes")renderIncomesTable();if(tabId==="expenses")renderExpensesTable();if(tabId==="pi\
+ggybanks"){renderPiggybanks();renderPiggyMonthly()}if(tabId==="history")renderHistoryTable();if(tabId==="accounts")renderAccounts();document.getElementById("sid\
+ebar").classList.add("-translate-x-full");document.getElementById("sidebarOverlay").classList.add("hidden")}function formatCurr(val){return window.fmtMoney?fmtMoney(
+val||0):new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(val||0)}function formatDate(dateStr){if(!dateStr)return"";const parts=dateStr.split(
+"-");if(parts.length===3)return window.fmtDate?fmtDate(parts):`${parts[2]}/${parts[1]}/${parts[0]}`;return dateStr}function piggyTypeLabel(type){return{deposit:"\
+Depósito",withdraw:"Resgate",transfer_in:"Transferência recebida",transfer_out:"Transferência enviada"}[type]||type}function r2(v){return Math.round((Number(
+v)+Number.EPSILON)*100)/100}function showToast(msg,type="success"){const toast=document.getElementById("toast");const content=document.getElementById("toastCont\
+ent");const colorClass=type==="success"?"text-emerald-400 border-emerald-500/30":"text-rose-400 border-rose-500/30";const icon=type==="success"?"fa-check-circle":
+"fa-exclamation-circle";content.className=`flex items-center space-x-3 px-4 py-3 rounded-xl shadow-2xl bg-dark-card border text-sm font-medium ${colorClass}`;content.
+innerHTML=`<i class="fa-solid ${icon}"></i><span></span>`;content.lastElementChild.textContent=msg;toast.setAttribute("role","status");toast.classList.remove("h\
+idden");clearTimeout(window._tt);window._tt=setTimeout(()=>toast.classList.add("hidden"),6e3)};function parseTags(value){return String(value||"").split(",").map(
+tag=>tag.replace(/[<>"'&\\]/g,"").trim().replace(/^#/,"").slice(0,20)).filter(Boolean).slice(0,6)}function addIncome(event){submitMovement(event,"income","inc")}
+function addExpense(event){submitMovement(event,"expense","exp")}function submitMovement(event,type,prefix){event.preventDefault();const field=name=>document.getElementById(
+prefix+name);const desc=field("Desc").value.trim(),amount=r2(parseFloat(field("Amount").value));if(!Number.isFinite(amount)||amount<=0)return showToast("Informe\
+ um valor maior que zero.","error");const date=field("Date").value;if(!desc||!date)return showToast("Informe descrição e data.","error");const record={id:uid(),
+type,desc,amount,date,category:field("Category").value};if(type==="expense")record.method=field("Method").value;const account=field("Account")?.value;if(account)
+record.account=account;const tags=parseTags(field("Tags")?.value);if(tags.length)record.tags=tags;appState.transactions.push(record);saveData();document.getElementById(
+type+"Form").reset();setTodayDates();if(account)field("Account").value=account;if(type==="income")renderIncomesTable();else renderExpensesTable();updateDashboard();
+showToast(type==="income"?"Entrada registrada com sucesso!":"Gasto registrado com sucesso!")}function deleteTransaction(id){const t=appState.transactions.find(x=>x.
+id===id);if(!t)return;appState.transactions=appState.transactions.filter(x=>x.id!==id);window._undo=t;saveData();refreshAll();showToast('Registro removido. <but\
+ton onclick="undoDelete()" class="underline font-bold ml-2">Desfazer</button>',"error")}const CAT_META={expense:{alimentacao:["solid","utensils","#FF9F0A"],mercado:[
+"solid","basket-shopping","#FF9F0A"],transporte:["solid","car-side","#0A84FF"],combustivel:["solid","gas-pump","#0A84FF"],lazer:["solid","gamepad","#FF375F"],viagem:[
+"solid","plane","#FF375F"],compras:["solid","bag-shopping","#BF5AF2"],"compras online":["solid","cart-shopping","#FF6B9D"],vestuario:["solid","shirt","#BF5AF2"],
+assinaturas:["solid","tv","#64D2FF"],estudos:["solid","graduation-cap","#30D158"],saude:["solid","heart-pulse","#40C8E0"],familia:["solid","people-roof","#FF9F0\
+A"],contas:["solid","file-invoice-dollar","#FF453A"],moradia:["solid","house","#30D158"],pets:["solid","paw","#FF9500"],beleza:["solid","scissors","#FF375F"],academia:[
+"solid","dumbbell","#30D158"],cartao:["solid","credit-card","#8793ab"],impostos:["solid","landmark","#FF453A"],outros:["solid","ellipsis","#828ea6"]},income:{youtube:[
+"brands","youtube","#FF453A"],salario:["solid","money-bill-wave","#30D158"],"servicos extras":["solid","briefcase","#0ea5e9"],freelance:["solid","laptop-code","\
+#0ea5e9"],presentes:["solid","gift","#FF375F"],reembolsos:["solid","rotate-left","#BF5AF2"],investimentos:["solid","chart-line","#30D158"],rendimentos:["solid",
+"coins","#FFD60A"],vendas:["solid","tags","#FF9F0A"],outros:["solid","wallet","#30D158"]}};function _catKey(c){return String(c||"Outros").trim().toLowerCase().normalize(
+"NFD").replace(/[\u0300-\u036f]/g,"")}function catMeta(category,type){const t=type==="income"?"income":"expense";const k=_catKey(category);return CAT_META[t][k]||
+(t==="income"?["solid","wallet","#30D158"]:["solid","tag","#8793ab"])}function catColor(category,type){return catMeta(category,type)[2]}function _hexA(hex,a){const n=parseInt(
+hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}function categoryIconHTML(category,type,size){const[pre,ic,col]=catMeta(category,type);const sz=size||
+32;return`<span class="cat-ico" style="width:${sz}px;height:${sz}px;color:${col};background:linear-gradient(135deg,${_hexA(col,.22)},${_hexA(col,.08)});border-c\
+olor:${_hexA(col,.35)}"><i class="fa-${pre} fa-${ic}"></i></span>`}function categoryChipHTML(category,type){const[pre,ic,col]=catMeta(category,type);return`<spa\
+n class="cat-chip" style="color:${col};background:${_hexA(col,.12)};border-color:${_hexA(col,.3)}"><i class="fa-${pre} fa-${ic}"></i><span>${esc(category||"-")}\
+</span></span>`}function renderIncomesTable(){const tbody=document.getElementById("incomeTableBody");if(!tbody)return;tbody.innerHTML="";const incomes=getFilteredTransactions().
 filter(t=>t.type==="income").sort((a,b)=>new Date(b.date)-new Date(a.date));document.getElementById("incomeCountBadge").textContent=`${incomes.length} ${incomes.
 length===1?"Registro":"Registros"}`;if(incomes.length===0){tbody.innerHTML=`<tr><td colspan="5" class="py-6 text-center text-gray-500">Nenhuma entrada neste per\
 íodo.</td></tr>`;return}incomes.forEach(t=>{const tr=document.createElement("tr");tr.className="hover:bg-dark-hover transition";tr.innerHTML=`

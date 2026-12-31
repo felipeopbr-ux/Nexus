@@ -305,13 +305,7 @@ html body #txEditModal.nx-sheet .nx-actions {
   align-items: stretch;
   gap: 8px;
 }
-#nxHomeHead .nx-tools #ffDs {
-  margin: 0 !important;
-  flex: 1;
-  min-width: 0;
-}
-.nx-add,
-.nx-first {
+.nx-add {
   font-size: 0.87rem;
   font-weight: 700;
   min-height: 44px;
@@ -328,11 +322,6 @@ html body #txEditModal.nx-sheet .nx-actions {
   border: 1px solid currentColor;
   border-radius: 6px;
   padding: 1px 6px;
-}
-#ffD .nx-first {
-  margin-top: 10px;
-  background: rgb(var(--g5) / 0.1);
-  color: rgb(var(--c-text));
 }
 #ffOffline {
   display: none !important;
@@ -439,7 +428,7 @@ html body #nxHomeHead .gr {
   gap: 4px;
 }
 html body #ffD .tx {
-  padding-block: 7px;
+  padding-block: 5px;
   gap: 10px;
 }
 html body #ffD .bal {
@@ -458,7 +447,7 @@ html body #ffD .hd {
   margin-top: 8px;
   border-top: 1px solid currentColor;
   border-color: color-mix(in srgb, currentColor 22%, transparent);
-  padding-top: 8px;
+  padding-top: 6px;
   container-type: inline-size;
 }
 .nx-caption,
@@ -528,9 +517,9 @@ html body #ffD .hd {
 .nx-plot {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  height: clamp(112px, 20cqw, 144px);
+  height: clamp(106px, 20cqw, 136px);
   position: relative;
-  margin: 16px 0 23px 48px;
+  margin: 12px 0 22px 48px;
   cursor: crosshair;
   touch-action: pan-y pinch-zoom;
 }
@@ -700,21 +689,11 @@ html:root body #ffD .cg .ct {
 }
 html body #ffD .nx-accounts .em {
   flex: 1;
-  min-height: 160px;
+  min-height: 0;
   height: auto;
   margin: 0;
-  padding: 22px;
+  padding: 12px;
   line-height: 1.6;
-}
-html body #ffD .nx-open-goals,
-html body #ffD .ba button {
-  background: rgb(var(--c-card));
-  border: 1px solid rgb(var(--c-border));
-  min-height: 44px;
-}
-html body #ffD .nx-open-goals:hover,
-html body #ffD .ba button:hover {
-  background: rgb(var(--c-hover));
 }
 #nxLogin .nx-remember {
   display: flex;
@@ -764,7 +743,7 @@ html body #ffD .ba button:hover {
 #ffD .nx-wallet {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 9px;
+  gap: 7px;
   container-type: inline-size;
 }
 #ffD .nx-account {
@@ -797,10 +776,6 @@ html body #ffD .ba button:hover {
   border-radius: 12px;
   cursor: pointer;
   touch-action: manipulation;
-}
-#ffD .nx-wallet:has(.nx-account:nth-child(4)) .nx-face {
-  min-height: 64px;
-  padding-block: 7px;
 }
 #ffD .nx-bank.sea {
   --base: #003457;
@@ -836,9 +811,9 @@ html body #ffD .ba button:hover {
   display: grid;
   align-content: center;
   gap: 2px 10px;
-  padding: 7px 12px;
+  padding: 5px 11px;
   min-width: 0;
-  min-height: 62px;
+  min-height: 54px;
   border-radius: inherit;
   background:
     radial-gradient(ellipse at 88% 110%, #ffffff21, transparent 51%),
@@ -1024,24 +999,6 @@ html body #ffD .ba button:hover {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  #ffD .nx-wallet + .ctot {
-    animation: nxIn 260ms 150ms backwards;
-  }
-  #ffD .nx-wallet ~ .ba button {
-    transition:
-      transform 160ms,
-      box-shadow 180ms;
-  }
-  #ffD .nx-wallet ~ .ba button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px -9px #18284572;
-  }
-  #ffD .nx-wallet ~ .ba button:active {
-    transform: scale(0.96);
-  }
-}
-
 /* Nexus • tokens compartilhados e superfícies */
 html:root {
   --nx-spring: cubic-bezier(0.2, 0.75, 0.21, 1);
@@ -1135,7 +1092,7 @@ html body #ffD .nx-annual {
 }
 #ffD .nx-plot {
   flex: 1 0 auto;
-  min-height: 112px;
+  min-height: 106px;
 }
 #ffD .nx-series-0 {
   background: var(--flow-in);
@@ -1194,11 +1151,6 @@ html body #ffD .nx-annual {
 }
 #ffD .nx-tick {
   border-color: #ffffff2b;
-}
-@container (max-width:380px) {
-  .nx-caption strong {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   #ffD .nx-lines {
@@ -1296,8 +1248,7 @@ html body #ffD .nx-annual {
       width: 36px !important;
       font-size: 1rem !important;
     }
-    #nxHomeHead .nx-add,
-    #nxHomeHead #ffDs {
+    #nxHomeHead .nx-add {
       height: 36px !important;
       min-height: 36px !important;
       font-size: 0.8rem !important;
@@ -1316,16 +1267,7 @@ html body #ffD .nx-annual {
       min-height: 31px !important;
       border-radius: 10px !important;
     }
-    #ffD .ex-kpis .ex-k {
-      border: 0 !important;
-      border-left: var(--nx-edge) !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      background: transparent !important;
-    }
-    #ffD .nx-inspect,
-    #ffD .ba button,
-    #ffD .nx-open-goals {
+    #ffD .nx-inspect {
       min-height: 34px !important;
       height: 34px !important;
     }
@@ -1355,13 +1297,21 @@ html body #ffD .nx-annual {
     border: var(--nx-edge) !important;
     box-shadow: var(--nx-depth) !important;
   }
-  @media (max-width: 650px) {
-    .fx-stack .ac-tiles .ac-tile {
-      border: none !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      background: none !important;
+  .fx-stack .ac-tiles .ac-ico {
+    display: none !important;
+  }
+  .fx-stack .ac-tiles .ac-tile {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: none !important;
+  }
+  @media (min-width: 651px) {
+    .fx-stack .ac-tiles .ac-tile + .ac-tile {
+      border-left: var(--nx-edge) !important;
     }
+  }
+  @media (max-width: 650px) {
     .fx-stack .ac-tiles .ac-tile + .ac-tile {
       border-top: var(--nx-edge) !important;
     }
@@ -1484,8 +1434,7 @@ html body #ffD .nx-annual {
   z-index: 3;
 }
 #ffD .nx-inspect {
-  margin: 10px 0 -8px;
-  align-self: flex-start;
+  margin: 0;
   min-height: 44px;
   font-size: 13px;
   color: #fff;
@@ -1595,6 +1544,26 @@ html body #ffD .nx-annual {
     background-color: #ffffff14;
   }
 }
+@container dashboard (width >= 1060px) {
+  html body #ffD .nx-annual {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 10px;
+  }
+  #ffD .nx-annual .nx-caption {
+    grid-area: 1/2;
+    flex-direction: column;
+  }
+  #ffD .nx-totals {
+    grid-area: 1/1;
+    margin: 0;
+  }
+  #ffD .nx-plot,
+  #ffD .nx-none {
+    grid-column: 1/-1;
+  }
+}
 @container dashboard (680px <= width < 1060px) {
   html body #ffD .r1 > .cd.nx-balance:first-child {
     display: grid;
@@ -1619,7 +1588,6 @@ html body #ffD .nx-annual {
   #ffD .nx-totals b {
     font-size: 1rem;
   }
-  #ffD .nx-caption strong,
   #ffD .nx-month span {
     display: none;
   }
@@ -1628,7 +1596,7 @@ html body #ffD .nx-annual {
   }
   #ffD .nx-plot,
   #ffD .nx-none {
-    grid-area: 1/2/4/3;
+    grid-area: 1/2/3/3;
     height: 118px;
   }
   #ffD .nx-inspect {

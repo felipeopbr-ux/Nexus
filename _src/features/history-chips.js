@@ -23,6 +23,8 @@
       return (
         '<button type="button" class="hc-chip' +
         (cur === id ? ' on' : '') +
+        '" aria-pressed="' +
+        String(cur === id) +
         '" data-t="' +
         id +
         '" onclick="switchTab(\'' +
@@ -35,7 +37,7 @@
     }
     return (
       '<div class="hc-bar" data-hc="1">' +
-      chip('history', 'Todos os lançamentos', 0) +
+      chip('history', 'Lançamentos', 0) +
       chip('obs', 'Observações', c.obs) +
       chip('reimb', 'Reembolsos', c.reimb) +
       '</div>'

@@ -1,7 +1,7 @@
 /* Preferências. A navegação e o conteúdo se adaptam à largura disponível. */
 #nxPreferences {
   display: grid;
-  grid-template-columns: clamp(230px, 22vw, 305px) minmax(0, 1fr);
+  grid-template-columns: clamp(215px, 18vw, 264px) minmax(0, 1fr);
   gap: var(--space-grid);
   align-items: start;
   scroll-margin-top: 90px;
@@ -20,40 +20,8 @@
   position: sticky;
   top: 12px;
   overflow: hidden;
-  padding: 12px;
+  padding: 9px;
 }
-.prefs-profile {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 8px 10px 14px;
-}
-.prefs-profile span {
-  flex: none;
-  width: 46px;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 15px;
-  background: var(--nx-ink);
-  color: white;
-  font-size: 17px;
-  font-weight: 800;
-}
-.prefs-profile div {
-  min-width: 0;
-}
-.prefs-profile :is(strong, small) {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.prefs-profile strong {
-  font-size: 1rem;
-  letter-spacing: -0.03em;
-}
-.prefs-profile small,
 .prefs-card header p,
 .prefs-empty,
 .prefs-choice small,
@@ -349,12 +317,6 @@
   .prefs-side {
     position: static;
   }
-  .prefs-profile {
-    padding: 3px 4px 13px;
-  }
-  .prefs-profile span {
-    width: 40px;
-  }
   .prefs-menu {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
@@ -367,6 +329,11 @@
     justify-content: center;
     text-align: center;
     flex-direction: column;
+  }
+  @media (min-width: 590px) {
+    .prefs-menu {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
   }
   .prefs-menu button[aria-current]::after {
     display: none;

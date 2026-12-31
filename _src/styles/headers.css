@@ -79,7 +79,7 @@ html:root {
 }
 .nx-pagebar .nx-tools {
   order: 3;
-  flex: 0 1 404px;
+  flex: none;
   white-space: nowrap;
 }
 #ffFilterRow {
@@ -130,7 +130,7 @@ html:root {
 }
 #ffFilterRow > div:first-child > i,
 #ffFilterRow #nxPeriod ~ #filterMonth,
-#ffFilterRow:has(#monthBar[style*='display: none']) :is(#nxPeriod, #filterMonth) {
+#ffFilterRow[hidden] {
   display: none !important;
 }
 #ffFilterRow select option {
@@ -165,14 +165,6 @@ html:root {
   width: 100%;
   border-radius: 9px !important;
 }
-@media (max-width: 1040px) {
-  .nx-pagebar .nx-tools {
-    flex: none;
-  }
-  #nxHomeHead .nx-tools #ffDs {
-    display: none;
-  }
-}
 @media (pointer: coarse), (max-width: 767px) {
   #ffFilterRow #filterYear {
     appearance: none;
@@ -192,7 +184,7 @@ html:root {
     justify-content: center;
     gap: 6px;
   }
-  .nx-pagebar:has(#ffFilterRow[style*='display: none']) {
+  .nx-pagebar:has(#ffFilterRow[hidden]) {
     display: none;
   }
   #nxHomeHead .gr,

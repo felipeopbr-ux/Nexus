@@ -3,16 +3,11 @@ html[data-theme='light'] body :is(input, select, textarea).bg-transparent {
   border-color: transparent !important;
 }
 /* Cofrinhos */
-.pg-grid {
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) !important;
-  gap: 1.1rem !important;
-}
 .pg-card {
   position: relative;
   transition:
     transform 0.15s,
     box-shadow 0.15s;
-  padding: 1.2rem 1.25rem !important;
 }
 .pg-card:hover {
   transform: translateY(-2px);

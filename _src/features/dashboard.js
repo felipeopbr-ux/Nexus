@@ -90,7 +90,7 @@
           '</button>'
         );
       }).join('') +
-      '</nav><div class="rt"><button type="button" class="nx-quick-wide" onclick="quickAdd()" aria-label="Novo lançamento">+</button><button class="ib" id="ffTs" aria-label="Buscar">' +
+      '</nav><div class="rt"><button type="button" class="nx-quick-wide" onclick="quickAdd()" aria-label="Novo lançamento">+</button><button class="ib" id="ffTs" aria-label="Buscar" title="Buscar (Ctrl K)" aria-keyshortcuts="Control+k Meta+k">' +
       IC.s +
       '</button><button class="ib nf-bell" id="ffTb" aria-label="Notificações">' +
       IC.b +
@@ -166,7 +166,7 @@
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * q;
   }
   // Agrupa os movimentos uma vez, sem reordenar nem modificar os registros.
-  function summarize(transactions, year, current, previous, today) {
+  function summarize(transactions, year, current, today) {
     const months = Array.from({ length: 12 }, () => [0, 0]);
     const cat = Object.create(null),
       recent = [],
@@ -184,7 +184,7 @@
         months[m][index] += value;
         annualNet += index ? -value : value;
       }
-      if (key === previous) prior[index] += value;
+      if (key === year - 1 + '-12') prior[index] += value;
       if (key === current) {
         net += index ? -value : value;
         if (index) {
@@ -214,7 +214,6 @@
     });
     const labels = Array.from({ length: 5 }, (_, k) => compact.format((limit * k) / 4));
     const gutter = Math.max(38, Math.max(...labels.map((x) => x.length)) * 6.5 + 10);
-    const money = months[selected];
     const bars = months
       .map(
         (pair, m) => `
@@ -226,7 +225,7 @@
       )
       .join('');
     return `<section class="nx-annual" data-mode="${flowMode}" aria-label="Movimentação mensal">
-  <div class="nx-caption"><strong>Fluxo mensal</strong>
+  <div class="nx-caption">
    ${
      max
        ? `<div class="nx-modes" role="group" aria-label="Visualização do fluxo">
@@ -238,7 +237,7 @@
    <output>${MS[selected]}</output>
    <button type="button" aria-label="Próximo mês do gráfico" data-step="1">›</button>
   </div></div>
-  <div class="nx-totals" aria-live="polite">${['Entradas', 'Gastos'].map((name, i) => `<div><span><i class="nx-series-${i}"></i>${name}</span><b class="acc-val">${$$(money[i])}</b></div>`).join('')}</div>
+  <div class="nx-totals" aria-live="polite">${['Entradas', 'Gastos'].map((name, i) => `<div><span><i class="nx-series-${i}"></i>${name}</span><b class="acc-val"></b><small class="nx-change acc-val"></small></div>`).join('')}</div>
   ${
     max
       ? `<div class="nx-plot" style="margin-inline-start:${gutter}px" tabindex="0" role="slider" aria-label="Mês do fluxo" aria-valuemin="1" aria-valuemax="12" aria-valuenow="${selected + 1}" aria-valuetext="${MS[selected]}">
@@ -251,12 +250,30 @@
   }
  </section>`;
   }
-  function wire(months, selected, year) {
+  function wire(months, selected, year, december) {
     const root = document.querySelector('#ffD .nx-annual');
     if (!root) return;
     const nodes = [...root.querySelectorAll('.nx-month')];
     const values = root.querySelectorAll('.nx-totals b');
     const output = root.querySelector('output');
+    function updateSummary(m) {
+      const [income, expense] = months[m];
+      const previous = m ? months[m - 1] : december;
+      const net = income - expense;
+      const rate = income > 0 ? (net / income) * 100 : null;
+      const panel = root.closest('.nx-balance');
+      panel.querySelector('.nx-net').textContent = $$(net);
+      panel.querySelector('.nx-rate').textContent = rate == null ? '' : 'Poupança ' + rate.toFixed(0) + '%';
+      values.forEach((node, i) => {
+        const value = months[m][i];
+        node.textContent = $$(value);
+        const delta = previous[i] > 0 ? ((value - previous[i]) / previous[i]) * 100 : null;
+        const trend = node.nextElementSibling;
+        trend.textContent =
+          delta == null ? '' : (delta >= 0 ? '+' : '−') + Math.abs(delta).toFixed(0) + '% vs mês ant.';
+      });
+    }
+    updateSummary(selected);
     function choose(m) {
       if (m === selected || !months[m]) return;
       if (nodes.length) {
@@ -267,9 +284,7 @@
       output.textContent = MS[m];
       plot?.setAttribute('aria-valuenow', m + 1);
       plot?.setAttribute('aria-valuetext', MS[m]);
-      values.forEach((node, i) => {
-        node.textContent = $$(months[m][i]);
-      });
+      updateSummary(m);
       if (
         !document.documentElement.hasAttribute('data-noanim') &&
         !matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -291,13 +306,13 @@
     details.className = 'nx-inspect';
     details.type = 'button';
     details.setAttribute('aria-haspopup', 'dialog');
-    details.textContent = 'Ver lançamentos do mês  →';
+    details.textContent = 'Lançamentos →';
     details.onclick = () =>
       window.nexusMonth?.(
         year + '-' + pad(selected + 1),
         appState.transactions.filter((t) => t.date && ['income', 'expense'].includes(t.type))
       );
-    root.append(details);
+    root.closest('.nx-balance').querySelector('.tl').append(details);
     const modes = root.querySelectorAll('button[data-mode]');
     function change(mode) {
       root.dataset.mode = flowMode = mode;
@@ -366,26 +381,26 @@
       })
       .join('');
     return `<section class="cd nx-savings" aria-labelledby="nxSavingsTitle">
-      <div class="tl"><h3 class="tt" id="nxSavingsTitle">Saldo em cofrinhos <span class="pill">${goals.length}</span></h3></div>
+      <div class="tl"><h3 class="tt" id="nxSavingsTitle">Cofrinhos <span class="pill">${goals.length}</span></h3>
+      <button type="button" class="nx-open-goals" onclick="switchTab('piggybanks')">Ver cofrinhos →</button></div>
       <div class="nx-saved">
         <div class="nx-dial" style="--progress:${Math.max(0, goalsPct)}%">
           ${target > 0 ? `<strong class="acc-val">${goalsPct}%</strong>` : '<i class="fa-solid fa-piggy-bank" aria-hidden="true"></i>'}
         </div>
-        <div><small>Total guardado</small><b class="acc-val">${$$(totalPiggy)}</b>
+        <div><b class="acc-val">${$$(totalPiggy)}</b>
         ${target > 0 ? `<small class="acc-val">Metas · ${$$(funded)} de ${$$(target)}</small>` : ''}</div>
       </div>
       ${rows ? `<ul class="nx-goals">${rows}</ul>` : '<p class="nx-goal-empty">Crie um cofrinho para acompanhar sua primeira meta.</p>'}
-      <button type="button" class="nx-open-goals" onclick="switchTab('piggybanks')">${goals.length ? 'Ver cofrinhos' : 'Abrir cofrinhos'} <span aria-hidden="true">→</span></button>
     </section>`;
   }
-  function stack(balances, total, flow, month) {
+  function stack(balances, flow, month) {
     const all = appState.accounts || [];
     const ac = all
       .slice()
       .sort((a, b) => balances.get(b) - balances.get(a))
-      .slice(0, 4);
+      .slice(0, 3);
     if (!ac.length)
-      return '<div class="em"><div>Cadastre suas contas para vê-las aqui<br><button class="pill" style="margin-top:.7rem" onclick="acGo()">Cadastrar contas</button></div></div>';
+      return '<div class="em">Adicione uma conta para acompanhar o saldo e as movimentações.</div>';
     const period = month.slice(5) + '/' + month.slice(0, 4);
     let h = '<div class="nx-wallet">';
     ac.forEach((a, i) => {
@@ -434,17 +449,7 @@
         name +
         '" title="Abrir extrato"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button></div>';
     });
-    return (
-      h +
-      '</div><button type="button" class="ctot" onclick="switchTab(\'accounts\')"><span>' +
-      (all.length > ac.length ? 'Ver todas as ' : 'Total em ') +
-      all.length +
-      (all.length === 1 ? ' conta' : ' contas') +
-      ' →' +
-      '</span><b class="acc-val">' +
-      $$(total) +
-      '</b></button>'
-    );
+    return h + '</div>';
   }
   let lastSignature,
     lastLogos = [];
@@ -460,8 +465,7 @@
       tab.insertBefore(el, tab.firstChild);
     }
     const r = ref(),
-      mk = r.y + '-' + pad(r.m + 1),
-      pk = r.m ? r.y + '-' + pad(r.m) : r.y - 1 + '-12';
+      mk = r.y + '-' + pad(r.m + 1);
     const {
       months,
       cat,
@@ -470,7 +474,7 @@
       recent: rec,
       net: nm,
       annualNet: yr
-    } = summarize(appState.transactions || [], r.y, mk, pk, localToday());
+    } = summarize(appState.transactions || [], r.y, mk, localToday());
     const balances = new Map((appState.accounts || []).map((a) => [a, N(accBalance(a))]));
     const b = { has: balances.size > 0, v: [...balances.values()].reduce((sum, n) => sum + n, 0) };
     var big = b.has ? b.v : yr,
@@ -483,41 +487,6 @@
         return s + cat[k];
       }, 0),
       nmU = ((appState.settings && appState.settings.name) || 'Felipe').split(' ')[0],
-      ci = months[r.m][0],
-      ce = months[r.m][1],
-      pi = prior[0],
-      pe = prior[1],
-      MNF = [
-        'Janeiro',
-        'Fevereiro',
-        'Março',
-        'Abril',
-        'Maio',
-        'Junho',
-        'Julho',
-        'Agosto',
-        'Setembro',
-        'Outubro',
-        'Novembro',
-        'Dezembro'
-      ],
-      dl2 = function (a, b) {
-        return b > 0 ? ((a - b) / b) * 100 : null;
-      },
-      dt2 = function (v, inv) {
-        if (v == null) return '<em class="mu">sem base anterior</em>';
-        var good = inv ? v <= 0 : v >= 0;
-        return (
-          '<em class="' +
-          (good ? 'up' : 'dn') +
-          '">' +
-          (v >= 0 ? '▲ ' : '▼ ') +
-          Math.abs(v).toFixed(0) +
-          '% vs mês ant.</em>'
-        );
-      },
-      sv = ci - ce,
-      rate = ci > 0 ? (sv / ci) * 100 : null,
       goals = appState.piggybanks || [],
       sig = JSON.stringify([
         goals.map((p) => [p.id, p.name, p.icon, p.amount, p.target]),
@@ -525,10 +494,7 @@
         nmU,
         big,
         nm,
-        ci,
-        ce,
-        pi,
-        pe,
+        prior,
         pc,
         yr,
         ks.map(function (k) {
@@ -551,72 +517,31 @@
     if (lastSignature === sig && el.firstElementChild && logos.every((logo, i) => logo === lastLogos[i]))
       return;
 
-    $('nxHomeHead').innerHTML =
-      '<div class="gr"><h2>Olá, ' +
-      E(nmU) +
-      '!</h2><p>Visão geral · ' +
-      MNF[r.m] +
-      ' de ' +
-      r.y +
-      '</p></div><div class="nx-tools"><button class="sr" id="ffDs">' +
-      IC.s +
-      'Pesquisar<kbd>Ctrl K</kbd></button><button type="button" class="nx-add" onclick="quickAdd()" aria-keyshortcuts="n">+ Novo lançamento <kbd>N</kbd></button></div>';
-    var h =
-      '<div class="r1"><div class="cd or nx-balance"><div class="tl"><div class="tt">' +
-      IC.g +
-      (b.has ? 'Saldo em contas' : 'Resultado do ano') +
-      '</div><span class="pill">Ano ' +
-      r.y +
-      '</span></div><div class="bal"><b class="acc-val">' +
-      $$(big) +
-      '</b>' +
-      (pc == null
+    const hidden = document.body.classList.contains('hide-vals');
+    $('nxHomeHead').innerHTML = `<div class="gr"><h2>Olá, ${E(nmU)}!</h2></div>
+      <div class="nx-tools"><button type="button" class="nx-add" onclick="quickAdd()" aria-keyshortcuts="n">+ Novo lançamento <kbd>N</kbd></button></div>`;
+    const change =
+      pc == null
         ? ''
-        : '<span class="pill">' +
-          (pc >= 0 ? '▲ +' : '▼ −') +
-          Math.abs(pc).toFixed(2).replace('.', ',') +
-          '% no mês</span>') +
-      '</div>' +
-      chart(months, r.m) +
-      '</div>';
-    h +=
-      '<div class="cd nx-accounts"><div class="tl"><div class="tt">Minhas contas <span class="pill">' +
-      (appState.accounts || []).length +
-      '</span></div><button class="pill" onclick="acGo()">' +
-      IC.p +
-      ' Adicionar</button></div>' +
-      stack(balances, b.v, flow, mk) +
-      '<div class="ba"><button onclick="switchTab(\'incomes\')">' +
-      IC.d +
-      'Depositar</button><button onclick="switchTab(\'expenses\')">' +
-      IC.u +
-      'Sacar</button></div></div>' +
-      savingsPanel(goals) +
-      '</div>';
-    h +=
-      '<div class="cd ex-card"><div class="ex-top"><div><small>Resumo do mês</small><span class="ex-big">' +
-      MNF[r.m] +
-      ' de ' +
-      r.y +
-      '</span></div><button type="button" class="ex-eye" aria-label="Ocultar valores" onclick="ffEye()"><i class="fa-solid fa-eye"></i></button></div><div class="ex-kpis"><div class="ex-k"><small>Receitas</small><b class="acc-val">' +
-      $$(ci) +
-      '</b>' +
-      dt2(dl2(ci, pi), false) +
-      '</div><div class="ex-k"><small>Despesas</small><b class="acc-val">' +
-      $$(ce) +
-      '</b>' +
-      dt2(dl2(ce, pe), true) +
-      '</div><div class="ex-k"><small>Economia</small><b class="acc-val">' +
-      $$(sv) +
-      '</b><em class="' +
-      (sv >= 0 ? 'up' : 'dn') +
-      '">' +
-      (sv >= 0 ? 'Sobrou no mês' : 'Acima da receita') +
-      '</em></div><div class="ex-k"><small>Poupança</small><b>' +
-      (rate == null ? '—' : rate.toFixed(0) + '%') +
-      '</b><div class="ex-bar"><i style="width:' +
-      Math.max(0, Math.min(100, rate == null ? 0 : rate)) +
-      '%"></i></div></div></div></div>';
+        : `<small class="nx-change acc-val">${pc >= 0 ? '+' : '−'}${Math.abs(pc).toFixed(2).replace('.', ',')}% no mês</small>`;
+    var h = `<div class="r1">
+      <section class="cd or nx-balance">
+        <div class="tl"><h3 class="tt">Resultado mensal</h3></div>
+        <div class="bal"><b class="nx-net acc-val"></b><span class="nx-rate acc-val"></span></div>
+        ${chart(months, r.m)}
+      </section>
+      <section class="cd nx-accounts">
+        <div class="tl"><h3 class="tt">Minhas contas <span class="pill">${balances.size}</span></h3>
+          <button type="button" class="pill" onclick="acGo()">${IC.p} Adicionar</button></div>
+        <div class="nx-funds">
+          <div><b class="acc-val">${$$(big)}</b>${b.has ? change : '<small>Resultado do ano</small>'}</div>
+          <button type="button" class="ex-eye" aria-label="${hidden ? 'Mostrar valores' : 'Ocultar valores'}" onclick="ffEye()"><i class="fa-solid fa-eye${hidden ? '-slash' : ''}"></i></button>
+        </div>
+        ${stack(balances, flow, mk)}
+        ${b.has ? '<button class="ctot" type="button" onclick="switchTab(\'accounts\')">Ver contas e extratos →</button>' : ''}
+      </section>
+      ${savingsPanel(goals)}
+    </div>`;
     h +=
       '<div class="r2' +
       (ks.length <= 3 && rec.length >= 4 ? ' nx-aside' : '') +
@@ -646,7 +571,7 @@
               );
             })
             .join('')
-        : '<div class="no">Nenhum lançamento neste período.<br><button class="nx-first" onclick="quickAdd()">Adicionar lançamento</button></div>') +
+        : '<div class="no">Nenhum lançamento neste período.</div>') +
       '</div>';
     h +=
       '<div class="cd"><div class="hd"><h3>Despesas por categoria</h3><button onclick="switchTab(\'analysis\')">Ver análises</button></div>' +
@@ -688,15 +613,9 @@
         switchTab('accounts');
       };
     }
-    wire(months, r.m, r.y);
+    wire(months, r.m, r.y, prior);
     lastSignature = sig;
     lastLogos = logos;
-    var s = $('ffDs');
-    if (s)
-      s.onclick = function () {
-        var q = document.querySelector('.sk-sbtn');
-        if (q) q.click();
-      };
     [].forEach.call(
       document.querySelectorAll('#tab-dashboard .vd-side>*').length
         ? document.querySelectorAll('#tab-dashboard .vd-side>*')

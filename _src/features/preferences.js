@@ -609,11 +609,10 @@
       ([key, label, icon, keywords]) =>
         `<button data-page="${key}" data-words="${label} ${keywords}" ${tab === key ? 'aria-current="page"' : ''} onclick="ffSetTab('${key}')"><i class="fa-solid ${icon}" aria-hidden="true"></i>${label}</button>`
     ).join('');
-    el.innerHTML = `<aside class="prefs-side"><div class="prefs-profile"><span aria-hidden="true"></span><div><strong></strong><small></small></div></div>
+    el.innerHTML = `<aside class="prefs-side">
       <div class="prefs-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" autocomplete="off" placeholder="Buscar configuração" aria-label="Filtrar categorias de configuração"></div>
       <div class="prefs-menu" role="group" aria-label="Configurações">${menu}</div><p class="prefs-empty" role="status" hidden>Nenhuma categoria encontrada.</p></aside>
       <div class="prefs-content" data-section="${tab}" tabindex="-1">${panels[tab]()}</div>`;
-    window.nxProfile();
     const search = el.querySelector('input[type="search"]');
     const norm = (t) =>
       t
@@ -644,21 +643,6 @@
     } else if (index >= 0 && keyboard)
       el.querySelectorAll('button,input,select')[index]?.focus({ preventScroll: true });
   };
-  window.nxProfile = function () {
-    const profile = document.querySelector('#nxPreferences .prefs-profile');
-    if (!profile) return;
-    const settings = S(),
-      name = settings.name?.trim() || 'Visitante';
-    profile.querySelector('strong').textContent = name;
-    profile.querySelector('small').textContent = settings.ext?.sub || 'Finanças Pessoais';
-    profile.querySelector('span').textContent = name
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word[0])
-      .join('')
-      .toUpperCase();
-  };
-
   // As preferências podem chegar depois do carregamento da página.
   window.addEventListener(
     'nexus:loaded',

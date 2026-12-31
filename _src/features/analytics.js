@@ -491,7 +491,6 @@
   function hero(o, pv, r) {
     var sv = o.I - o.E,
       ps = pv.I - pv.E,
-      rate = o.I > 0 ? (sv / o.I) * 100 : null,
       d = sv - ps,
       has = pv.I || pv.E;
     return (
@@ -502,7 +501,6 @@
       '">' +
       $$(sv) +
       '</b><div class="cp">' +
-      (rate == null ? '' : '<span>Poupança ' + rate.toFixed(0) + '%</span>') +
       (has
         ? '<span class="' +
           (d >= 0 ? 'up' : 'dn') +
@@ -545,10 +543,11 @@
     if (none && v !== 'cmp' && v !== 'evo')
       return '<div class="an-c an-em">Sem lançamentos em ' + LB[S.p].toLowerCase() + '.</div>';
     if (v === 'ov') {
-      var H = hl(o, agg(r.s - r.l, r.s - 1), r);
+      const previous = agg(r.s - r.l, r.s - 1);
+      const H = hl(o, previous, r);
       h =
         '<div class="an-overview">' +
-        hero(o, agg(r.s - r.l, r.s - 1), r) +
+        hero(o, previous, r) +
         tiles(o, r) +
         '</div>' +
         (H.length
@@ -576,7 +575,7 @@
               return PAL[i % PAL.length];
             })
           : '<div class="an-em">Sem receitas no período.</div>') +
-        '</div><div class="an-c"><h3>Formas de pagamento</h3><div class="sb">Como você pagou seus gastos</div>' +
+        '</div><div class="an-c"><h3>Formas de pagamento</h3>' +
         (o.E ? rows(o.meth, o.E) : '<div class="an-em">Sem gastos no período.</div>') +
         '</div></div>';
     } else if (v === 'cat') {

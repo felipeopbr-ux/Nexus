@@ -444,8 +444,6 @@
     }
     window.switchTab = function (id) {
       sw.apply(this, arguments);
-      var mb = $('monthBar');
-      if (mb) mb.style.display = tabs[id] || id === 'settings' ? 'none' : '';
       if (!tabs[id]) return;
       $('pageTitle').textContent = tabs[id].label;
       $('pageSubtitle').textContent = tabs[id].sub;

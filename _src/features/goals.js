@@ -150,6 +150,8 @@
       '\')"><i class="fa-solid fa-trash"></i></button></div></div>'
     );
   }
+  const addButton =
+    '<button type="button" class="pg-new" onclick="openPiggyModal()"><i class="fa-solid fa-plus"></i>Novo cofrinho</button>';
   function hero() {
     const ps = P();
     const { totalPiggy: tot, target: tt, funded: tc, progress: pct } = savingsOverview(ps);
@@ -163,7 +165,8 @@
         ? ' · ' + pct.toFixed(0) + '% das metas (' + formatCurr(tc) + ' de ' + formatCurr(tt) + ')'
         : '') +
       '</div></div>' +
-      '<button type="button" class="pg-new" onclick="openPiggyModal()"><i class="fa-solid fa-plus"></i>Novo cofrinho</button></div>' +
+      addButton +
+      '</div>' +
       (tt > 0 ? '<div class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '') +
       '</div>'
     );
@@ -315,7 +318,11 @@
         );
       }).join('') +
       '</div>';
-    el.innerHTML = hero() + tabs + (ST.view === 'mov' ? vMov() : ST.view === 'evo' ? vEvo() : vCof());
+    const single = ST.view === 'cof' && P().length <= 1;
+    const toolbar = single
+      ? '<div class="pg-toolbar pg-compact">' + tabs + addButton + '</div>'
+      : '<div class="pg-toolbar">' + hero() + tabs + '</div>';
+    el.innerHTML = toolbar + (ST.view === 'mov' ? vMov() : ST.view === 'evo' ? vEvo() : vCof());
   }
   function install() {
     var sec = $('tab-piggybanks');
@@ -327,9 +334,6 @@
     window.switchTab = function (id) {
       var r = sw.apply(this, arguments);
       if (id === 'piggybanks') {
-        var mb = $('monthBar');
-        if (mb) mb.style.display = 'none';
-        hideYear(true);
         var s = $('pageSubtitle');
         if (s) s.textContent = 'Guarde dinheiro, acompanhe metas e prazos';
         render();

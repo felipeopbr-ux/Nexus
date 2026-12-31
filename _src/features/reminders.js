@@ -227,8 +227,6 @@
     window.switchTab = function (id) {
       sw.apply(this, arguments);
       if (id !== 'obs') return;
-      var mb = $('monthBar');
-      if (mb) mb.style.display = 'none';
       $('pageTitle').textContent = 'Observações';
       $('pageSubtitle').textContent = 'Lembretes e anotações sobre lançamentos';
       var h = $('pageHeaderLogo');

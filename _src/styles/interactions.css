@@ -22,9 +22,6 @@
   display: grid;
   place-items: center;
 }
-#ffFilterRow:has(#monthBar[style*='display: none']) .sk-arr {
-  display: none;
-}
 #ffSearchOv {
   position: fixed;
   inset: 0;

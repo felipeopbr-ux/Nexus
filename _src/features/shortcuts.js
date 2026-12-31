@@ -5,39 +5,39 @@
   function F(v) {
     return typeof formatCurr === 'function' ? formatCurr(v) : String(v);
   }
-  function mk(tabId, cls, html) {
-    var t = $(tabId);
-    if (!t || t.querySelector('.vs-strip')) return;
-    var d = document.createElement('section');
-    d.className = 'vs-strip ' + cls;
-    d.innerHTML = html;
-    t.insertBefore(d, t.firstChild);
-  }
   function build() {
-    mk(
-      'tab-incomes',
-      'i',
-      '<div class="vs-hero"><small>Total de entradas</small><b id="vsIT">—</b><span id="vsIN"></span></div><div class="vs-s"><small>Média</small><b id="vsIA">—</b></div><div class="vs-s"><small>Maior entrada</small><b id="vsIM">—</b></div>'
-    );
-    mk(
-      'tab-expenses',
-      'e',
-      '<div class="vs-hero"><small>Total de gastos</small><b id="vsET">—</b><span id="vsEN"></span></div><div class="vs-s"><small>Média</small><b id="vsEA">—</b></div><div class="vs-s"><small>Maior gasto</small><b id="vsEM">—</b></div>'
-    );
-    mk(
-      'tab-history',
-      'a',
-      '<div class="vs-hero"><small>Resultado do período</small><b id="vsHT">—</b><span id="vsHN"></span></div><div class="vs-s"><small>Entradas</small><b id="vsHI" class="vs-pos">—</b></div><div class="vs-s"><small>Gastos</small><b id="vsHE" class="vs-neg">—</b></div>'
-    );
     ['incomeForm', 'expenseForm'].forEach(function (id) {
       var f = $(id);
       if (!f) return;
       var c = f.closest('.bg-dark-card');
       if (!c || c.classList.contains('vf-card')) return;
       c.classList.add('vf-card');
-      c.firstElementChild.addEventListener('click', function () {
+      const trigger = c.firstElementChild;
+      const compact = matchMedia('(max-width: 1023px)');
+      const sync = () => {
+        if (compact.matches) {
+          trigger.setAttribute('role', 'button');
+          trigger.tabIndex = 0;
+          trigger.setAttribute('aria-controls', id);
+          trigger.setAttribute('aria-expanded', String(c.classList.contains('vf-open')));
+        } else {
+          for (const key of ['role', 'tabindex', 'aria-controls', 'aria-expanded'])
+            trigger.removeAttribute(key);
+        }
+      };
+      trigger.addEventListener('click', () => {
+        if (!compact.matches) return;
         c.classList.toggle('vf-open');
+        sync();
       });
+      trigger.addEventListener('keydown', (event) => {
+        if (compact.matches && ['Enter', ' '].includes(event.key)) {
+          event.preventDefault();
+          trigger.click();
+        }
+      });
+      compact.addEventListener('change', sync);
+      sync();
     });
     var pg = $('tab-piggybanks');
     if (pg && !pg.querySelector('.vp-stats')) {
@@ -76,15 +76,19 @@
       var si = sum(I),
         se = sum(E);
       set('vsIT', F(si));
-      set('vsIN', I.length + (I.length === 1 ? ' lançamento' : ' lançamentos'));
+      $('vsIT')
+        .closest('.vs-strip')
+        .classList.toggle('vs-single', I.length < 2);
       set('vsIA', F(I.length ? si / I.length : 0));
       set('vsIM', F(mx(I)));
       set('vsET', F(se));
-      set('vsEN', E.length + (E.length === 1 ? ' lançamento' : ' lançamentos'));
+      $('vsET')
+        .closest('.vs-strip')
+        .classList.toggle('vs-single', E.length < 2);
       set('vsEA', F(E.length ? se / E.length : 0));
       set('vsEM', F(mx(E)));
       set('vsHT', F(si - se));
-      set('vsHN', L.length + ' movimentações');
+      set('vsHN', L.length + (L.length === 1 ? ' movimentação' : ' movimentações'));
       set('vsHI', F(si));
       set('vsHE', F(se));
       var P = appState.piggybanks || [],

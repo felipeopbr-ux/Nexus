@@ -66,6 +66,22 @@
   }
 }
 
+.hx-balances {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px var(--space-panel);
+  align-items: center;
+}
+.hx-balances > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.hx-balances .text-lg {
+  font-size: var(--value-secondary);
+}
 .hx-editor {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -133,8 +149,12 @@
 }
 @media (min-width: 1024px) {
   .hx-editor {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
     align-items: end;
+  }
+  .hx-editor h3 {
+    grid-column: auto;
+    align-self: center;
   }
   .hx-editor textarea {
     min-height: 60px;

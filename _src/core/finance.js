@@ -137,6 +137,7 @@ function setTodayDates() {
   document.getElementById('expDate').value = today;
 }
 function switchTab(tabId) {
+  window.nxSyncPeriod?.(tabId);
   document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
   document.getElementById(`tab-${tabId}`).classList.remove('hidden');
   document.querySelectorAll('.nav-btn').forEach((btn) => {

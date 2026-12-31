@@ -58,17 +58,6 @@
   } else {
     console.warn('[Período] updateDashboard indisponível; barra de meses sem atualização automática.');
   }
-  var _sw = window.switchTab;
-  if (typeof _sw === 'function') {
-    window.switchTab = function (id) {
-      var r = _sw.apply(this, arguments);
-      var b = $('monthBar');
-      if (b) b.style.display = id === 'settings' ? 'none' : '';
-      return r;
-    };
-  } else {
-    console.warn('[Período] switchTab indisponível; controle de visibilidade da barra foi desativado.');
-  }
   window.addEventListener('load', function () {
     render();
   });

@@ -30,34 +30,6 @@ body.ffd-on .cf-page-head,
   font-size: 0.9rem;
   opacity: 0.55;
 }
-#nxHomeHead .sr {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  height: 36px;
-  padding: 0 1rem;
-  border-radius: 1rem;
-  background: rgb(var(--c-card));
-  border: 1px solid rgb(var(--c-border));
-  color: rgb(var(--c-text) / 0.55);
-  font-size: 0.84rem;
-  cursor: text;
-  width: 100%;
-  text-align: left;
-}
-#nxHomeHead .sr svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  flex: none;
-}
-#nxHomeHead .sr kbd {
-  margin-left: auto;
-  font: 600 0.7rem inherit;
-  opacity: 0.6;
-  border: 1px solid rgb(var(--c-border));
-  border-radius: 0.4rem;
-  padding: 0.1rem 0.4rem;
-}
 #ffD .r1 {
   display: grid;
   grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) minmax(0, 1fr);
@@ -233,31 +205,6 @@ body.ffd-on .cf-page-head,
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#ffD .ba {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
-}
-#ffD .nx-open-goals,
-#ffD .ba button {
-  height: 2.6rem;
-  border-radius: 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--on) 35%, transparent);
-  background: color-mix(in srgb, var(--on) 14%, transparent);
-  color: var(--on);
-  font-weight: 700;
-  font-size: 0.82rem;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-}
-#ffD .nx-open-goals:hover,
-#ffD .ba button:hover {
-  background: color-mix(in srgb, var(--on) 24%, transparent);
-}
-#ffD .ba svg,
 #ffD .pill svg {
   width: 1rem;
   height: 1rem;
@@ -408,16 +355,6 @@ body.ffd-on .cf-page-head,
   text-align: center;
   opacity: 0.55;
   font-size: 0.85rem;
-}
-@media (max-width: 560px) {
-  #nxHomeHead .sr kbd {
-    display: none;
-  }
-  #nxHomeHead .sr {
-    font-size: 0.82rem;
-    white-space: nowrap;
-    overflow: hidden;
-  }
 }
 @media (max-width: 900px) {
   #ffD .am {

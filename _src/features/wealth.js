@@ -510,9 +510,9 @@
       lb +
       '</div><div class="ac-hero-v">' +
       v +
-      '</div><div class="ac-hero-s">' +
-      sub +
-      '</div></div>' +
+      '</div>' +
+      (sub ? '<div class="ac-hero-s">' + sub + '</div>' : '') +
+      '</div>' +
       (acts ? '<div class="ac-hero-act">' + acts + '</div>' : '') +
       '</div>' +
       (chips ? '<div class="ac-hero-chips">' + chips + '</div>' : '') +
@@ -679,12 +679,10 @@
             diff >= 0 ? 'up' : 'dn',
             'fa-arrow-trend-' + (diff >= 0 ? 'up' : 'down'),
             'Últimos 30 dias <b>' + (diff >= 0 ? '+' : '−') + M(Math.abs(diff)) + '</b>'
-          )) +
-      (goal > 0 ? chip('', 'fa-bullseye', 'Meta ' + gp.toFixed(0) + '%') : '') +
-      (t.p > 0 ? chip('', 'fa-scale-unbalanced', 'Dívidas ' + dr.toFixed(0) + '% dos ativos') : '');
+          )) + (goal > 0 ? chip('', 'fa-bullseye', 'Meta ' + gp.toFixed(0) + '%') : '');
     var head =
       '<div class="fx-stack">' +
-      hero('Patrimônio líquido', M(t.l), 'Ativos ' + M(t.a) + ' · Passivos ' + M(t.p), chips, '') +
+      hero('Patrimônio líquido', M(t.l), '', chips, '') +
       '<div class="ac-tiles">' +
       tile('fa-arrow-trend-up', 'Ativos', M(t.a), 'Contas, cofrinhos, cripto e bens') +
       tile(
@@ -1440,25 +1438,13 @@
           .join('') +
         '</tbody></table></div>'
       : '<div class="ac-empty">Nenhuma operação registrada.</div>';
-    var chips =
-      chip(
-        resU >= 0 ? 'up' : 'dn',
-        'fa-arrow-trend-' + (resU >= 0 ? 'up' : 'down'),
-        'Resultado em aberto <b>' +
-          sg(resU) +
-          UM(Math.abs(resU)) +
-          '</b> (' +
-          pct(T.cu > 0 ? (resU / T.cu) * 100 : 0) +
-          ')'
-      ) +
-      (ru !== 0 ? chip('', 'fa-check', 'Realizado <b>' + sg(ru) + UM(Math.abs(ru)) + '</b>') : '') +
-      (ps.length
-        ? chip(
-            '',
-            'fa-clock',
-            ts ? 'Atualizado há ' + Math.max(0, Math.round((Date.now() - ts) / 60000)) + ' min' : 'Sem preços'
-          )
-        : '');
+    var chips = ps.length
+      ? chip(
+          '',
+          'fa-clock',
+          ts ? 'Atualizado há ' + Math.max(0, Math.round((Date.now() - ts) / 60000)) + ' min' : 'Sem preços'
+        )
+      : '';
     var focus =
       "var e=document.getElementById('fxCq');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.focus();}";
     var head =
@@ -1466,11 +1452,9 @@
       hero(
         'Carteira cripto',
         UM(T.vu),
-        M(T.vb) +
-          (r
-            ? ' · dólar a R$ ' +
-              r.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
-            : ''),
+        r
+          ? 'Dólar a R$ ' + r.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
+          : '',
         chips,
         (ps.length ? hb('fa-rotate', 'Atualizar preços', 'FX.refresh()') : '') +
           hb('fa-plus', 'Nova operação', focus)
@@ -1526,12 +1510,7 @@
       head +
       '<div class="fx-market">' +
       pnl('Evolução', 'Histórico de preço das moedas da carteira', '<div id="fxChart"></div>') +
-      pnl(
-        'Carteira',
-        st,
-        bar + '<div style="margin-top:.8rem">' + table + '</div>',
-        ps.length ? btnp('<i class="fa-solid fa-rotate"></i> Atualizar preços', 'FX.refresh()') : ''
-      ) +
+      pnl('Carteira', st, bar + '<div style="margin-top:.8rem">' + table + '</div>') +
       '</div>' +
       form +
       pnl('Últimas operações', 'As 15 mais recentes', opsT);
@@ -1871,8 +1850,6 @@
       sw.apply(this, arguments);
       CUR = TABS[id] ? id : null;
       if (!CUR) return;
-      var mb = $('monthBar');
-      if (mb) mb.style.display = 'none';
       $('pageTitle').textContent = TABS[id][0];
       $('pageSubtitle').textContent = TABS[id][2];
       var h = $('pageHeaderLogo');

@@ -42,7 +42,7 @@
       var L = (appState.piggybanks || []).filter(function (x) {
         return N(x.target) > 0 || N(x.amount) > 0;
       });
-      if (L.length) {
+      if (L.length > 1) {
         var big = L.slice().sort(function (a, b) {
             return N(b.amount) - N(a.amount);
           })[0],
@@ -77,7 +77,7 @@
     var h = document.querySelector('#accBody .ac-hero');
     if (!h || h.querySelector('.ffhc') || typeof appState === 'undefined') return;
     var A = appState.accounts || [];
-    if (!A.length) return;
+    if (A.length <= 5) return;
     const d = document.createElement('details');
     d.className = 'ffhc';
     const top = A.map((account) => ({ account, balance: N(accBalance(account)) }))
@@ -85,7 +85,7 @@
       .slice(0, 5);
     d.innerHTML =
       '<summary>' +
-      (A.length > 5 ? '5 maiores saldos' : 'Saldos por conta') +
+      '5 maiores saldos' +
       '</summary>' +
       top
         .map(

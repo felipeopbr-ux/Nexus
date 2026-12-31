@@ -43,6 +43,7 @@
       row.closest('main').addEventListener('scroll', close, { passive: true });
     }
     row.appendChild(mb);
+    window.nxSyncPeriod?.(document.querySelector('main > .tab-content:not(.hidden)')?.id.slice(4));
   }
   function appbar() {
     var pt = $('pageTitle'),
