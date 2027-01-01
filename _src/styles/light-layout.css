@@ -2,11 +2,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 html:root[data-theme='light'] body {
-  background: #f4f6fa !important;
+  background: rgb(var(--c-bg)) !important;
 }
 html:root[data-theme='light'] body :is(main .bg-dark-card, .vd-card, .vs-s) {
-  background: #fff !important;
-  border: 1px solid #e3e8f0 !important;
+  background: var(--surface) !important;
+  border: var(--nx-edge) !important;
   border-radius: 16px !important;
   box-shadow: 0 1px 3px rgb(15 23 42/0.06) !important;
 }
@@ -42,5 +42,5 @@ html:root[data-theme='light'] body main :is(form button[type='submit'], .vc-chip
   border-radius: 12px !important;
 }
 html:root[data-theme='light'] body :is(.text-gray-400, .text-gray-500, .text-gray-600) {
-  color: #5b677d !important;
+  color: var(--subtle) !important;
 }

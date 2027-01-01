@@ -247,7 +247,6 @@
     applySettings(true);
     window.__applyTheme(appState.settings);
     fillAccSelects();
-    initYearFilter();
     updateDashboard();
     const current = document.querySelector('main > .tab-content:not(.hidden)')?.id;
     const refresh = {

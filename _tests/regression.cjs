@@ -95,6 +95,8 @@ for (const engine of ['chromium', 'webkit'])
     });
     p.setDefaultTimeout(5000);
     await p.goto(site);
+    await p.waitForSelector('#nvEmail');
+    assert.equal(await p.locator('#ffD > *').count(), 0, 'O painel aguarda a sessão antes de renderizar');
     await p.fill('#nvEmail', 'demo@example.invalid');
     await p.fill('#nvPass', 'test-only');
     await p.press('#nvPass', 'Enter');

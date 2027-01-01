@@ -455,7 +455,7 @@
     lastLogos = [];
   function render() {
     var tab = $('tab-dashboard');
-    if (!tab || typeof appState === 'undefined') return;
+    if (!tab || document.documentElement.classList.contains('locked')) return;
     top();
     document.body.classList.toggle('ffd-on', cur() === 'dashboard');
     const el = $('ffD');
@@ -619,7 +619,6 @@
   };
   window.ffRefRender = render;
   if (window.__registerDashboardEnhancer) window.__registerDashboardEnhancer(render);
-  document.addEventListener('DOMContentLoaded', render, { once: true });
   let frame = 0;
   function schedule() {
     if (frame) return;

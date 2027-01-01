@@ -603,8 +603,5 @@
   window.addEventListener('load', () => {
     window.__applyTheme(cfg());
     window.i18nApply();
-    try {
-      updateDashboard();
-    } catch (_) {}
   });
 })();

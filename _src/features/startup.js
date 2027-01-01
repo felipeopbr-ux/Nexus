@@ -1,11 +1,10 @@
-window.addEventListener(
-  'load',
+document.addEventListener(
+  'DOMContentLoaded',
   function initializeFinanceApp() {
-    loadData();
+    // O primeiro desenho acontece em sync.install, após a leitura da conta.
     initYearFilter();
     document.getElementById('filterMonth').value = String(new Date().getMonth());
     setTodayDates();
-    updateDashboard();
     setupMobileMenu();
     initExtras();
     initPlan();

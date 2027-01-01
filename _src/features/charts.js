@@ -24,6 +24,7 @@
       .split(/\s+/)
       .join(',');
   const tc = (k, a) => (a == null ? `rgb(${rgbv(k)})` : `rgba(${rgbv(k)},${a})`);
+  const chartLabel = () => getComputedStyle(document.documentElement).getPropertyValue('--subtle').trim();
   const goldv = () =>
     getComputedStyle(document.documentElement).getPropertyValue('--g5').trim().split(/\s+/).join(',');
   const gold = (a) => (a == null ? `rgb(${goldv()})` : `rgba(${goldv()},${a})`);
@@ -117,7 +118,7 @@
       ctx.lineTo(w - R, Math.round(y) + 0.5);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = tc('text', 0.45);
+      ctx.fillStyle = chartLabel();
       ctx.fillText(fmt(v), L - 8, y);
     });
   }
@@ -139,7 +140,7 @@
       ctx.strokeStyle = tc('border');
       ctx.lineWidth = lw;
       ctx.stroke();
-      ctx.fillStyle = tc('text', 0.5);
+      ctx.fillStyle = chartLabel();
       ctx.font = '12px "Plus Jakarta Sans",system-ui,sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -178,7 +179,7 @@
     ctx.textBaseline = 'middle';
     const top = sel ? sel.label : o.title || 'Total';
     fit(top, 11, 500);
-    ctx.fillStyle = tc('text', 0.55);
+    ctx.fillStyle = chartLabel();
     ctx.fillText(top, cx, cy - 14);
     const val = money(sel ? sel.value : total);
     fit(val, 17, 700);
@@ -186,7 +187,7 @@
     ctx.fillText(val, cx, cy + 3);
     const sub = sel ? Math.round((sel.value / total) * 100) + '% do total' : o.sub || '';
     fit(sub, 10, 400);
-    ctx.fillStyle = tc('text', 0.5);
+    ctx.fillStyle = chartLabel();
     ctx.fillText(sub, cx, cy + 20);
   }
   function wireDonut(cv) {
@@ -275,12 +276,12 @@
       topRound(ctx, cx + 1, base - he, bw, he, 4);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = sel ? gold() : tc('text', i === hov ? 0.9 : 0.5);
+      ctx.fillStyle = sel ? gold() : i === hov ? tc('text') : chartLabel();
       ctx.font = (sel ? '700 ' : '500 ') + '10px "Plus Jakarta Sans",system-ui,sans-serif';
       ctx.fillText(months[i], cx, h - 8);
     });
     if (!any) {
-      ctx.fillStyle = tc('text', 0.45);
+      ctx.fillStyle = chartLabel();
       ctx.font = '12px "Plus Jakarta Sans",system-ui,sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -443,7 +444,7 @@
       ctx.stroke();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = tc('text', i === hov ? 0.9 : 0.5);
+      ctx.fillStyle = i === hov ? tc('text') : chartLabel();
       if (i % step === (pts.length - 1) % step) ctx.fillText(p.label, X(i), h - 8);
     });
     cv._geo = { X, pts, n: pts.length };
@@ -828,5 +829,4 @@ ${A.length < 1 || A.length + PG.length < 2 ? '<div class="ac-empty">Cadastre ao 
       }
     }, 200);
   });
-  window.addEventListener('load', () => renderAccounts(), { once: true });
 })();

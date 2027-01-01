@@ -58,7 +58,6 @@ function initSmart() {
       if (v && [...sel.options].some((o) => o.value === v)) sel.value = v;
     })
   );
-  updateDashboard();
 }
 const BANK_INI = {
   'Banco do Brasil': 'BB',

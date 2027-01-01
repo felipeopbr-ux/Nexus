@@ -1,11 +1,11 @@
-/* tema claro: mais definição — fundo cinza médio, cartões brancos bem delimitados, áreas internas tingidas */
+/* tema claro: mais definição — fundo cinza médio, cartões foscos bem delimitados, áreas internas tingidas */
 html[data-theme='light'] body {
   background: rgb(var(--c-bg)) !important;
 }
 html[data-theme='light']
   body
   :is(.bg-dark-card, .vd-card, .cd, .ac-tile, .ac-card, .ac-panel, .pg-card, .nb-card, #ffIns, #ffSug, .vd-flow) {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid rgb(var(--c-border)) !important;
   box-shadow:
     0 1px 2px rgb(15 23 42/0.08),
@@ -72,7 +72,7 @@ html:root[data-theme='light']
   border-color: rgb(var(--g5)) !important;
 }
 html[data-theme='light'] #ffTop {
-  background: #fff;
+  background: var(--surface);
   border-bottom: 1px solid rgb(var(--c-border));
   box-shadow: 0 6px 20px -14px rgb(15 23 42/0.5);
 }

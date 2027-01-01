@@ -1332,6 +1332,39 @@ html body #ffD .nx-annual {
   :is(#incomeForm, #expenseForm) button[type='submit'] :is(span, i) {
     color: inherit !important;
   }
+  html[data-theme='light'] {
+    & :is(#incomeForm, #expenseForm) label,
+    &
+      :is(
+        .an-c .sb,
+        .ffi-c small,
+        .ex-k small,
+        .an-c .t small,
+        .ac-hs,
+        .ac-lg .v,
+        .ac-empty,
+        .ac-hero-l,
+        .ac-hero-s,
+        .ac-xsum small,
+        .ac-tbl td:first-child,
+        .fx-f > span,
+        .nb-mut,
+        .pg-row,
+        main th
+      ) {
+      color: var(--subtle) !important;
+      opacity: 1 !important;
+    }
+    & .ffi-c em {
+      opacity: 1 !important;
+    }
+    & #vsHI {
+      color: var(--nx-positive) !important;
+    }
+    & #vsHE {
+      color: var(--nx-negative) !important;
+    }
+  }
   #accBody :is(.ac-lbl, .ac-meta, .ac-sharel, .ac-sub, .ac-ib:not(:hover)) {
     color: var(--subtle) !important;
     opacity: 1 !important;

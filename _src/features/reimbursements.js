@@ -380,9 +380,6 @@
       draw();
     };
     badge();
-    try {
-      updateDashboard();
-    } catch (e) {}
     return true;
   }
   window.addEventListener('load', install, { once: true });
