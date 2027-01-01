@@ -710,6 +710,10 @@ for (const engine of ['chromium', 'webkit']) {
     assert.ok(!(await p.innerText('#historyTableBody')).includes('Mercado'));
     await p.selectOption('#histTagFilter', { index: 1 });
     assert.match(await p.innerText('#historyTableBody'), /Nenhum registro/);
+    const tagOption = await p.locator('#histTagFilter option').nth(1).elementHandle();
+    await p.fill('#histSearch', '  MÉRC  ');
+    assert.ok(await tagOption.evaluate((option) => option.isConnected && option.selected));
+    assert.match(await p.innerText('#historyTableBody'), /Mercado/);
     await p.fill('#histSearch', 'Merc');
     await p.selectOption('#histCatFilter', { index: 1 });
     assert.ok((await p.innerText('#historyTableBody')).includes('Mercado'));

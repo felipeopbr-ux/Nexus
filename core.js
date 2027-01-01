@@ -156,27 +156,28 @@ ${isPlus?"+":"-"} ${formatCurr(l.amount)}
 </td>
 </tr>
 `})}document.getElementById("piggyHistModal").classList.remove("hidden")}function closePiggyHistModal(){document.getElementById("piggyHistModal").classList.add(
-"hidden")};let pendingHistoryTag=null;function historyFilter(id,label,values,requested){const select=document.getElementById(id);if(!select)return"all";const selected=requested??
-select.value;const options=[...new Set(values.filter(Boolean))].sort();select.replaceChildren(new Option(label,"all"),...options.map(value=>new Option(id==="his\
-tTagFilter"?"#"+value:value,value)));select.value=options.includes(selected)?selected:"all";return select.value}function renderHistoryTable(){const tbody=document.
-getElementById("historyTableBody");if(!tbody)return;tbody.innerHTML="";const search=document.getElementById("histSearch").value.toLowerCase();const filterType=document.
+"hidden")};function normalizeSearchText(value){return String(value??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}let pendingHistoryTag=null;function historyFilter(id,label,values,requested){
+const select=document.getElementById(id);if(!select)return"all";const selected=requested??select.value;const options=[...new Set(values.filter(Boolean))].sort();
+if(select.length!==options.length+1||options.some((v,i)=>select.options[i+1].value!==v)){select.replaceChildren(new Option(label,"all"),...options.map(value=>new Option(
+id==="histTagFilter"?"#"+value:value,value)))}select.value=options.includes(selected)?selected:"all";return select.value}function renderHistoryTable(){const tbody=document.
+getElementById("historyTableBody");if(!tbody)return;tbody.innerHTML="";const search=normalizeSearchText(document.getElementById("histSearch").value).trim();const filterType=document.
 getElementById("histTypeFilter").value;const catF=historyFilter("histCatFilter","Categorias",appState.transactions.map(t=>t.category));const tag=historyFilter("\
 histTagFilter","Etiquetas",appState.transactions.flatMap(t=>t.tags||[]),pendingHistoryTag);pendingHistoryTag=null;let items=[];appState.transactions.forEach(t=>{
-if(tag!=="all"&&!t.tags?.includes(tag))return;items.push({transaction:t,id:t.id,source:"tx",catRaw:t.category,type:t.type,desc:t.desc,category:t.category+(t.method?
-` (${t.method})`:""),date:t.date,amount:t.amount})});if(tag==="all"&&(filterType==="all"||filterType==="piggy")){const names=new Map(appState.piggybanks.map(p=>[
-p.id,p.name]));appState.piggyLogs.forEach(l=>{items.push({id:l.id,source:"piggy",type:"piggy",desc:`${l.desc} [${names.get(l.piggyId)??"Cofrinho"}]`,category:`C\
-ofrinho (${piggyTypeLabel(l.type)})`,date:l.date,amount:l.amount})})}const fM=document.getElementById("filterMonth").value,fY=document.getElementById("filterYea\
-r").value;items=items.filter(i=>{if(i.date){const d=new Date(i.date+"T00:00:00");if(d.getFullYear().toString()!==fY.toString())return false;if(fM!=="all"&&d.getMonth().
-toString()!==fM.toString())return false}const matchSearch=i.desc.toLowerCase().includes(search)||i.category.toLowerCase().includes(search);const matchType=filterType===
-"all"||i.type===filterType;return matchSearch&&matchType&&(catF==="all"||i.catRaw===catF)});items.sort((a,b)=>new Date(b.date)-new Date(a.date));if(items.length===
-0){tbody.innerHTML=`<tr><td colspan="6" class="p-4 text-center text-gray-500">Nenhum registro neste período.</td></tr>`;return}items.forEach(i=>{const tr=document.
-createElement("tr");tr.className="hover:bg-dark-hover transition";let badge="";let amountClass="";let prefix="";if(i.type==="income"){badge=`<span class="inline\
--flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><i class="fa-\
-solid fa-arrow-down text-[9px]"></i><span>Entrada</span></span>`;amountClass="text-emerald-400";prefix="+ "}else if(i.type==="expense"){badge=`<span class="inli\
-ne-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20"><i class="fa-solid f\
-a-arrow-up text-[9px]"></i><span>Gasto</span></span>`;amountClass="text-rose-400";prefix="- "}else{badge=`<span class="inline-flex items-center space-x-1 px-2.5\
- py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20"><i class="fa-solid fa-piggy-bank text-[9px]"></i><span>Co\
-frinho</span></span>`;amountClass="text-blue-400";prefix="• "}tr.innerHTML=`
+if(filterType!=="all"&&filterType!==t.type)return;if(catF!=="all"&&catF!==t.category)return;if(tag!=="all"&&!t.tags?.includes(tag))return;items.push({transaction:t,
+id:t.id,source:"tx",type:t.type,desc:t.desc,category:t.category+(t.method?` (${t.method})`:""),date:t.date,amount:t.amount})});if(catF==="all"&&tag==="all"&&(filterType===
+"all"||filterType==="piggy")){const names=new Map(appState.piggybanks.map(p=>[p.id,p.name]));appState.piggyLogs.forEach(l=>{items.push({id:l.id,source:"piggy",type:"\
+piggy",desc:`${l.desc} [${names.get(l.piggyId)??"Cofrinho"}]`,category:`Cofrinho (${piggyTypeLabel(l.type)})`,date:l.date,amount:l.amount})})}const fM=document.
+getElementById("filterMonth").value,fY=document.getElementById("filterYear").value;items=items.filter(i=>{if(i.date){const d=new Date(i.date+"T00:00:00");if(d.getFullYear().
+toString()!==fY.toString())return false;if(fM!=="all"&&d.getMonth().toString()!==fM.toString())return false}return!search||normalizeSearchText(i.desc).includes(
+search)||normalizeSearchText(i.category).includes(search)});items.sort((a,b)=>new Date(b.date)-new Date(a.date));if(items.length===0){tbody.innerHTML=`<tr><td c\
+olspan="6" class="p-4 text-center text-gray-500">Nenhum registro neste período.</td></tr>`;return}items.forEach(i=>{const tr=document.createElement("tr");tr.className=
+"hover:bg-dark-hover transition";let badge="";let amountClass="";let prefix="";if(i.type==="income"){badge=`<span class="inline-flex items-center space-x-1 px-2\
+.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><i class="fa-solid fa-arrow-down text-[9px]"><\
+/i><span>Entrada</span></span>`;amountClass="text-emerald-400";prefix="+ "}else if(i.type==="expense"){badge=`<span class="inline-flex items-center space-x-1 px\
+-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20"><i class="fa-solid fa-arrow-up text-[9px]"></i><span>\
+Gasto</span></span>`;amountClass="text-rose-400";prefix="- "}else{badge=`<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] \
+font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20"><i class="fa-solid fa-piggy-bank text-[9px]"></i><span>Cofrinho</span></span>`;amountClass=
+"text-blue-400";prefix="• "}tr.innerHTML=`
 <td class="p-3">${badge}</td>
 <td class="p-3 font-medium text-white">${esc(i.desc)}${i.transaction?tagsHTML(i.transaction):""}</td>
 <td class="p-3 text-gray-400">${i.type==="income"||i.type==="expense"?categoryChipHTML(i.category,i.type):esc(i.category)}</td>

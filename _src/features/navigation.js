@@ -8,12 +8,6 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
-  var norm = function (s) {
-    return String(s == null ? '' : s)
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '');
-  };
   var ST = { tab: 'dashboard', depth: 0, ignore: 0, popping: false };
   var ICON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
@@ -240,7 +234,7 @@
     });
   }
   function runSearch(raw) {
-    var q = norm(raw).trim(),
+    var q = normalizeSearchText(raw).trim(),
       rs = $('ffRs');
     if (!rs) return;
     if (!q) {
@@ -249,7 +243,7 @@
     }
     var terms = q.split(/\s+/),
       has = function (s) {
-        s = norm(s);
+        s = normalizeSearchText(s);
         return terms.every(function (t) {
           return s.indexOf(t) >= 0;
         });

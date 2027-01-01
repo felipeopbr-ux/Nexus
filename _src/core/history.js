@@ -1,13 +1,21 @@
+function normalizeSearchText(value) {
+  return String(value ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+}
 let pendingHistoryTag = null;
 function historyFilter(id, label, values, requested) {
   const select = document.getElementById(id);
   if (!select) return 'all';
   const selected = requested ?? select.value;
   const options = [...new Set(values.filter(Boolean))].sort();
-  select.replaceChildren(
-    new Option(label, 'all'),
-    ...options.map((value) => new Option(id === 'histTagFilter' ? '#' + value : value, value))
-  );
+  if (select.length !== options.length + 1 || options.some((v, i) => select.options[i + 1].value !== v)) {
+    select.replaceChildren(
+      new Option(label, 'all'),
+      ...options.map((value) => new Option(id === 'histTagFilter' ? '#' + value : value, value))
+    );
+  }
   select.value = options.includes(selected) ? selected : 'all';
   return select.value;
 }
@@ -15,7 +23,7 @@ function renderHistoryTable() {
   const tbody = document.getElementById('historyTableBody');
   if (!tbody) return;
   tbody.innerHTML = '';
-  const search = document.getElementById('histSearch').value.toLowerCase();
+  const search = normalizeSearchText(document.getElementById('histSearch').value).trim();
   const filterType = document.getElementById('histTypeFilter').value;
   const catF = historyFilter(
     'histCatFilter',
@@ -31,12 +39,13 @@ function renderHistoryTable() {
   pendingHistoryTag = null;
   let items = [];
   appState.transactions.forEach((t) => {
+    if (filterType !== 'all' && filterType !== t.type) return;
+    if (catF !== 'all' && catF !== t.category) return;
     if (tag !== 'all' && !t.tags?.includes(tag)) return;
     items.push({
       transaction: t,
       id: t.id,
       source: 'tx',
-      catRaw: t.category,
       type: t.type,
       desc: t.desc,
       category: t.category + (t.method ? ` (${t.method})` : ''),
@@ -44,7 +53,7 @@ function renderHistoryTable() {
       amount: t.amount
     });
   });
-  if (tag === 'all' && (filterType === 'all' || filterType === 'piggy')) {
+  if (catF === 'all' && tag === 'all' && (filterType === 'all' || filterType === 'piggy')) {
     const names = new Map(appState.piggybanks.map((p) => [p.id, p.name]));
     appState.piggyLogs.forEach((l) => {
       items.push({
@@ -66,9 +75,11 @@ function renderHistoryTable() {
       if (d.getFullYear().toString() !== fY.toString()) return false;
       if (fM !== 'all' && d.getMonth().toString() !== fM.toString()) return false;
     }
-    const matchSearch = i.desc.toLowerCase().includes(search) || i.category.toLowerCase().includes(search);
-    const matchType = filterType === 'all' || i.type === filterType;
-    return matchSearch && matchType && (catF === 'all' || i.catRaw === catF);
+    return (
+      !search ||
+      normalizeSearchText(i.desc).includes(search) ||
+      normalizeSearchText(i.category).includes(search)
+    );
   });
   items.sort((a, b) => new Date(b.date) - new Date(a.date));
   if (items.length === 0) {
