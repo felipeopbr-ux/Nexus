@@ -11,6 +11,7 @@
     "_src/core/history.js",
     "_src/core/sanitize.js",
     "_src/core/editor.js",
+    "_src/core/account-balances.js",
     "_src/core/accounts.js",
     "_src/core/suggestions.js",
     "_src/features/online-categories.js",
@@ -28,6 +29,7 @@
       "_src/features/charts/donut.js",
       "_src/features/charts/comparison.js",
       "_src/features/charts/balance-line.js",
+      "_src/features/charts/account-statement.js",
       "_src/features/charts/accounts.js",
       "_src/features/charts/transfers.js",
       "_src/features/charts/resize.js"

@@ -146,20 +146,76 @@ const server = require('http')
         return { medianMsPerFive: times.sort((a, b) => a - b)[2] };
       })
     );
-    console.log('history', await p.evaluate(() => {
-      const search = document.getElementById('histSearch');
-      const table = document.getElementById('historyTableBody');
-      const samples = [];
-      for (const term of ['', 'ex', 'exem', 'exemplo', 'EXEMPLO']) {
-        search.value = term;
-        const start = performance.now();
-        renderHistoryTable();
-        samples.push(performance.now() - start);
-        if (table.rows.length !== 1500) throw Error('Quantidade de linhas inesperada: ' + table.rows.length);
-      }
-      const sorted = samples.slice(1).sort((a, b) => a - b);
-      return { firstRenderMs: samples[0], repeatMedianMs: (sorted[1] + sorted[2]) / 2 };
-    }));
+    console.log(
+      'history',
+      await p.evaluate(() => {
+        const search = document.getElementById('histSearch');
+        const table = document.getElementById('historyTableBody');
+        const samples = [];
+        for (const term of ['', 'ex', 'exem', 'exemplo', 'EXEMPLO']) {
+          search.value = term;
+          const start = performance.now();
+          renderHistoryTable();
+          samples.push(performance.now() - start);
+          if (table.rows.length !== 1500)
+            throw Error('Quantidade de linhas inesperada: ' + table.rows.length);
+        }
+        const sorted = samples.slice(1).sort((a, b) => a - b);
+        return { firstRenderMs: samples[0], repeatMedianMs: (sorted[1] + sorted[2]) / 2 };
+      })
+    );
+    console.log(
+      'accounts',
+      await p.evaluate(() => {
+        const date = localToday();
+        appState.accounts = Array.from({ length: 30 }, (_, i) => ({
+          id: 'a' + i,
+          initial: 100,
+          name: 'Banco ' + i,
+          color: '#348ace'
+        }));
+        const seed = appState.transactions.slice(0, 2);
+        appState.transactions = Array.from({ length: 10000 }, (_, i) => ({
+          ...seed[i % 2],
+          id: 't' + i,
+          date,
+          account: 'a' + (i % 30)
+        }));
+        appState.transfers = Array.from({ length: 1000 }, (_, i) => ({
+          id: 'x' + i,
+          date,
+          amount: 1.25,
+          from: 'a' + (i % 30),
+          to: 'a' + ((i + 1) % 30)
+        }));
+        switchTab('accounts');
+        // Inclui o custo de layout em ambas as medições, sem aguardar a pintura.
+        const layout = () => document.getElementById('accBody').getBoundingClientRect();
+        layout();
+        const samples = [];
+        for (let i = 0; i < 9; i++) {
+          const start = performance.now();
+          renderAccounts();
+          layout();
+          samples.push(performance.now() - start);
+        }
+        if (document.querySelectorAll('#accBody .ac-name button').length !== 30)
+          throw Error('Contas ausentes');
+        const switches = [];
+        for (let i = 1; i <= 9; i++) {
+          const button = document.querySelectorAll('#accBody .ac-switch button')[i];
+          const start = performance.now();
+          button.click();
+          layout();
+          switches.push(performance.now() - start);
+          if (window._accSel !== 'a' + i) throw Error('Extrato incorreto');
+        }
+        return {
+          renderMedianMs: samples.sort((a, b) => a - b)[4],
+          switchMedianMs: switches.sort((a, b) => a - b)[4]
+        };
+      })
+    );
     await b.close();
   }
   server.close();

@@ -147,6 +147,18 @@ for (const engine of ['chromium', 'webkit'])
     await p.evaluate(() => window.dispatchEvent(new Event('resize')));
     await p.waitForTimeout(300);
     assert.equal(await p.inputValue('#tfDesc'), 'Rascunho');
+    const chart = await p.locator('#acLine').elementHandle();
+    const accountButton = await p.locator('#accountStatement .ac-switch button').last().elementHandle();
+    await accountButton.click();
+    assert.ok(await accountButton.evaluate((button) => button.isConnected && button.getAttribute('aria-pressed') === 'true'));
+    assert.match(await p.innerText('#accountStatement .ac-head'), /Extrato .* B/);
+    assert.equal(await p.inputValue('#tfDesc'), 'Rascunho');
+    assert.equal(await p.evaluate(() => window._accSel), 'b');
+    assert.equal(await p.locator('.ac-card.sel .ac-name button').innerText(), 'B');
+    await p.locator('#accBody .ac-name button').first().click();
+    assert.equal(await p.evaluate(() => window._accSel), 'a');
+    assert.ok(await chart.evaluate((canvas) => canvas.isConnected));
+    assert.equal(await p.inputValue('#tfDesc'), 'Rascunho');
     const transfer = (from, to, amount) =>
       p.evaluate(
         ([from, to, amount]) => {

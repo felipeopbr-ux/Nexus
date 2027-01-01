@@ -6,17 +6,6 @@ function accOpts(sel) {
       .join('')
   );
 }
-function accBalance(a) {
-  let b = Number(a.initial) || 0;
-  appState.transactions.forEach((t) => {
-    if (t.account === a.id) b += t.type === 'income' ? t.amount : -t.amount;
-  });
-  (appState.transfers || []).forEach((f) => {
-    if (f.to === a.id) b += f.amount;
-    if (f.from === a.id) b -= f.amount;
-  });
-  return r2(b);
-}
 function fillAccSelects() {
   ['incAccount', 'expAccount', 'piggyTxAccount'].forEach((i) => {
     const e = document.getElementById(i);

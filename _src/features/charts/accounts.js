@@ -8,22 +8,8 @@ function per() {
     test: (d) => !!d && +String(d).slice(0, 4) === y && (m === 'all' || +String(d).slice(5, 7) - 1 === +m)
   };
 }
-function balAt(a, endISO) {
-  let b = accBalance(a);
-  appState.transactions.forEach((t) => {
-    if (t.account === a.id && t.date > endISO) b -= t.type === 'income' ? t.amount : -t.amount;
-  });
-  (appState.transfers || []).forEach((f) => {
-    if (f.date > endISO) {
-      if (f.to === a.id) b -= f.amount;
-      if (f.from === a.id) b += f.amount;
-    }
-  });
-  return b;
-}
-function evoPts() {
-  const A = appState.accounts || [],
-    now = new Date(),
+function evoPts(ledgers) {
+  const now = new Date(),
     pts = [];
   for (let k = 5; k >= 0; k--) {
     const d = new Date(now.getFullYear(), now.getMonth() - k, 1),
@@ -33,7 +19,10 @@ function evoPts() {
         SH[d.getMonth()] +
         (d.getFullYear() !== now.getFullYear() ? '/' + String(d.getFullYear()).slice(2) : ''),
       full: MN[d.getMonth()] + ' de ' + d.getFullYear(),
-      value: A.reduce((s, a) => s + (k === 0 ? accBalance(a) : balAt(a, end)), 0)
+      value: ledgers.reduce(
+        (sum, ledger) => sum + (k === 0 ? ledger.balance : balanceAtMonthEnd(ledger, end)),
+        0
+      )
     });
   }
   return pts;
@@ -41,10 +30,6 @@ function evoPts() {
 const tile = (ic, label, val, sub, cls) =>
   `<div class="ac-tile ${cls || ''}"><div class="ac-lbl"><span>${label}</span><span class="ac-ico"><i class="fa-solid ${ic}"></i></span></div><div class="ac-big acc-val">${val}</div><div class="ac-sub">${sub}</div></div>`;
 const signed = (v) => (v < 0 ? '- ' : '') + money(Math.abs(v));
-window.accSelect = function (id) {
-  window._accSel = id;
-  renderAccounts();
-};
 window.acPick = function (n) {
   $('acName').value = n;
   const c = BANKS[n];
@@ -84,16 +69,16 @@ window.renderAccounts = function () {
     T = appState.transactions || [],
     F = appState.transfers || [],
     P = per();
-  const bal = A.map((a) => accBalance(a)),
+  const ledgers = accountLedgers(A, T, F);
+  const bal = ledgers.map((ledger) => ledger.balance),
     total = bal.reduce((s, v) => s + v, 0);
   const piggy = (appState.piggybanks || []).reduce((s, p) => s + (Number(p.amount) || 0), 0);
-  const st = A.map((a) => {
+  const st = ledgers.map(({ transactions }) => {
     let i = 0,
       e = 0,
       n = 0,
       last = '';
-    T.forEach((t) => {
-      if (t.account !== a.id) return;
+    transactions.forEach((t) => {
       if (!last || t.date > last) last = t.date;
       if (P.test(t.date)) {
         n++;
@@ -149,7 +134,7 @@ ${tile('fa-arrow-up', 'Gastos', `<span class="ac-neg">−${money(pe)}</span>`, '
         const b = bal[i],
           s = st[i],
           share = posSum > 0 ? (Math.max(0, b) / posSum) * 100 : 0;
-        return `<div class="ac-card ${i === sel ? 'sel' : ''}" style="--ac:${esc(a.color)}" onclick="accSelect('${esc(a.id)}')">
+        return `<div class="ac-card ${i === sel ? 'sel' : ''}" style="--ac:${esc(a.color)}" data-account-index="${i}">
 <div class="ac-top"><div class="ac-who">${logoHTML(a, 44)}<div style="min-width:0"><div class="ac-name"><button type="button" aria-pressed="${i === sel}" aria-label="Ver extrato de ${esc(a.name)}">${esc(a.name)}</button></div><div class="ac-meta">${s.last ? 'Último lançamento ' + formatDate(s.last) : 'Sem lançamentos'}</div></div></div>
 <div class="ac-acts" onclick="event.stopPropagation()"><button class="ac-ib" aria-label="Editar conta" title="Editar nome e cor" onclick="editAccountMeta(${i})"><i class="fa-solid fa-pen"></i></button><button class="ac-ib" aria-label="Trocar logo" title="Trocar logo" onclick="pickLogo(${i})"><i class="fa-solid fa-image"></i></button>${a.logo ? `<button class="ac-ib" aria-label="Remover logo" title="Remover logo" onclick="rmLogo(${i})"><i class="fa-solid fa-eraser"></i></button>` : ''}<button class="ac-ib" aria-label="Ajustar saldo" title="Ajustar saldo" onclick="adjustAccount(${i})"><i class="fa-solid fa-sliders"></i></button><button class="ac-ib d" aria-label="Excluir conta" title="Excluir conta" onclick="delAccount(${i})"><i class="fa-solid fa-trash"></i></button></div></div>
 <div class="ac-bal acc-val ${b < 0 ? 'ac-neg' : ''}">${signed(b)}</div>
@@ -158,39 +143,8 @@ ${tile('fa-arrow-up', 'Gastos', `<span class="ac-neg">−${money(pe)}</span>`, '
 </div>`;
       }).join('')}</div>`
     : `<div class="ac-panel"><div class="ac-empty">Use “Nova conta” para começar.</div></div>`;
-  let detail = '';
-  if (A.length && sel >= 0) {
-    const a = A[sel],
-      rows = [];
-    T.forEach((t) => {
-      if (t.account === a.id && P.test(t.date))
-        rows.push({
-          d: t.date,
-          desc: t.desc,
-          chip: categoryChipHTML(t.category, t.type),
-          v: (t.type === 'income' ? 1 : -1) * t.amount
-        });
-    });
-    F.forEach((f) => {
-      if ((f.from === a.id || f.to === a.id) && P.test(f.date)) {
-        const out = f.from === a.id;
-        rows.push({
-          d: f.date,
-          desc:
-            (out ? 'Transferência para ' + nm(f.to) : 'Transferência de ' + nm(f.from)) +
-            (f.desc ? ' · ' + f.desc : ''),
-          chip: '<span class="cat-chip" style="color:#0A84FF;background:rgba(10,132,255,.12);border-color:rgba(10,132,255,.3)"><i class="fa-solid fa-right-left"></i><span>Transferência</span></span>',
-          v: out ? -f.amount : f.amount
-        });
-      }
-    });
-    rows.sort((x, y) => String(y.d).localeCompare(String(x.d)));
-    const shown = rows.slice(0, 40);
-    detail = `<div class="ac-panel"><div class="ac-head"><div class="ac-who">${logoHTML(a, 36)}<div><div class="ac-h">Extrato · ${esc(a.name)}</div><div class="ac-hs">${esc(P.label)} · ${rows.length} movimentaç${rows.length === 1 ? 'ão' : 'ões'} (muda no filtro de período do topo)</div></div></div></div>
-<div class="ac-switch">${A.map((x, k) => `<button type="button" class="${k === sel ? 'on' : ''}" onclick="accSelect('${esc(x.id)}')"><i style="background:${esc(x.color)}"></i>${esc(x.name)}</button>`).join('')}</div>
-<div class="ac-xsum"><div><small>Entradas</small><b class="ac-pos acc-val">+ ${money(st[sel].i)}</b></div><div><small>Gastos</small><b class="ac-neg acc-val">− ${money(st[sel].e)}</b></div><div><small>Saldo atual</small><b class="acc-val ${bal[sel] < 0 ? 'ac-neg' : ''}">${signed(bal[sel])}</b></div></div>
-${rows.length ? `<div class="ac-tblwrap"><table class="ac-tbl"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="r">Valor</th></tr></thead><tbody>${shown.map((r) => `<tr><td style="white-space:nowrap;color:rgb(var(--c-text)/.5)">${formatDate(r.d)}</td><td style="color:rgb(var(--c-text))">${esc(r.desc)}</td><td>${r.chip}</td><td class="r acc-val ${r.v >= 0 ? 'ac-pos' : 'ac-neg'}">${r.v >= 0 ? '+' : '−'} ${money(Math.abs(r.v))}</td></tr>`).join('')}</tbody></table></div>${rows.length > shown.length ? `<div class="ac-hs" style="margin-top:.5rem">Mostrando os ${shown.length} mais recentes. Veja o restante no Histórico Central.</div>` : ''}` : '<div class="ac-empty">Nenhuma movimentação desta conta no período selecionado.</div>'}</div>`;
-  }
+  const statement = { A, P, ledgers, st, bal, nm };
+  const detail = A.length ? statementHTML(statement, sel) : '';
   const orphanCard =
     orphan && A.length
       ? `<div class="ac-panel"><div class="ac-head" style="margin-bottom:.5rem"><div><div class="ac-h">${orphan} lançamentos sem conta</div><div class="ac-hs">Atribuir não muda o saldo que você definiu em cada conta.</div></div></div><div class="ac-form"><select id="asgAcc" class="ac-in">${opts}</select><button onclick="assignAll()" class="ac-btn">Atribuir todos</button></div></div>`
@@ -235,16 +189,8 @@ ${A.length < 1 || A.length + PG.length < 2 ? '<div class="ac-empty">Cadastre ao 
     detail +
     orphanCard +
     forms;
-  el.querySelectorAll('.ac-name button').forEach((button, index) => {
-    button.onclick = (event) => {
-      event.stopPropagation();
-      window.accSelect(A[index].id);
-      const target = el.querySelector('.ac-switch .on');
-      target?.focus({ preventScroll: true });
-      target?.scrollIntoView({ block: 'center', inline: 'nearest' });
-    };
-  });
-  const pts = evoPts();
+  bindAccountSelection(el, statement);
+  const pts = evoPts(ledgers);
   const lc = $('acLine');
   if (lc) {
     lc._hover = null;

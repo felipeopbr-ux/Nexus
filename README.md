@@ -34,6 +34,7 @@ Para alterar um lançamento, comece em `_src/core`. Os arquivos abaixo separam o
 | --- | --- |
 | Cadastro, exclusão e vínculo com reembolso | `movements.js` |
 | Edição de uma transação existente | `editor.js` |
+| Saldos e fechamento mensal de contas | `account-balances.js` |
 | Período, resumos e atualização da aba visível | `totals.js` |
 | Tabela de entradas e gastos, botões e reaproveitamento de linhas | `transaction-tables.js` |
 | Busca, filtros e registros de cofrinhos | `history.js` |
@@ -52,7 +53,7 @@ Em `_src/order.json`, cada lista interna agrupa arquivos que compartilham um esc
 
 | Área | Onde começar em `_src/features/` |
 | --- | --- |
-| Contas e transferências | `charts/accounts.js`, `charts/transfers.js` |
+| Contas e transferências | `charts/accounts.js`, `charts/account-statement.js`, `charts/transfers.js` |
 | Canvas e gráficos | `charts.js`, `charts/comparison.js`, `charts/donut.js`, `charts/balance-line.js` |
 | Patrimônio e metas | `wealth/net-worth.js`, `wealth/snapshots.js`, `wealth/trend.js` |
 | Formulários e navegação | `wealth/actions.js`, `wealth/controller.js`, `wealth/navigation.js` |
@@ -61,3 +62,5 @@ Em `_src/order.json`, cada lista interna agrupa arquivos que compartilham um esc
 Em `_src/styles/`, os arquivos de painéis definem os componentes e os de layout definem a composição das telas. Preserve a ordem da cascata ao mover regras. Edite os arquivos de origem, pois o build compacta `base.css` e `views.css`.
 
 O teste isolado `node --test _tests/series.cjs` usa uma rede simulada. Só cotações públicas ficam no mapa de séries, limitado a seis entradas por instância da página. Cada entrada vale por dois minutos e é descartada na próxima consulta após vencer.
+
+O cenário de Contas em `npm run performance` usa 30 contas, 10 mil lançamentos e mil transferências. O teste mede separadamente a montagem da aba e a troca de extrato, com a mediana de nove operações locais. Para testar o fechamento mensal isoladamente, execute `node --test _tests/accounts.cjs`.

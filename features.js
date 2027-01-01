@@ -277,36 +277,59 @@ const gm=cv._geo;if(!gm)return;const p=pos(cv,e);let best=0,bd=1e9;gm.pts.forEac
 cv._hover=best;cv._redraw?.()}const cur=gm.pts[best],prev=gm.pts[best-1],dl=prev?cur.value-prev.value:null;showTip(cv,`<div class="t">${esc(cur.full||cur.label)}\
 </div><div class="r"><span>Saldo nas contas</span><b>${esc(money(cur.value))}</b></div>${dl==null?"":`<div class="r"><span>Variação</span><b style="color:${dl>=
 0?"var(--chart-in)":"var(--chart-out)"}">${dl<0?"- ":"+ "}${esc(money(Math.abs(dl)))}</b></div>`}`,gm.X(best),p.y)};cv.addEventListener("pointermove",mv);cv.addEventListener(
-"pointerdown",mv);cv.addEventListener("pointerleave",()=>{cv._hover=null;hideTip(cv);cv._redraw?.()})}};function per(){const m=$("filterMonth").value,y=Number($(
-"filterYear").value);return{m,y,label:m==="all"?"Ano "+y:MN[+m]+" de "+y,test:d=>!!d&&+String(d).slice(0,4)===y&&(m==="all"||+String(d).slice(5,7)-1===+m)}}function balAt(a,endISO){
-let b=accBalance(a);appState.transactions.forEach(t=>{if(t.account===a.id&&t.date>endISO)b-=t.type==="income"?t.amount:-t.amount});(appState.transfers||[]).forEach(
-f=>{if(f.date>endISO){if(f.to===a.id)b-=f.amount;if(f.from===a.id)b+=f.amount}});return b}function evoPts(){const A=appState.accounts||[],now=new Date,pts=[];for(let k=5;k>=
-0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1),end=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(new Date(d.getFullYear(),d.getMonth()+1,0).getDate())}`;
-pts.push({label:SH[d.getMonth()]+(d.getFullYear()!==now.getFullYear()?"/"+String(d.getFullYear()).slice(2):""),full:MN[d.getMonth()]+" de "+d.getFullYear(),value:A.
-reduce((s,a)=>s+(k===0?accBalance(a):balAt(a,end)),0)})}return pts}const tile=(ic,label,val,sub,cls)=>`<div class="ac-tile ${cls||""}"><div class="ac-lbl"><span\
->${label}</span><span class="ac-ico"><i class="fa-solid ${ic}"></i></span></div><div class="ac-big acc-val">${val}</div><div class="ac-sub">${sub}</div></div>`;
-const signed=v=>(v<0?"- ":"")+money(Math.abs(v));window.accSelect=function(id){window._accSel=id;renderAccounts()};window.acPick=function(n){$("acName").value=n;
-const c=BANKS[n];if(c)$("acColor").value=c;$("acInit").focus()};window.editAccountMeta=function(i){const a=appState.accounts[i];if(!a)return;closeTxEdit();const m=document.
-createElement("div");m.id="txEditModal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.className="fixed inset-0 bg-black/80 z-50 flex ite\
-ms-center justify-center p-4 backdrop-blur-sm";m.innerHTML=`<form class="bg-dark-card border border-dark-border rounded-2xl p-6 w-full max-w-sm space-y-3"><div \
-class="flex items-center gap-3">${logoHTML(a)}<h3 class="font-bold text-white">Editar conta</h3></div><input id="eaName" required maxlength="30" class="${IN}" v\
-alue="${esc(a.name)}" placeholder="Nome da conta"><div class="flex items-center gap-3 text-xs text-gray-400"><span>Cor</span><input id="eaColor" type="color" va\
-lue="${esc(a.color)}" aria-label="Cor" class="w-12 h-9 p-0.5 bg-dark-bg border border-dark-border rounded-lg cursor-pointer"></div><div class="flex justify-end \
-gap-2"><button type="button" onclick="closeTxEdit()" class="px-4 py-2 text-xs rounded-xl bg-dark-border text-gray-300">Cancelar</button><button class="${BTN}">S\
-alvar</button></div></form>`;m.querySelector("form").onsubmit=ev=>{ev.preventDefault();const n=$("eaName").value.trim();if(!n)return;a.name=n;a.color=$("eaColor").
-value;saveData();closeTxEdit();fillAccSelects();renderAccounts();updateDashboard();showToast("Conta atualizada!")};document.body.appendChild(m);$("eaName").focus()};
-window.renderAccounts=function(){const el=$("accBody");if(!el)return;const A=appState.accounts||[],T=appState.transactions||[],F=appState.transfers||[],P=per();
-const bal=A.map(a=>accBalance(a)),total=bal.reduce((s,v)=>s+v,0);const piggy=(appState.piggybanks||[]).reduce((s,p)=>s+(Number(p.amount)||0),0);const st=A.map(a=>{
-let i=0,e=0,n=0,last="";T.forEach(t=>{if(t.account!==a.id)return;if(!last||t.date>last)last=t.date;if(P.test(t.date)){n++;if(t.type==="income")i+=t.amount;else e+=
-t.amount}});return{i,e,n,last}});const pi=st.reduce((s,x)=>s+x.i,0),pe=st.reduce((s,x)=>s+x.e,0);const posSum=bal.reduce((s,v)=>s+Math.max(0,v),0),neg=bal.filter(
-v=>v<0).length;const nm=id=>String(id).startsWith("pg:")?"Cofrinho: "+((appState.piggybanks.find(p=>"pg:"+p.id===id)||{}).name||"removido"):(A.find(a=>a.id===id)||
-{name:"Conta removida"}).name;let sel=A.findIndex(a=>a.id===window._accSel);if(sel<0&&A.length){sel=0;window._accSel=A[0].id}const orphan=T.filter(t=>!t.account).
-length;const opts=A.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");const rs=pi-pe;const hero=`<div class="ac-hero"><div class="ac-hero-\
-top"><div><div class="ac-hero-l">Contas e cofrinhos</div><div class="ac-hero-v acc-val">${money(total+piggy)}</div><div class="ac-hero-s">Saldo total · ${esc(P.
-label)}</div></div><div class="ac-hero-act"><button type="button" onclick="acGo()"><i class="fa-solid fa-plus"></i>Nova conta</button><button type="button" oncl\
-ick="acGo(true)"><i class="fa-solid fa-right-left"></i>Transferir</button></div></div><div class="ac-hero-chips"><span class="${rs>=0?"up":"dn"}"><i class="fa-s\
-olid fa-arrow-trend-${rs>=0?"up":"down"}"></i>Resultado do período <b class="acc-val">${signed(rs)}</b></span></div></div>`;const PG=appState.piggybanks||[];const tiles=`\
-<div class="ac-tiles">
+"pointerdown",mv);cv.addEventListener("pointerleave",()=>{cv._hover=null;hideTip(cv);cv._redraw?.()})}};function statementParts({A,P,ledgers,st,bal,nm},sel){const a=A[sel],
+rows=[];ledgers[sel].transactions.forEach(t=>{if(P.test(t.date))rows.push({d:t.date,desc:t.desc,transaction:t,v:(t.type==="income"?1:-1)*t.amount})});ledgers[sel].
+transfers.forEach(f=>{if(P.test(f.date)){const out=f.from===a.id;rows.push({d:f.date,desc:(out?"Transferência para "+nm(f.to):"Transferência de "+nm(f.from))+
+(f.desc?" · "+f.desc:""),chip:'<span class="cat-chip" style="color:#0A84FF;background:rgba(10,132,255,.12);border-color:rgba(10,132,255,.3)"><i class="fa-solid\
+ fa-right-left"></i><span>Transferência</span></span>',v:out?-f.amount:f.amount})}});rows.sort((x,y)=>String(y.d).localeCompare(String(x.d)));const shown=rows.
+slice(0,40);return{header:`<div class="ac-head"><div class="ac-who">${logoHTML(a,36)}<div><div class="ac-h">Extrato · ${esc(a.name)}</div><div class="ac-hs">${esc(
+P.label)} · ${rows.length} movimentaç${rows.length===1?"ão":"ões"} (muda no filtro de período do topo)</div></div></div></div>`,body:`<div class="ac-xsum">\
+<div><small>Entradas</small><b class="ac-pos acc-val">+ ${money(st[sel].i)}</b></div><div><small>Gastos</small><b class="ac-neg acc-val">− ${money(st[sel].e)}\
+</b></div><div><small>Saldo atual</small><b class="acc-val ${bal[sel]<0?"ac-neg":""}">${signed(bal[sel])}</b></div></div>
+${rows.length?`<div class="ac-tblwrap"><table class="ac-tbl"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="r">Valor</th></tr></thead><t\
+body>${shown.map(r=>`<tr><td style="white-space:nowrap;color:rgb(var(--c-text)/.5)">${formatDate(r.d)}</td><td style="color:rgb(var(--c-text))">${esc(r.desc)}</\
+td><td>${r.transaction?categoryChipHTML(r.transaction.category,r.transaction.type):r.chip}</td><td class="r acc-val ${r.v>=0?"ac-pos":"ac-neg"}">${r.v>=0?"+":"−"}\
+ ${money(Math.abs(r.v))}</td></tr>`).join("")}</tbody></table></div>${rows.length>shown.length?`<div class="ac-hs" style="margin-top:.5rem">Mostrando os ${shown.
+length} mais recentes. Veja o restante no Histórico Central.</div>`:""}`:'<div class="ac-empty">Nenhuma movimentação desta conta no período selecionado.</div>'}`}}
+function statementHTML(statement,sel){const{A}=statement;const{header,body}=statementParts(statement,sel);return`<div id="accountStatement" class="ac-panel">${header}\
+
+<div class="ac-switch">${A.map((x,k)=>`<button type="button" class="${k===sel?"on":""}" aria-pressed="${k===sel}" data-account-index="${k}"><i style="background\
+:${esc(x.color)}"></i>${esc(x.name)}</button>`).join("")}</div>
+<div class="ac-statement-body">${body}</div></div>`}function bindAccountSelection(el,statement){const cards=el.querySelectorAll(".ac-card[data-account-index]");
+const buttons=el.querySelectorAll("#accountStatement .ac-switch button");function mark(i,active){cards[i].classList.toggle("sel",active);cards[i].querySelector(
+".ac-name button").setAttribute("aria-pressed",String(active));buttons[i].classList.toggle("on",active);buttons[i].setAttribute("aria-pressed",String(active))}el.
+onclick=event=>{const trigger=event.target.closest("[data-account-index]");if(!trigger||event.target.closest(".ac-acts"))return;const index=Number(trigger.dataset.
+accountIndex);const account=statement.A[index];if(!account||!buttons[index])return;if(window._accSel!==account.id){const panel=el.querySelector("#accountStateme\
+nt");if(!panel)return;const{header,body}=statementParts(statement,index);panel.querySelector(".ac-head").outerHTML=header;panel.querySelector(".ac-statement-bod\
+y").innerHTML=body;const previous=statement.A.findIndex(item=>item.id===window._accSel);if(previous>=0)mark(previous,false);mark(index,true);window._accSel=account.
+id}if(event.target.closest(".ac-name button")){buttons[index].focus({preventScroll:true});buttons[index].scrollIntoView({block:"center",inline:"nearest"})}}};function per(){
+const m=$("filterMonth").value,y=Number($("filterYear").value);return{m,y,label:m==="all"?"Ano "+y:MN[+m]+" de "+y,test:d=>!!d&&+String(d).slice(0,4)===y&&(m===
+"all"||+String(d).slice(5,7)-1===+m)}}function evoPts(ledgers){const now=new Date,pts=[];for(let k=5;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-
+k,1),end=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(new Date(d.getFullYear(),d.getMonth()+1,0).getDate())}`;pts.push({label:SH[d.getMonth()]+(d.getFullYear()!==
+now.getFullYear()?"/"+String(d.getFullYear()).slice(2):""),full:MN[d.getMonth()]+" de "+d.getFullYear(),value:ledgers.reduce((sum,ledger)=>sum+(k===0?ledger.balance:
+balanceAtMonthEnd(ledger,end)),0)})}return pts}const tile=(ic,label,val,sub,cls)=>`<div class="ac-tile ${cls||""}"><div class="ac-lbl"><span>${label}</span><spa\
+n class="ac-ico"><i class="fa-solid ${ic}"></i></span></div><div class="ac-big acc-val">${val}</div><div class="ac-sub">${sub}</div></div>`;const signed=v=>(v<0?
+"- ":"")+money(Math.abs(v));window.acPick=function(n){$("acName").value=n;const c=BANKS[n];if(c)$("acColor").value=c;$("acInit").focus()};window.editAccountMeta=
+function(i){const a=appState.accounts[i];if(!a)return;closeTxEdit();const m=document.createElement("div");m.id="txEditModal";m.setAttribute("role","dialog");m.setAttribute(
+"aria-modal","true");m.className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm";m.innerHTML=`<form class="bg-dark-card b\
+order border-dark-border rounded-2xl p-6 w-full max-w-sm space-y-3"><div class="flex items-center gap-3">${logoHTML(a)}<h3 class="font-bold text-white">Editar c\
+onta</h3></div><input id="eaName" required maxlength="30" class="${IN}" value="${esc(a.name)}" placeholder="Nome da conta"><div class="flex items-center gap-3 t\
+ext-xs text-gray-400"><span>Cor</span><input id="eaColor" type="color" value="${esc(a.color)}" aria-label="Cor" class="w-12 h-9 p-0.5 bg-dark-bg border border-d\
+ark-border rounded-lg cursor-pointer"></div><div class="flex justify-end gap-2"><button type="button" onclick="closeTxEdit()" class="px-4 py-2 text-xs rounded-x\
+l bg-dark-border text-gray-300">Cancelar</button><button class="${BTN}">Salvar</button></div></form>`;m.querySelector("form").onsubmit=ev=>{ev.preventDefault();
+const n=$("eaName").value.trim();if(!n)return;a.name=n;a.color=$("eaColor").value;saveData();closeTxEdit();fillAccSelects();renderAccounts();updateDashboard();showToast(
+"Conta atualizada!")};document.body.appendChild(m);$("eaName").focus()};window.renderAccounts=function(){const el=$("accBody");if(!el)return;const A=appState.accounts||
+[],T=appState.transactions||[],F=appState.transfers||[],P=per();const ledgers=accountLedgers(A,T,F);const bal=ledgers.map(ledger=>ledger.balance),total=bal.reduce(
+(s,v)=>s+v,0);const piggy=(appState.piggybanks||[]).reduce((s,p)=>s+(Number(p.amount)||0),0);const st=ledgers.map(({transactions})=>{let i=0,e=0,n=0,last="";transactions.
+forEach(t=>{if(!last||t.date>last)last=t.date;if(P.test(t.date)){n++;if(t.type==="income")i+=t.amount;else e+=t.amount}});return{i,e,n,last}});const pi=st.reduce(
+(s,x)=>s+x.i,0),pe=st.reduce((s,x)=>s+x.e,0);const posSum=bal.reduce((s,v)=>s+Math.max(0,v),0),neg=bal.filter(v=>v<0).length;const nm=id=>String(id).startsWith(
+"pg:")?"Cofrinho: "+((appState.piggybanks.find(p=>"pg:"+p.id===id)||{}).name||"removido"):(A.find(a=>a.id===id)||{name:"Conta removida"}).name;let sel=A.findIndex(
+a=>a.id===window._accSel);if(sel<0&&A.length){sel=0;window._accSel=A[0].id}const orphan=T.filter(t=>!t.account).length;const opts=A.map(a=>`<option value="${esc(
+a.id)}">${esc(a.name)}</option>`).join("");const rs=pi-pe;const hero=`<div class="ac-hero"><div class="ac-hero-top"><div><div class="ac-hero-l">Contas e cofrinh\
+os</div><div class="ac-hero-v acc-val">${money(total+piggy)}</div><div class="ac-hero-s">Saldo total · ${esc(P.label)}</div></div><div class="ac-hero-act"><but\
+ton type="button" onclick="acGo()"><i class="fa-solid fa-plus"></i>Nova conta</button><button type="button" onclick="acGo(true)"><i class="fa-solid fa-right-lef\
+t"></i>Transferir</button></div></div><div class="ac-hero-chips"><span class="${rs>=0?"up":"dn"}"><i class="fa-solid fa-arrow-trend-${rs>=0?"up":"down"}"></i>Re\
+sultado do período <b class="acc-val">${signed(rs)}</b></span></div></div>`;const PG=appState.piggybanks||[];const tiles=`<div class="ac-tiles">
 ${tile("fa-building-columns","Total nas contas",money(total),A.length+(A.length===1?" conta":" contas")+(neg?` · <span class="ac-neg">${neg} negativa${neg>1?"s":
 ""}</span>`:""))}
 ${tile("fa-piggy-bank","Em cofrinhos",money(piggy),PG.length+(PG.length===1?" cofrinho":" cofrinhos"))}
@@ -322,7 +345,7 @@ s</div></div></div><div class="ac-chart"><canvas id="acLine"></canvas></div></di
 <div class="ac-panel"><div class="ac-head"><div><div class="ac-h">Distribuição do patrimônio</div></div></div><div class="ac-donutwrap"><div class="ac-donut"><c\
 anvas id="acDonut"></canvas></div><div>${legend}</div></div></div>
 </div>`;const cards=A.length?`<div class="ac-cards">${A.map((a,i)=>{const b=bal[i],s=st[i],share=posSum>0?Math.max(0,b)/posSum*100:0;return`<div class="ac-card ${i===
-sel?"sel":""}" style="--ac:${esc(a.color)}" onclick="accSelect('${esc(a.id)}')">
+sel?"sel":""}" style="--ac:${esc(a.color)}" data-account-index="${i}">
 <div class="ac-top"><div class="ac-who">${logoHTML(a,44)}<div style="min-width:0"><div class="ac-name"><button type="button" aria-pressed="${i===sel}" aria-labe\
 l="Ver extrato de ${esc(a.name)}">${esc(a.name)}</button></div><div class="ac-meta">${s.last?"Último lançamento "+formatDate(s.last):"Sem lançamentos"}</div>\
 </div></div>
@@ -336,32 +359,17 @@ s="ac-ib d" aria-label="Excluir conta" title="Excluir conta" onclick="delAccount
 ativo</span>':`<span>${s.n} lanç. no período</span>`}</div>
 <div class="ac-io"><div><small>Entradas</small><b class="ac-pos acc-val">+ ${money(s.i)}</b></div><div><small>Gastos</small><b class="ac-neg acc-val">− ${money(
 s.e)}</b></div></div>
-</div>`}).join("")}</div>`:`<div class="ac-panel"><div class="ac-empty">Use “Nova conta” para começar.</div></div>`;let detail="";if(A.length&&sel>=0){const a=A[sel],
-rows=[];T.forEach(t=>{if(t.account===a.id&&P.test(t.date))rows.push({d:t.date,desc:t.desc,chip:categoryChipHTML(t.category,t.type),v:(t.type==="income"?1:-1)*t.
-amount})});F.forEach(f=>{if((f.from===a.id||f.to===a.id)&&P.test(f.date)){const out=f.from===a.id;rows.push({d:f.date,desc:(out?"Transferência para "+nm(f.to):
-"Transferência de "+nm(f.from))+(f.desc?" · "+f.desc:""),chip:'<span class="cat-chip" style="color:#0A84FF;background:rgba(10,132,255,.12);border-color:rgba(1\
-0,132,255,.3)"><i class="fa-solid fa-right-left"></i><span>Transferência</span></span>',v:out?-f.amount:f.amount})}});rows.sort((x,y)=>String(y.d).localeCompare(
-String(x.d)));const shown=rows.slice(0,40);detail=`<div class="ac-panel"><div class="ac-head"><div class="ac-who">${logoHTML(a,36)}<div><div class="ac-h">Extrat\
-o · ${esc(a.name)}</div><div class="ac-hs">${esc(P.label)} · ${rows.length} movimentaç${rows.length===1?"ão":"ões"} (muda no filtro de período do topo)</di\
-v></div></div></div>
-<div class="ac-switch">${A.map((x,k)=>`<button type="button" class="${k===sel?"on":""}" onclick="accSelect('${esc(x.id)}')"><i style="background:${esc(x.color)}\
-"></i>${esc(x.name)}</button>`).join("")}</div>
-<div class="ac-xsum"><div><small>Entradas</small><b class="ac-pos acc-val">+ ${money(st[sel].i)}</b></div><div><small>Gastos</small><b class="ac-neg acc-val">− ${money(
-st[sel].e)}</b></div><div><small>Saldo atual</small><b class="acc-val ${bal[sel]<0?"ac-neg":""}">${signed(bal[sel])}</b></div></div>
-${rows.length?`<div class="ac-tblwrap"><table class="ac-tbl"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="r">Valor</th></tr></thead><t\
-body>${shown.map(r=>`<tr><td style="white-space:nowrap;color:rgb(var(--c-text)/.5)">${formatDate(r.d)}</td><td style="color:rgb(var(--c-text))">${esc(r.desc)}</\
-td><td>${r.chip}</td><td class="r acc-val ${r.v>=0?"ac-pos":"ac-neg"}">${r.v>=0?"+":"−"} ${money(Math.abs(r.v))}</td></tr>`).join("")}</tbody></table></div>${rows.
-length>shown.length?`<div class="ac-hs" style="margin-top:.5rem">Mostrando os ${shown.length} mais recentes. Veja o restante no Histórico Central.</div>`:""}`:
-'<div class="ac-empty">Nenhuma movimentação desta conta no período selecionado.</div>'}</div>`}const orphanCard=orphan&&A.length?`<div class="ac-panel"><div \
-class="ac-head" style="margin-bottom:.5rem"><div><div class="ac-h">${orphan} lançamentos sem conta</div><div class="ac-hs">Atribuir não muda o saldo que você de\
-finiu em cada conta.</div></div></div><div class="ac-form"><select id="asgAcc" class="ac-in">${opts}</select><button onclick="assignAll()" class="ac-btn">Atribu\
-ir todos</button></div></div>`:"";const chips=Object.keys(BANKS).map(b=>`<button type="button" class="ac-chip" onclick="acPick('${b.replace(/'/g,"\\'")}')"><i s\
-tyle="background:${BANKS[b]}"></i>${esc(b)}</button>`).join("");const tfs=[...F].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8).map(f=>`<d\
-iv class="ac-trf"><span class="d">${formatDate(f.date)}</span><span class="x">${esc(nm(f.from))} → ${esc(nm(f.to))}${f.desc?" · "+esc(f.desc):""}</span><b cl\
-ass="acc-val">${money(f.amount)}</b><button class="ac-ib d" aria-label="Excluir transferência" onclick="delTransfer('${esc(f.id)}')"><i class="fa-solid fa-tras\
-h"></i></button></div>`).join("");const trOpts=sel2=>`<optgroup label="Contas">${A.map(a=>`<option value="${esc(a.id)}" ${a.id===sel2?"selected":""}>${esc(a.name)}\
-</option>`).join("")}</optgroup>`+(PG.length?`<optgroup label="Cofrinhos">${PG.map(p=>`<option value="pg:${esc(p.id)}" ${"pg:"+p.id===sel2?"selected":""}>${esc(
-p.name)} (${esc(money(p.amount))})</option>`).join("")}</optgroup>`:"");const forms=`<div class="ac-forms" id="acForms">
+</div>`}).join("")}</div>`:`<div class="ac-panel"><div class="ac-empty">Use “Nova conta” para começar.</div></div>`;const statement={A,P,ledgers,st,bal,nm};
+const detail=A.length?statementHTML(statement,sel):"";const orphanCard=orphan&&A.length?`<div class="ac-panel"><div class="ac-head" style="margin-bottom:.5rem">\
+<div><div class="ac-h">${orphan} lançamentos sem conta</div><div class="ac-hs">Atribuir não muda o saldo que você definiu em cada conta.</div></div></div><div c\
+lass="ac-form"><select id="asgAcc" class="ac-in">${opts}</select><button onclick="assignAll()" class="ac-btn">Atribuir todos</button></div></div>`:"";const chips=Object.
+keys(BANKS).map(b=>`<button type="button" class="ac-chip" onclick="acPick('${b.replace(/'/g,"\\'")}')"><i style="background:${BANKS[b]}"></i>${esc(b)}</button>`).
+join("");const tfs=[...F].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8).map(f=>`<div class="ac-trf"><span class="d">${formatDate(f.date)}\
+</span><span class="x">${esc(nm(f.from))} → ${esc(nm(f.to))}${f.desc?" · "+esc(f.desc):""}</span><b class="acc-val">${money(f.amount)}</b><button class="ac-i\
+b d" aria-label="Excluir transferência" onclick="delTransfer('${esc(f.id)}')"><i class="fa-solid fa-trash"></i></button></div>`).join("");const trOpts=sel2=>`<\
+optgroup label="Contas">${A.map(a=>`<option value="${esc(a.id)}" ${a.id===sel2?"selected":""}>${esc(a.name)}</option>`).join("")}</optgroup>`+(PG.length?`<optgr\
+oup label="Cofrinhos">${PG.map(p=>`<option value="pg:${esc(p.id)}" ${"pg:"+p.id===sel2?"selected":""}>${esc(p.name)} (${esc(money(p.amount))})</option>`).join("")}\
+</optgroup>`:"");const forms=`<div class="ac-forms" id="acForms">
 <div class="ac-panel"><div class="ac-head" style="margin-bottom:.6rem"><div><div class="ac-h">Adicionar banco ou carteira</div><div class="ac-hs">Escolha um ata\
 lho ou digite o nome</div></div></div>
 <div class="ac-form"><input id="acName" list="bankList" placeholder="Nome (ex: Nubank)" class="ac-in" oninput="const c=BANKS[this.value]; if(c) document.getElem\
@@ -376,159 +384,158 @@ rom" class="ac-in">${trOpts(A[0].id)}</select><select id="tfTo" class="ac-in">${
 r" min="0.01" step="0.01" placeholder="Valor" class="ac-in"><input id="tfDate" type="date" value="${localToday()}" class="ac-in"><input id="tfDesc" placeholder=\
 "Descrição (opcional)" class="ac-in"><button onclick="addTransfer()" class="ac-btn">Transferir</button></div>${tfs?`<div style="margin-top:.7rem">${tfs}</div>`:
 ""}`}</div>
-</div>`;el.innerHTML='<div class="fx-stack">'+hero+tiles+"</div>"+cards+(A.length?charts:"")+detail+orphanCard+forms;el.querySelectorAll(".ac-name button").forEach(
-(button,index)=>{button.onclick=event=>{event.stopPropagation();window.accSelect(A[index].id);const target=el.querySelector(".ac-switch .on");target?.focus({preventScroll:true});
-target?.scrollIntoView({block:"center",inline:"nearest"})}});const pts=evoPts();const lc=$("acLine");if(lc){lc._hover=null;lc._redraw=()=>line(lc,pts);lc._redraw()}
-const dc=$("acDonut");if(dc){dc._hover=null;dc._redraw=()=>donut(dc,dsegs,{title:"Patrimônio",sub:"contas + cofrinhos",empty:"Sem saldo"});dc._redraw();wireDonut(
-dc)}};;window.acGo=function(transfer=false){if($("tab-accounts").classList.contains("hidden"))switchTab("accounts");const field=transfer&&$("tfFrom")||$("acName");
-if(!field)return;field.focus({preventScroll:true});field.closest(".ac-panel").scrollIntoView({block:"center",behavior:"instant"});if(transfer&&!$("tfFrom"))showToast(
-"Cadastre dois destinos antes de transferir.","error")};window.addTransfer=function(){const g=i=>$(i).value,amount=r2(parseFloat(g("tfAmt"))),from=g("tfFrom"),to=g(
-"tfTo"),date=g("tfDate")||localToday(),desc=g("tfDesc").trim();if(!(amount>0)||!from||!to||from===to)return showToast("Escolha dois destinos diferentes e um val\
-or.","error");const pf=from.startsWith("pg:"),pt=to.startsWith("pg:");if(pf&&pt)return showToast("Para mover entre cofrinhos, use a aba Cofrinhos.","error");const rec={
-id:uid(),from,to,amount,date,desc};if(pf||pt){const pid=pf?from:to,p=appState.piggybanks.find(x=>"pg:"+x.id===pid);if(!p)return showToast("Cofrinho não encontra\
-do.","error");const acc=appState.accounts.find(a=>a.id===(pf?to:from));if(pf&&(Number(p.amount)||0)<amount-.001)return showToast("Saldo insuficiente neste cofri\
-nho!","error");const log={id:"pl_"+uid(),piggyId:p.id,type:pf?"withdraw":"deposit",amount,desc:(pf?"Transferência para ":"Transferência de ")+(acc?acc.name:"c\
-onta")+(desc?" · "+desc:""),date};p.amount=r2((Number(p.amount)||0)+(pf?-amount:amount));appState.piggyLogs=appState.piggyLogs||[];appState.piggyLogs.push(log);
-rec.logId=log.id}appState.transfers.push(rec);saveData();updateDashboard();renderAccounts();showToast("Transferência registrada!")};window.delTransfer=function(id){
-const f=appState.transfers.find(x=>x.id===id);if(!f)return;const pf=String(f.from).startsWith("pg:"),pt=String(f.to).startsWith("pg:");if(pf||pt){const p=appState.
-piggybanks.find(x=>"pg:"+x.id===(pf?f.from:f.to));if(p){const delta=pf?f.amount:-f.amount;if((Number(p.amount)||0)+delta<-.001)return showToast("Não dá para des\
-fazer: o cofrinho ficaria negativo.","error");p.amount=r2((Number(p.amount)||0)+delta)}if(f.logId)appState.piggyLogs=(appState.piggyLogs||[]).filter(l=>l.id!==f.
-logId)}appState.transfers=appState.transfers.filter(x=>x.id!==id);saveData();updateDashboard();renderAccounts();showToast("Transferência desfeita.")};;let rz;window.
-addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{const t=$("tab-accounts");if(t&&!t.classList.contains("hidden")){for(const id of["acLine","ac\
-Donut"])$(id)?._redraw?.()}},200)})})();;(function(){"use strict";var PARTS=[{k:"transactions",label:"Lançamentos (extrato)",hint:"entradas e gastos"},{k:"pigg\
-ybanks",label:"Cofrinhos",hint:"com o histórico de cada um"},{k:"accounts",label:"Contas",hint:"bancos e carteiras"},{k:"transfers",label:"Transferências",hint:"\
-entre contas e cofrinhos"},{k:"templates",label:"Modelos de um toque"},{k:"settings",label:"Configurações",hint:"tema, nome etc. (o PIN nunca entra no backup)"}];
-function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")}function arr(x){return Array.isArray(
-x)?x:[]}function cnt(s,k){if(k==="settings")return s&&s.settings&&typeof s.settings==="object"&&Object.keys(s.settings).length?1:0;return arr(s&&s[k]).length}function clone(o){
-return JSON.parse(JSON.stringify(o))}function toast(m,t){try{showToast(m,t||"success")}catch(e){}}function E(s){try{return esc(s)}catch(e){return String(s).replace(
-/[&<>"']/g,"")}}function noPeriodo(d,per){if(!per)return true;d=String(d||"").slice(0,10);return(!per.de||d>=per.de)&&(!per.ate||d<=per.ate)}function montarExport(state,sel,per){
-var all=PARTS.every(function(p){return sel[p.k]});if(all&&!per)return{obj:state,parcial:false};var o={_parcial:true,_partes:PARTS.filter(function(p){return sel[p.
-k]}).map(function(p){return p.k}),_exportadoEm:new Date().toISOString()};if(per)o._periodo={de:per.de||null,ate:per.ate||null};PARTS.forEach(function(p){if(!sel[p.
-k])return;var v=p.k==="settings"?state.settings||{}:arr(state[p.k]);if(per&&(p.k==="transactions"||p.k==="transfers"))v=v.filter(function(x){return noPeriodo(x.
-date,per)});o[p.k]=clone(v);if(p.k==="piggybanks")o.piggyLogs=clone(arr(state.piggyLogs).filter(function(l){return noPeriodo(l.date,per)}))});return{obj:o,parcial:true}}
-function pad(n){return String(n).padStart(2,"0")}function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}function periodoHTML(){return'\
-<div class="border-t border-dark-border pt-2 space-y-2"><label class="text-white block">Período</label><select id="ffPer" class="w-full bg-dark-bg border border\
--dark-border rounded-xl px-3 py-2 text-xs text-white"><option value="tudo">Tudo (sem filtro)</option><option value="mes">Mês atual</option><option value="mesAnt\
-">Mês passado</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="ano">Este ano</option><option value="\
-custom">Personalizado…</option></select><div id="ffPerCustom" class="grid grid-cols-2 gap-2" style="display:none"><label>De<input type="date" id="ffDe" class="w\
--full bg-dark-bg border border-dark-border rounded-xl px-2 py-2 text-xs text-white"></label><label>Até<input type="date" id="ffAte" class="w-full bg-dark-bg bor\
-der border-dark-border rounded-xl px-2 py-2 text-xs text-white"></label></div><p id="ffPerInfo" class="text-gray-500"></p></div>'}function lerPeriodo(m){var v=m.
-querySelector("#ffPer").value,h=new Date,y=h.getFullYear(),mo=h.getMonth();if(v==="tudo")return null;if(v==="mes")return{de:iso(new Date(y,mo,1)),ate:iso(new Date(
-y,mo+1,0))};if(v==="mesAnt")return{de:iso(new Date(y,mo-1,1)),ate:iso(new Date(y,mo,0))};if(v==="30"||v==="90"){var d0=new Date(h);d0.setDate(d0.getDate()-(Number(
-v)-1));return{de:iso(d0),ate:iso(h)}}if(v==="ano")return{de:y+"-01-01",ate:y+"-12-31"};var de=m.querySelector("#ffDe").value,ate=m.querySelector("#ffAte").value;
-return{de:de||"",ate:ate||"",custom:true}}function ligarPeriodo(m,onChange){function upd(){var v=m.querySelector("#ffPer").value,per=lerPeriodo(m);m.querySelector(
-"#ffPerCustom").style.display=v==="custom"?"":"none";var info=m.querySelector("#ffPerInfo");if(!per)info.textContent="Exporta todos os lançamentos.";else if(per.
-de&&per.ate&&per.de>per.ate)info.textContent="A data inicial é depois da final.";else{var n=arr(appState.transactions).filter(function(t){return noPeriodo(t.date,
-per)}).length;info.textContent=n+" lançamento(s) no período"+(per.de?" de "+per.de.split("-").reverse().join("/"):"")+(per.ate?" até "+per.ate.split("-").reverse().
-join("/"):"")+"."}if(onChange)onChange(per)}m.addEventListener("change",function(e){if(e.target.id==="ffPer"||e.target.id==="ffDe"||e.target.id==="ffAte")upd()});
-upd()}function perValido(per){return!per||(per.de||per.ate)&&!(per.de&&per.ate&&per.de>per.ate)}function perNome(per){return per?"_"+(per.de||"inicio")+"_a_"+(per.
-ate||"hoje"):""}function mesclar(st,c,sel,o){var rep={add:{},skip:{},sem:0};function inc(m,k,n){m[k]=(m[k]||0)+(n??1)}["transactions","piggybanks","piggyLogs","\
-accounts","transfers","templates"].forEach(function(k){st[k]=st[k]||[]});if(o.modo==="substituir"){PARTS.forEach(function(p){if(!sel[p.k])return;if(p.k==="setti\
-ngs"){st.settings=Object.assign({},st.settings,c.settings);inc(rep.add,"settings");return}st[p.k]=clone(arr(c[p.k]));inc(rep.add,p.k,st[p.k].length);if(p.k==="p\
-iggybanks")st.piggyLogs=clone(arr(c.piggyLogs))});return rep}const accMap=Object.create(null),pgMap=Object.create(null),novosPg=Object.create(null);if(sel.accounts)
-arr(c.accounts).forEach(function(a){var m=st.accounts.filter(function(x){return x.id===a.id})[0]||st.accounts.filter(function(x){return norm(x.name)===norm(a.name)})[0];
-if(m){accMap[a.id]=m.id;inc(rep.skip,"accounts")}else{st.accounts.push(clone(a));accMap[a.id]=a.id;inc(rep.add,"accounts")}});if(sel.piggybanks){arr(c.piggybanks).
-forEach(function(p){var m=st.piggybanks.filter(function(x){return x.id===p.id})[0]||st.piggybanks.filter(function(x){return norm(x.name)===norm(p.name)})[0];if(m){
-pgMap[p.id]=m.id;inc(rep.skip,"piggybanks")}else{st.piggybanks.push(clone(p));pgMap[p.id]=p.id;novosPg[p.id]=1;inc(rep.add,"piggybanks")}});arr(c.piggyLogs).forEach(
-function(l){if(!novosPg[l.piggyId])return;if(st.piggyLogs.some(function(x){return x.id===l.id})){inc(rep.skip,"piggyLogs");return}st.piggyLogs.push(clone(l));inc(
-rep.add,"piggyLogs")})}function mapAcc(id){if(!id)return"";if(accMap[id])return accMap[id];return st.accounts.some(function(a){return a.id===id})?id:""}function mapEnd(id){
-id=String(id);if(id.indexOf("pg:")===0){var r=id.slice(3),x=pgMap[r]||r;return st.piggybanks.some(function(p){return p.id===x})?"pg:"+x:""}return mapAcc(id)}if(sel.
-transactions){let bucketKey=function(t){return t.type+"|"+t.date};const byId=Object.create(null),byBank=Object.create(null),buckets=new Map,used=new Set;st.transactions.
-forEach(function(t){const key=bucketKey(t);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(t);byId[t.id]=t;if(t.bankId)byBank[t.bankId]=t});arr(c.
-transactions).forEach(function(t){var ex=byId[t.id]||t.bankId&&byBank[t.bankId];if(ex){if(t._de&&ex.category===t._de&&t.category!==t._de){ex.category=t.category;
-inc(rep.add,"recat")}inc(rep.skip,"transactions");return}const hit=buckets.get(bucketKey(t))?.find(p=>!used.has(p)&&Math.abs((Number(p.amount)||0)-t.amount)<.005&&
-(o.aprox||p.desc===t.desc));if(hit){used.add(hit);if(!hit.bankId&&t.bankId){hit.bankId=t.bankId;byBank[t.bankId]=hit}inc(rep.skip,"transactions");return}var n=clone(
-t);delete n._de;if(n.account){var a=mapAcc(n.account);if(a)n.account=a;else delete n.account}st.transactions.push(n);byId[n.id]=n;if(n.bankId)byBank[n.bankId]=n;
-inc(rep.add,"transactions")})}if(sel.transfers)arr(c.transfers).forEach(function(f){var from=mapEnd(f.from),to=mapEnd(f.to);if(!from||!to){rep.sem++;return}var ja=st.
-transfers.some(function(x){return x.id===f.id||x.date===f.date&&x.from===from&&x.to===to&&Math.abs(x.amount-f.amount)<.005});if(ja){inc(rep.skip,"transfers");return}
-var n=clone(f);n.from=from;n.to=to;st.transfers.push(n);inc(rep.add,"transfers")});if(sel.templates)arr(c.templates).forEach(function(t){if(st.templates.some(function(x){
-return norm(x.label)===norm(t.label)&&Math.abs(x.amount-t.amount)<.005})){inc(rep.skip,"templates");return}st.templates.push(clone(t));inc(rep.add,"templates")});
-if(sel.settings){st.settings=Object.assign({},st.settings,c.settings);inc(rep.add,"settings")}return rep}function fechar(){var m=document.getElementById("ffSelM\
-odal");if(m)m.remove()}function abrir(html){fechar();var m=document.createElement("div");m.id="ffSelModal";m.setAttribute("role","dialog");m.setAttribute("aria-\
-modal","true");m.className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm";m.innerHTML='<div class="bg-dark-card border b\
-order-dark-border rounded-2xl p-5 w-full max-w-md max-h-[90vh] overflow-y-auto text-xs text-gray-300 space-y-3">'+html+"</div>";m.addEventListener("mousedown",function(e){
-if(e.target===m)fechar()});document.body.appendChild(m);return m}function checks(src,onlyPresent,defaults){return PARTS.map(function(p){var n=cnt(src,p.k),dis=onlyPresent&&
-!n;var det=p.k==="settings"?"":' <span class="text-gray-500">('+n+")</span>";return'<label class="flex items-start gap-2 py-1'+(dis?" opacity-40":"")+'"><input \
-type="checkbox" data-p="'+p.k+'" class="mt-0.5 w-4 h-4"'+(dis?" disabled":defaults(p.k,n)?" checked":"")+'><span><span class="text-white">'+p.label+"</span>"+det+
-(p.hint?'<br><span class="text-gray-500">'+p.hint+"</span>":"")+"</span></label>"}).join("")}function lerSel(m){var s={};PARTS.forEach(function(p){var i=m.querySelector(
-'input[data-p="'+p.k+'"]');s[p.k]=!!(i&&i.checked&&!i.disabled)});return s}window.exportData=function(){var m=abrir('<div class="flex justify-between items-star\
-t"><div><h3 class="font-bold text-white text-base">Exportar</h3><p class="text-gray-400">Escolha o que vai no arquivo.</p></div><button id="ffX" aria-label="Fec\
-har" class="text-gray-500 hover:text-white"><i class="fa-solid fa-xmark"></i></button></div><div>'+checks(appState,false,function(){return true})+"</div>"+periodoHTML()+
+</div>`;el.innerHTML='<div class="fx-stack">'+hero+tiles+"</div>"+cards+(A.length?charts:"")+detail+orphanCard+forms;bindAccountSelection(el,statement);const pts=evoPts(
+ledgers);const lc=$("acLine");if(lc){lc._hover=null;lc._redraw=()=>line(lc,pts);lc._redraw()}const dc=$("acDonut");if(dc){dc._hover=null;dc._redraw=()=>donut(dc,
+dsegs,{title:"Patrimônio",sub:"contas + cofrinhos",empty:"Sem saldo"});dc._redraw();wireDonut(dc)}};;window.acGo=function(transfer=false){if($("tab-accounts").
+classList.contains("hidden"))switchTab("accounts");const field=transfer&&$("tfFrom")||$("acName");if(!field)return;field.focus({preventScroll:true});field.closest(
+".ac-panel").scrollIntoView({block:"center",behavior:"instant"});if(transfer&&!$("tfFrom"))showToast("Cadastre dois destinos antes de transferir.","error")};window.
+addTransfer=function(){const g=i=>$(i).value,amount=r2(parseFloat(g("tfAmt"))),from=g("tfFrom"),to=g("tfTo"),date=g("tfDate")||localToday(),desc=g("tfDesc").trim();
+if(!(amount>0)||!from||!to||from===to)return showToast("Escolha dois destinos diferentes e um valor.","error");const pf=from.startsWith("pg:"),pt=to.startsWith(
+"pg:");if(pf&&pt)return showToast("Para mover entre cofrinhos, use a aba Cofrinhos.","error");const rec={id:uid(),from,to,amount,date,desc};if(pf||pt){const pid=pf?
+from:to,p=appState.piggybanks.find(x=>"pg:"+x.id===pid);if(!p)return showToast("Cofrinho não encontrado.","error");const acc=appState.accounts.find(a=>a.id===(pf?
+to:from));if(pf&&(Number(p.amount)||0)<amount-.001)return showToast("Saldo insuficiente neste cofrinho!","error");const log={id:"pl_"+uid(),piggyId:p.id,type:pf?
+"withdraw":"deposit",amount,desc:(pf?"Transferência para ":"Transferência de ")+(acc?acc.name:"conta")+(desc?" · "+desc:""),date};p.amount=r2((Number(p.amount)||
+0)+(pf?-amount:amount));appState.piggyLogs=appState.piggyLogs||[];appState.piggyLogs.push(log);rec.logId=log.id}appState.transfers.push(rec);saveData();updateDashboard();
+renderAccounts();showToast("Transferência registrada!")};window.delTransfer=function(id){const f=appState.transfers.find(x=>x.id===id);if(!f)return;const pf=String(
+f.from).startsWith("pg:"),pt=String(f.to).startsWith("pg:");if(pf||pt){const p=appState.piggybanks.find(x=>"pg:"+x.id===(pf?f.from:f.to));if(p){const delta=pf?f.
+amount:-f.amount;if((Number(p.amount)||0)+delta<-.001)return showToast("Não dá para desfazer: o cofrinho ficaria negativo.","error");p.amount=r2((Number(p.amount)||
+0)+delta)}if(f.logId)appState.piggyLogs=(appState.piggyLogs||[]).filter(l=>l.id!==f.logId)}appState.transfers=appState.transfers.filter(x=>x.id!==id);saveData();
+updateDashboard();renderAccounts();showToast("Transferência desfeita.")};;let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{const t=$(
+"tab-accounts");if(t&&!t.classList.contains("hidden")){for(const id of["acLine","acDonut"])$(id)?._redraw?.()}},200)})})();;(function(){"use strict";var PARTS=[
+{k:"transactions",label:"Lançamentos (extrato)",hint:"entradas e gastos"},{k:"piggybanks",label:"Cofrinhos",hint:"com o histórico de cada um"},{k:"accounts",label:"\
+Contas",hint:"bancos e carteiras"},{k:"transfers",label:"Transferências",hint:"entre contas e cofrinhos"},{k:"templates",label:"Modelos de um toque"},{k:"setti\
+ngs",label:"Configurações",hint:"tema, nome etc. (o PIN nunca entra no backup)"}];function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(
+/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")}function arr(x){return Array.isArray(x)?x:[]}function cnt(s,k){if(k==="settings")return s&&s.settings&&typeof s.
+settings==="object"&&Object.keys(s.settings).length?1:0;return arr(s&&s[k]).length}function clone(o){return JSON.parse(JSON.stringify(o))}function toast(m,t){try{
+showToast(m,t||"success")}catch(e){}}function E(s){try{return esc(s)}catch(e){return String(s).replace(/[&<>"']/g,"")}}function noPeriodo(d,per){if(!per)return true;
+d=String(d||"").slice(0,10);return(!per.de||d>=per.de)&&(!per.ate||d<=per.ate)}function montarExport(state,sel,per){var all=PARTS.every(function(p){return sel[p.
+k]});if(all&&!per)return{obj:state,parcial:false};var o={_parcial:true,_partes:PARTS.filter(function(p){return sel[p.k]}).map(function(p){return p.k}),_exportadoEm:new Date().
+toISOString()};if(per)o._periodo={de:per.de||null,ate:per.ate||null};PARTS.forEach(function(p){if(!sel[p.k])return;var v=p.k==="settings"?state.settings||{}:arr(
+state[p.k]);if(per&&(p.k==="transactions"||p.k==="transfers"))v=v.filter(function(x){return noPeriodo(x.date,per)});o[p.k]=clone(v);if(p.k==="piggybanks")o.piggyLogs=
+clone(arr(state.piggyLogs).filter(function(l){return noPeriodo(l.date,per)}))});return{obj:o,parcial:true}}function pad(n){return String(n).padStart(2,"0")}function iso(d){
+return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}function periodoHTML(){return'<div class="border-t border-dark-border pt-2 space-y-2"><label\
+ class="text-white block">Período</label><select id="ffPer" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2 text-xs text-white"><option \
+value="tudo">Tudo (sem filtro)</option><option value="mes">Mês atual</option><option value="mesAnt">Mês passado</option><option value="30">Últimos 30 dias</opti\
+on><option value="90">Últimos 90 dias</option><option value="ano">Este ano</option><option value="custom">Personalizado…</option></select><div id="ffPerCustom" \
+class="grid grid-cols-2 gap-2" style="display:none"><label>De<input type="date" id="ffDe" class="w-full bg-dark-bg border border-dark-border rounded-xl px-2 py-\
+2 text-xs text-white"></label><label>Até<input type="date" id="ffAte" class="w-full bg-dark-bg border border-dark-border rounded-xl px-2 py-2 text-xs text-white\
+"></label></div><p id="ffPerInfo" class="text-gray-500"></p></div>'}function lerPeriodo(m){var v=m.querySelector("#ffPer").value,h=new Date,y=h.getFullYear(),mo=h.
+getMonth();if(v==="tudo")return null;if(v==="mes")return{de:iso(new Date(y,mo,1)),ate:iso(new Date(y,mo+1,0))};if(v==="mesAnt")return{de:iso(new Date(y,mo-1,1)),
+ate:iso(new Date(y,mo,0))};if(v==="30"||v==="90"){var d0=new Date(h);d0.setDate(d0.getDate()-(Number(v)-1));return{de:iso(d0),ate:iso(h)}}if(v==="ano")return{de:y+
+"-01-01",ate:y+"-12-31"};var de=m.querySelector("#ffDe").value,ate=m.querySelector("#ffAte").value;return{de:de||"",ate:ate||"",custom:true}}function ligarPeriodo(m,onChange){
+function upd(){var v=m.querySelector("#ffPer").value,per=lerPeriodo(m);m.querySelector("#ffPerCustom").style.display=v==="custom"?"":"none";var info=m.querySelector(
+"#ffPerInfo");if(!per)info.textContent="Exporta todos os lançamentos.";else if(per.de&&per.ate&&per.de>per.ate)info.textContent="A data inicial é depois da fin\
+al.";else{var n=arr(appState.transactions).filter(function(t){return noPeriodo(t.date,per)}).length;info.textContent=n+" lançamento(s) no período"+(per.de?" d\
+e "+per.de.split("-").reverse().join("/"):"")+(per.ate?" até "+per.ate.split("-").reverse().join("/"):"")+"."}if(onChange)onChange(per)}m.addEventListener("cha\
+nge",function(e){if(e.target.id==="ffPer"||e.target.id==="ffDe"||e.target.id==="ffAte")upd()});upd()}function perValido(per){return!per||(per.de||per.ate)&&!(per.
+de&&per.ate&&per.de>per.ate)}function perNome(per){return per?"_"+(per.de||"inicio")+"_a_"+(per.ate||"hoje"):""}function mesclar(st,c,sel,o){var rep={add:{},skip:{},
+sem:0};function inc(m,k,n){m[k]=(m[k]||0)+(n??1)}["transactions","piggybanks","piggyLogs","accounts","transfers","templates"].forEach(function(k){st[k]=st[k]||[]});
+if(o.modo==="substituir"){PARTS.forEach(function(p){if(!sel[p.k])return;if(p.k==="settings"){st.settings=Object.assign({},st.settings,c.settings);inc(rep.add,"s\
+ettings");return}st[p.k]=clone(arr(c[p.k]));inc(rep.add,p.k,st[p.k].length);if(p.k==="piggybanks")st.piggyLogs=clone(arr(c.piggyLogs))});return rep}const accMap=Object.
+create(null),pgMap=Object.create(null),novosPg=Object.create(null);if(sel.accounts)arr(c.accounts).forEach(function(a){var m=st.accounts.filter(function(x){return x.
+id===a.id})[0]||st.accounts.filter(function(x){return norm(x.name)===norm(a.name)})[0];if(m){accMap[a.id]=m.id;inc(rep.skip,"accounts")}else{st.accounts.push(clone(
+a));accMap[a.id]=a.id;inc(rep.add,"accounts")}});if(sel.piggybanks){arr(c.piggybanks).forEach(function(p){var m=st.piggybanks.filter(function(x){return x.id===p.
+id})[0]||st.piggybanks.filter(function(x){return norm(x.name)===norm(p.name)})[0];if(m){pgMap[p.id]=m.id;inc(rep.skip,"piggybanks")}else{st.piggybanks.push(clone(
+p));pgMap[p.id]=p.id;novosPg[p.id]=1;inc(rep.add,"piggybanks")}});arr(c.piggyLogs).forEach(function(l){if(!novosPg[l.piggyId])return;if(st.piggyLogs.some(function(x){
+return x.id===l.id})){inc(rep.skip,"piggyLogs");return}st.piggyLogs.push(clone(l));inc(rep.add,"piggyLogs")})}function mapAcc(id){if(!id)return"";if(accMap[id])
+return accMap[id];return st.accounts.some(function(a){return a.id===id})?id:""}function mapEnd(id){id=String(id);if(id.indexOf("pg:")===0){var r=id.slice(3),x=pgMap[r]||
+r;return st.piggybanks.some(function(p){return p.id===x})?"pg:"+x:""}return mapAcc(id)}if(sel.transactions){let bucketKey=function(t){return t.type+"|"+t.date};
+const byId=Object.create(null),byBank=Object.create(null),buckets=new Map,used=new Set;st.transactions.forEach(function(t){const key=bucketKey(t);if(!buckets.has(
+key))buckets.set(key,[]);buckets.get(key).push(t);byId[t.id]=t;if(t.bankId)byBank[t.bankId]=t});arr(c.transactions).forEach(function(t){var ex=byId[t.id]||t.bankId&&
+byBank[t.bankId];if(ex){if(t._de&&ex.category===t._de&&t.category!==t._de){ex.category=t.category;inc(rep.add,"recat")}inc(rep.skip,"transactions");return}const hit=buckets.
+get(bucketKey(t))?.find(p=>!used.has(p)&&Math.abs((Number(p.amount)||0)-t.amount)<.005&&(o.aprox||p.desc===t.desc));if(hit){used.add(hit);if(!hit.bankId&&t.bankId){
+hit.bankId=t.bankId;byBank[t.bankId]=hit}inc(rep.skip,"transactions");return}var n=clone(t);delete n._de;if(n.account){var a=mapAcc(n.account);if(a)n.account=a;else
+delete n.account}st.transactions.push(n);byId[n.id]=n;if(n.bankId)byBank[n.bankId]=n;inc(rep.add,"transactions")})}if(sel.transfers)arr(c.transfers).forEach(function(f){
+var from=mapEnd(f.from),to=mapEnd(f.to);if(!from||!to){rep.sem++;return}var ja=st.transfers.some(function(x){return x.id===f.id||x.date===f.date&&x.from===from&&
+x.to===to&&Math.abs(x.amount-f.amount)<.005});if(ja){inc(rep.skip,"transfers");return}var n=clone(f);n.from=from;n.to=to;st.transfers.push(n);inc(rep.add,"trans\
+fers")});if(sel.templates)arr(c.templates).forEach(function(t){if(st.templates.some(function(x){return norm(x.label)===norm(t.label)&&Math.abs(x.amount-t.amount)<
+.005})){inc(rep.skip,"templates");return}st.templates.push(clone(t));inc(rep.add,"templates")});if(sel.settings){st.settings=Object.assign({},st.settings,c.settings);
+inc(rep.add,"settings")}return rep}function fechar(){var m=document.getElementById("ffSelModal");if(m)m.remove()}function abrir(html){fechar();var m=document.createElement(
+"div");m.id="ffSelModal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.className="fixed inset-0 bg-black/80 z-50 flex items-center justi\
+fy-center p-4 backdrop-blur-sm";m.innerHTML='<div class="bg-dark-card border border-dark-border rounded-2xl p-5 w-full max-w-md max-h-[90vh] overflow-y-auto tex\
+t-xs text-gray-300 space-y-3">'+html+"</div>";m.addEventListener("mousedown",function(e){if(e.target===m)fechar()});document.body.appendChild(m);return m}function checks(src,onlyPresent,defaults){
+return PARTS.map(function(p){var n=cnt(src,p.k),dis=onlyPresent&&!n;var det=p.k==="settings"?"":' <span class="text-gray-500">('+n+")</span>";return'<label clas\
+s="flex items-start gap-2 py-1'+(dis?" opacity-40":"")+'"><input type="checkbox" data-p="'+p.k+'" class="mt-0.5 w-4 h-4"'+(dis?" disabled":defaults(p.k,n)?" che\
+cked":"")+'><span><span class="text-white">'+p.label+"</span>"+det+(p.hint?'<br><span class="text-gray-500">'+p.hint+"</span>":"")+"</span></label>"}).join("")}
+function lerSel(m){var s={};PARTS.forEach(function(p){var i=m.querySelector('input[data-p="'+p.k+'"]');s[p.k]=!!(i&&i.checked&&!i.disabled)});return s}window.exportData=
+function(){var m=abrir('<div class="flex justify-between items-start"><div><h3 class="font-bold text-white text-base">Exportar</h3><p class="text-gray-400">Esco\
+lha o que vai no arquivo.</p></div><button id="ffX" aria-label="Fechar" class="text-gray-500 hover:text-white"><i class="fa-solid fa-xmark"></i></button></div><\
+div>'+checks(appState,false,function(){return true})+"</div>"+periodoHTML()+'<div class="flex justify-end gap-2 pt-1"><button id="ffC" class="px-4 py-2 text-xs \
+rounded-xl bg-dark-border text-gray-300">Cancelar</button><button id="ffGo" class="px-4 py-2 text-xs rounded-xl bg-gold-500 text-black font-bold">Exportar</butt\
+on></div>');m.querySelector("#ffX").onclick=m.querySelector("#ffC").onclick=fechar;ligarPeriodo(m);m.querySelector("#ffGo").onclick=function(){var sel=lerSel(m);
+if(!PARTS.some(function(p){return sel[p.k]}))return toast("Marque pelo menos uma parte.","error");var per=lerPeriodo(m);if(!perValido(per))return toast("Confira\
+ o período escolhido.","error");var r=montarExport(appState,sel,per);var nome=r.parcial?"_"+r.obj._partes.join("-")+perNome(per):"";var url=URL.createObjectURL(
+new Blob([JSON.stringify(r.obj,null,2)],{type:"application/json"}));var a=document.createElement("a");a.href=url;a.download="backup_felipe_fernandes"+nome+"_"+localToday()+
+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4e3);if(!r.parcial){try{volatileUI.setItem(STORAGE_KEY+
+"_last",Date.now())}catch(e){}try{snapVersion("Ao exportar")}catch(e){}}fechar();toast(r.parcial?"Exportado: "+PARTS.filter(function(p){return sel[p.k]}).map(function(p){
+return p.label.split(" (")[0].toLowerCase()}).join(", ")+".":"Backup JSON completo exportado!");try{renderSettings()}catch(e){}}};window.exportCSV=function(){var m=abrir(
+'<div class="flex justify-between items-start"><div><h3 class="font-bold text-white text-base">Exportar CSV</h3><p class="text-gray-400">Escolha o período dos l\
+ançamentos.</p></div><button id="ffX" aria-label="Fechar" class="text-gray-500 hover:text-white"><i class="fa-solid fa-xmark"></i></button></div>'+periodoHTML()+
 '<div class="flex justify-end gap-2 pt-1"><button id="ffC" class="px-4 py-2 text-xs rounded-xl bg-dark-border text-gray-300">Cancelar</button><button id="ffGo" \
 class="px-4 py-2 text-xs rounded-xl bg-gold-500 text-black font-bold">Exportar</button></div>');m.querySelector("#ffX").onclick=m.querySelector("#ffC").onclick=
-fechar;ligarPeriodo(m);m.querySelector("#ffGo").onclick=function(){var sel=lerSel(m);if(!PARTS.some(function(p){return sel[p.k]}))return toast("Marque pelo meno\
-s uma parte.","error");var per=lerPeriodo(m);if(!perValido(per))return toast("Confira o período escolhido.","error");var r=montarExport(appState,sel,per);var nome=r.
-parcial?"_"+r.obj._partes.join("-")+perNome(per):"";var url=URL.createObjectURL(new Blob([JSON.stringify(r.obj,null,2)],{type:"application/json"}));var a=document.
-createElement("a");a.href=url;a.download="backup_felipe_fernandes"+nome+"_"+localToday()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){
-URL.revokeObjectURL(url)},4e3);if(!r.parcial){try{volatileUI.setItem(STORAGE_KEY+"_last",Date.now())}catch(e){}try{snapVersion("Ao exportar")}catch(e){}}fechar();
-toast(r.parcial?"Exportado: "+PARTS.filter(function(p){return sel[p.k]}).map(function(p){return p.label.split(" (")[0].toLowerCase()}).join(", ")+".":"Backup JS\
-ON completo exportado!");try{renderSettings()}catch(e){}}};window.exportCSV=function(){var m=abrir('<div class="flex justify-between items-start"><div><h3 class\
-="font-bold text-white text-base">Exportar CSV</h3><p class="text-gray-400">Escolha o período dos lançamentos.</p></div><button id="ffX" aria-label="Fechar" cla\
-ss="text-gray-500 hover:text-white"><i class="fa-solid fa-xmark"></i></button></div>'+periodoHTML()+'<div class="flex justify-end gap-2 pt-1"><button id="ffC" c\
-lass="px-4 py-2 text-xs rounded-xl bg-dark-border text-gray-300">Cancelar</button><button id="ffGo" class="px-4 py-2 text-xs rounded-xl bg-gold-500 text-black f\
-ont-bold">Exportar</button></div>');m.querySelector("#ffX").onclick=m.querySelector("#ffC").onclick=fechar;ligarPeriodo(m);m.querySelector("#ffGo").onclick=function(){
-var per=lerPeriodo(m);if(!perValido(per))return toast("Confira o período escolhido.","error");var q=function(v,index){if(index!==5&&/^[\s]*[=+@-]/.test(String(
-v)))v="'"+v;return'"'+String(v==null?"":v).replace(/"/g,'""')+'"'};var rows=[["Data","Tipo","Descrição","Categoria","Forma","Valor"].map(q).join(";")];arr(appState.
-transactions).filter(function(t){return noPeriodo(t.date,per)}).sort(function(a2,b){return a2.date.localeCompare(b.date)}).forEach(function(t){rows.push([formatDate(
-t.date),t.type==="income"?"Entrada":"Gasto",t.desc,t.category,t.method||"",String(t.amount).replace(".",",")].map(q).join(";"))});if(rows.length===1)return toast(
-"Nenhum lançamento nesse período.","error");var url=URL.createObjectURL(new Blob(["\uFEFF"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"}));var a=document.
-createElement("a");a.href=url;a.download="lancamentos"+perNome(per)+"_"+localToday()+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){
-URL.revokeObjectURL(url)},4e3);fechar();toast("CSV exportado: "+(rows.length-1)+" lançamentos.")}};window.importData=function(event){var file=event.target.files&&
-event.target.files[0];if(!file)return;var rd=new FileReader;rd.onload=function(e){var raw;try{raw=JSON.parse(e.target.result)}catch(err){event.target.value="";return toast(
-"Erro ao ler o arquivo JSON.","error")}event.target.value="";if(!raw||typeof raw!=="object"||!PARTS.some(function(p){return raw[p.k]!==void 0}))return toast("Fo\
-rmato de arquivo JSON inválido.","error");const lists=["transactions","piggybanks","piggyLogs","accounts","transfers","templates"];if(lists.some(key=>raw[key]!=
-null&&!Array.isArray(raw[key]))||raw.settings!=null&&(typeof raw.settings!=="object"||Array.isArray(raw.settings))){return toast("Estrutura inválida. Confira as\
- listas do arquivo.","error")}var clean;try{clean=sanitizeState(raw)}catch{return toast("Não foi possível validar o arquivo.","error")}var src={transactions:clean.
-transactions,piggybanks:clean.piggybanks,piggyLogs:clean.piggyLogs,accounts:clean.accounts,transfers:clean.transfers,templates:clean.templates,settings:raw.settings&&
-typeof raw.settings==="object"?clean.settings:null};var de=Object.create(null);arr(raw.transactions).forEach(function(t){if(t&&t._de)de[t.id]=t._de});src.transactions.
-forEach(function(t){var k=String(t.id);if(de[k])t._de=de[k]});var m=abrir('<div class="flex justify-between items-start"><div><h3 class="font-bold text-white te\
-xt-base">Importar</h3><p class="text-gray-400">'+E(file.name)+'</p></div><button id="ffX" aria-label="Fechar" class="text-gray-500 hover:text-white"><i class="f\
-a-solid fa-xmark"></i></button></div><p class="text-gray-400">Marque o que deseja trazer. O que você não marcar não é tocado.</p><div>'+checks(src,true,function(k,n){
-return k!=="settings"&&n>0})+'</div><div class="space-y-1 border-t border-dark-border pt-2"><label class="flex gap-2"><input type="radio" name="ffModo" value="j\
-untar" checked class="mt-0.5"><span><span class="text-white">Juntar ao que já tenho</span><br><span class="text-gray-500">Não duplica. Só entra o que ainda não \
-existe.</span></span></label><label class="flex gap-2"><input type="radio" name="ffModo" value="substituir" class="mt-0.5"><span><span class="text-white">Substi\
-tuir as partes marcadas</span><br><span class="text-gray-500">Apaga o que há hoje nessas partes e coloca o do arquivo.</span></span></label><label class="flex g\
-ap-2 pt-1" id="ffAproxBox"><input type="checkbox" id="ffAprox" checked class="mt-0.5"><span class="text-gray-300">Tratar como repetido o lançamento com mesma da\
-ta, tipo e valor<br><span class="text-gray-500">Evita duplicar o que veio de outro app, como o Plenyos.</span></span></label></div><div id="ffPrev" class="round\
-ed-xl bg-dark-bg border border-dark-border p-3 text-gray-300"></div><div class="flex justify-end gap-2"><button id="ffC" class="px-4 py-2 text-xs rounded-xl bg-\
-dark-border text-gray-300">Cancelar</button><button id="ffGo" class="px-4 py-2 text-xs rounded-xl bg-gold-500 text-black font-bold">Importar</button></div>');var nomes={
-transactions:"lançamentos",piggybanks:"cofrinhos",piggyLogs:"registros de cofrinho",accounts:"contas",transfers:"transferências",templates:"modelos",settings:"\
-configurações",recat:"categorias corrigidas"};function opts(){return{modo:m.querySelector('input[name="ffModo"]:checked').value,aprox:m.querySelector("#ffApro\
-x").checked}}function lista(o){return Object.keys(o).map(function(k){return'<b class="text-white">'+o[k]+"</b> "+nomes[k]}).join(", ")||"nada"}function atualizar(){
-var sel=lerSel(m),o=opts(),box=m.querySelector("#ffPrev"),go=m.querySelector("#ffGo");m.querySelector("#ffAproxBox").style.display=o.modo==="juntar"&&sel.transactions?
-"":"none";if(!PARTS.some(function(p){return sel[p.k]})){box.textContent="Marque pelo menos uma parte.";go.disabled=true;return}go.disabled=false;if(o.modo==="su\
-bstituir"&&lists.some(k=>sel[k==="piggyLogs"?"piggybanks":k]&&arr(raw[k]).length!==clean[k].length)){go.disabled=true;box.textContent="Há registros inválidos. C\
-orrija o arquivo antes de substituir os dados.";return}var r=mesclar(clone(appState),src,sel,o);if(o.modo==="substituir")box.innerHTML='<span class="text-rose-4\
-00">Vai substituir:</span> '+lista(r.add)+". Uma cópia do estado atual é guardada antes.";else box.innerHTML="Vão entrar: "+lista(r.add)+'.<br><span class="t\
-ext-gray-500">Já existiam e serão ignorados: '+lista(r.skip)+(r.sem?"; "+r.sem+" transferências sem conta ou cofrinho correspondente":"")+".</span>"}m.addEventListener(
-"change",function(ev){if(ev.target.getAttribute&&ev.target.getAttribute("data-p")==="transfers"&&ev.target.checked){["accounts","piggybanks"].forEach(function(k){
-var i=m.querySelector('input[data-p="'+k+'"]');if(i&&!i.disabled)i.checked=true})}atualizar()});m.querySelector("#ffX").onclick=m.querySelector("#ffC").onclick=
-fechar;m.querySelector("#ffGo").onclick=async function(){var sel=lerSel(m),o=opts();if(o.modo==="substituir"&&!await ffAsk("Substituir "+PARTS.filter(function(p){
-return sel[p.k]}).map(function(p){return p.label.split(" (")[0].toLowerCase()}).join(", ")+" pelo que está no arquivo? O que há hoje nessas partes será apagado \
-(uma cópia fica guardada)."))return;try{volatileUI.setItem(STORAGE_KEY+"_prev",JSON.stringify(appState))}catch(e2){}try{snapVersion("Antes de importar",true)}catch(e2){}
-const staged=clone(appState);var r=mesclar(staged,src,sel,o);Object.assign(appState,staged);saveData();try{fillAccSelects()}catch(e2){}try{updateDashboard()}catch(e2){}
-try{renderAccounts()}catch(e2){}try{applySettings();if(window.renderSettingsIfOpen)renderSettingsIfOpen()}catch(e2){}fechar();toast(o.modo==="substituir"?"Impor\
-tado: "+Object.keys(r.add).map(function(k){return nomes[k]}).join(", ")+".":(r.add.transactions||0)+" lançamentos e "+(r.add.piggybanks||0)+" cofrinhos novos i\
-mportados.")};atualizar()};rd.onerror=()=>{event.target.value="";toast("Não foi possível ler o arquivo.","error")};rd.readAsText(file)};window.__ffSel={mesclar,
-montarExport,PARTS}})();;(function(){"use strict";var GK=STORAGE_KEY+"_guard",pend=false,last=0;function cn(s){return{t:(s.transactions||[]).length,p:(s.piggybanks||
-[]).length,a:(s.accounts||[]).length}}function rg(){try{return JSON.parse(volatileUI.getItem(GK))}catch(e){return null}}function wg(){try{volatileUI.setItem(GK,
-JSON.stringify(appState));last=Date.now()}catch(e){}}function fechaAviso(){var b=document.getElementById("ffGuard");if(b)b.remove();pend=false}function aviso(c,g,gs){
-pend=true;var perd=[];if(g.p>c.p)perd.push(g.p-c.p+" cofrinho(s)");if(g.t>c.t)perd.push(g.t-c.t+" lançamento(s)");if(g.a>c.a)perd.push(g.a-c.a+" conta(s)");var b=document.
-createElement("div");b.id="ffGuard";b.setAttribute("role","alert");b.innerHTML='<b style="color:#FFD60A">Atenção:</b> parece que dados sumiram ('+perd.join(",\
- ")+'). Quer trazer de volta do último estado seguro? Nada que existe hoje será apagado.<div class="g-a"><button id="ffGkeep" style="background:#1d2946;color:#e\
-4eaf2">Foi de propósito</button><button id="ffGrest" style="background:#FFD60A;color:#090d17">Restaurar</button></div>';document.body.appendChild(b);document.getElementById(
-"ffGkeep").onclick=function(){fechaAviso();wg()};document.getElementById("ffGrest").onclick=function(){try{volatileUI.setItem(STORAGE_KEY+"_prev",JSON.stringify(
-appState))}catch(e){}fechaAviso();try{if(window.__ffSel)window.__ffSel.mesclar(appState,gs,{transactions:true,piggybanks:true,accounts:true,transfers:true,templates:true},
-{modo:"juntar",aprox:false});saveData();try{fillAccSelects()}catch(e){}try{updateDashboard()}catch(e){}try{renderAccounts()}catch(e){}showToast("Dados restaurad\
-os do último estado seguro.")}catch(e){showToast("Não foi possível restaurar.","error")}}}function checa(){if(typeof appState!=="object"||!appState||pend)return;
-var c=cn(appState),gs=rg(),g=gs&&cn(gs);if(g&&(g.p>0&&c.p===0||g.a>0&&c.a===0||g.t>=10&&c.t<g.t*.7)){aviso(c,g,gs);return}if(!gs||Date.now()-last>3e4)wg()}afterEdit(
-checa,500);window.addEventListener("load",function(){setTimeout(function(){try{checa()}catch(e){}},3e3)});document.addEventListener("keydown",function(e){if(e.key!==
-"Escape")return;["ffSelModal","impResumo"].forEach(function(id){var m=document.getElementById(id);if(m)m.remove()})})})();;(function(){"use strict";var LOGK=STORAGE_KEY+
-"_log",B1="px-3 py-2 text-xs rounded-xl bg-dark-border hover:bg-gray-800 text-gray-300 transition",BP="px-3 py-2 text-xs rounded-xl bg-gold-500 text-black font-\
-bold",BD="px-3 py-2 text-xs rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition";function A(k){return Array.isArray(
-appState[k])?appState[k]:[]}function fm(v){try{return formatCurr(v)}catch(e){return"R$ "+Number(v).toFixed(2)}}function dt(s){return String(s||"").split("-").reverse().
-join("/")}function hora(t){try{return new Date(t).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}catch(e){return""}}function backup(){try{volatileUI.
-setItem(STORAGE_KEY+"_prev",JSON.stringify(appState))}catch(e){}try{snapVersion("Antes de ajustar dados",true)}catch(e){}}function atualizar(){saveData();try{fillAccSelects()}catch(e){}
+fechar;ligarPeriodo(m);m.querySelector("#ffGo").onclick=function(){var per=lerPeriodo(m);if(!perValido(per))return toast("Confira o período escolhido.","error");
+var q=function(v,index){if(index!==5&&/^[\s]*[=+@-]/.test(String(v)))v="'"+v;return'"'+String(v==null?"":v).replace(/"/g,'""')+'"'};var rows=[["Data","Tipo","De\
+scrição","Categoria","Forma","Valor"].map(q).join(";")];arr(appState.transactions).filter(function(t){return noPeriodo(t.date,per)}).sort(function(a2,b){return a2.
+date.localeCompare(b.date)}).forEach(function(t){rows.push([formatDate(t.date),t.type==="income"?"Entrada":"Gasto",t.desc,t.category,t.method||"",String(t.amount).
+replace(".",",")].map(q).join(";"))});if(rows.length===1)return toast("Nenhum lançamento nesse período.","error");var url=URL.createObjectURL(new Blob(["\uFEFF"+
+rows.join("\r\n")],{type:"text/csv;charset=utf-8"}));var a=document.createElement("a");a.href=url;a.download="lancamentos"+perNome(per)+"_"+localToday()+".csv";
+document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4e3);fechar();toast("CSV exportado: "+(rows.length-1)+" lançam\
+entos.")}};window.importData=function(event){var file=event.target.files&&event.target.files[0];if(!file)return;var rd=new FileReader;rd.onload=function(e){var raw;
+try{raw=JSON.parse(e.target.result)}catch(err){event.target.value="";return toast("Erro ao ler o arquivo JSON.","error")}event.target.value="";if(!raw||typeof raw!==
+"object"||!PARTS.some(function(p){return raw[p.k]!==void 0}))return toast("Formato de arquivo JSON inválido.","error");const lists=["transactions","piggybanks",
+"piggyLogs","accounts","transfers","templates"];if(lists.some(key=>raw[key]!=null&&!Array.isArray(raw[key]))||raw.settings!=null&&(typeof raw.settings!=="object"||
+Array.isArray(raw.settings))){return toast("Estrutura inválida. Confira as listas do arquivo.","error")}var clean;try{clean=sanitizeState(raw)}catch{return toast(
+"Não foi possível validar o arquivo.","error")}var src={transactions:clean.transactions,piggybanks:clean.piggybanks,piggyLogs:clean.piggyLogs,accounts:clean.accounts,
+transfers:clean.transfers,templates:clean.templates,settings:raw.settings&&typeof raw.settings==="object"?clean.settings:null};var de=Object.create(null);arr(raw.
+transactions).forEach(function(t){if(t&&t._de)de[t.id]=t._de});src.transactions.forEach(function(t){var k=String(t.id);if(de[k])t._de=de[k]});var m=abrir('<div \
+class="flex justify-between items-start"><div><h3 class="font-bold text-white text-base">Importar</h3><p class="text-gray-400">'+E(file.name)+'</p></div><button\
+ id="ffX" aria-label="Fechar" class="text-gray-500 hover:text-white"><i class="fa-solid fa-xmark"></i></button></div><p class="text-gray-400">Marque o que desej\
+a trazer. O que você não marcar não é tocado.</p><div>'+checks(src,true,function(k,n){return k!=="settings"&&n>0})+'</div><div class="space-y-1 border-t bor\
+der-dark-border pt-2"><label class="flex gap-2"><input type="radio" name="ffModo" value="juntar" checked class="mt-0.5"><span><span class="text-white">Juntar ao\
+ que já tenho</span><br><span class="text-gray-500">Não duplica. Só entra o que ainda não existe.</span></span></label><label class="flex gap-2"><input type="ra\
+dio" name="ffModo" value="substituir" class="mt-0.5"><span><span class="text-white">Substituir as partes marcadas</span><br><span class="text-gray-500">Apaga o \
+que há hoje nessas partes e coloca o do arquivo.</span></span></label><label class="flex gap-2 pt-1" id="ffAproxBox"><input type="checkbox" id="ffAprox" checked\
+ class="mt-0.5"><span class="text-gray-300">Tratar como repetido o lançamento com mesma data, tipo e valor<br><span class="text-gray-500">Evita duplicar o que v\
+eio de outro app, como o Plenyos.</span></span></label></div><div id="ffPrev" class="rounded-xl bg-dark-bg border border-dark-border p-3 text-gray-300"></div><d\
+iv class="flex justify-end gap-2"><button id="ffC" class="px-4 py-2 text-xs rounded-xl bg-dark-border text-gray-300">Cancelar</button><button id="ffGo" class="p\
+x-4 py-2 text-xs rounded-xl bg-gold-500 text-black font-bold">Importar</button></div>');var nomes={transactions:"lançamentos",piggybanks:"cofrinhos",piggyLogs:"\
+registros de cofrinho",accounts:"contas",transfers:"transferências",templates:"modelos",settings:"configurações",recat:"categorias corrigidas"};function opts(){
+return{modo:m.querySelector('input[name="ffModo"]:checked').value,aprox:m.querySelector("#ffAprox").checked}}function lista(o){return Object.keys(o).map(function(k){
+return'<b class="text-white">'+o[k]+"</b> "+nomes[k]}).join(", ")||"nada"}function atualizar(){var sel=lerSel(m),o=opts(),box=m.querySelector("#ffPrev"),go=m.querySelector(
+"#ffGo");m.querySelector("#ffAproxBox").style.display=o.modo==="juntar"&&sel.transactions?"":"none";if(!PARTS.some(function(p){return sel[p.k]})){box.textContent=
+"Marque pelo menos uma parte.";go.disabled=true;return}go.disabled=false;if(o.modo==="substituir"&&lists.some(k=>sel[k==="piggyLogs"?"piggybanks":k]&&arr(raw[k]).
+length!==clean[k].length)){go.disabled=true;box.textContent="Há registros inválidos. Corrija o arquivo antes de substituir os dados.";return}var r=mesclar(clone(
+appState),src,sel,o);if(o.modo==="substituir")box.innerHTML='<span class="text-rose-400">Vai substituir:</span> '+lista(r.add)+". Uma cópia do estado atual é gu\
+ardada antes.";else box.innerHTML="Vão entrar: "+lista(r.add)+'.<br><span class="text-gray-500">Já existiam e serão ignorados: '+lista(r.skip)+(r.sem?"; "+r.
+sem+" transferências sem conta ou cofrinho correspondente":"")+".</span>"}m.addEventListener("change",function(ev){if(ev.target.getAttribute&&ev.target.getAttribute(
+"data-p")==="transfers"&&ev.target.checked){["accounts","piggybanks"].forEach(function(k){var i=m.querySelector('input[data-p="'+k+'"]');if(i&&!i.disabled)i.checked=
+true})}atualizar()});m.querySelector("#ffX").onclick=m.querySelector("#ffC").onclick=fechar;m.querySelector("#ffGo").onclick=async function(){var sel=lerSel(m),
+o=opts();if(o.modo==="substituir"&&!await ffAsk("Substituir "+PARTS.filter(function(p){return sel[p.k]}).map(function(p){return p.label.split(" (")[0].toLowerCase()}).
+join(", ")+" pelo que está no arquivo? O que há hoje nessas partes será apagado (uma cópia fica guardada)."))return;try{volatileUI.setItem(STORAGE_KEY+"_pre\
+v",JSON.stringify(appState))}catch(e2){}try{snapVersion("Antes de importar",true)}catch(e2){}const staged=clone(appState);var r=mesclar(staged,src,sel,o);Object.
+assign(appState,staged);saveData();try{fillAccSelects()}catch(e2){}try{updateDashboard()}catch(e2){}try{renderAccounts()}catch(e2){}try{applySettings();if(window.
+renderSettingsIfOpen)renderSettingsIfOpen()}catch(e2){}fechar();toast(o.modo==="substituir"?"Importado: "+Object.keys(r.add).map(function(k){return nomes[k]}).join(
+", ")+".":(r.add.transactions||0)+" lançamentos e "+(r.add.piggybanks||0)+" cofrinhos novos importados.")};atualizar()};rd.onerror=()=>{event.target.value="";toast(
+"Não foi possível ler o arquivo.","error")};rd.readAsText(file)};window.__ffSel={mesclar,montarExport,PARTS}})();;(function(){"use strict";var GK=STORAGE_KEY+
+"_guard",pend=false,last=0;function cn(s){return{t:(s.transactions||[]).length,p:(s.piggybanks||[]).length,a:(s.accounts||[]).length}}function rg(){try{return JSON.
+parse(volatileUI.getItem(GK))}catch(e){return null}}function wg(){try{volatileUI.setItem(GK,JSON.stringify(appState));last=Date.now()}catch(e){}}function fechaAviso(){
+var b=document.getElementById("ffGuard");if(b)b.remove();pend=false}function aviso(c,g,gs){pend=true;var perd=[];if(g.p>c.p)perd.push(g.p-c.p+" cofrinho(s)");if(g.
+t>c.t)perd.push(g.t-c.t+" lançamento(s)");if(g.a>c.a)perd.push(g.a-c.a+" conta(s)");var b=document.createElement("div");b.id="ffGuard";b.setAttribute("role","a\
+lert");b.innerHTML='<b style="color:#FFD60A">Atenção:</b> parece que dados sumiram ('+perd.join(", ")+'). Quer trazer de volta do último estado seguro? Nada q\
+ue existe hoje será apagado.<div class="g-a"><button id="ffGkeep" style="background:#1d2946;color:#e4eaf2">Foi de propósito</button><button id="ffGrest" style="\
+background:#FFD60A;color:#090d17">Restaurar</button></div>';document.body.appendChild(b);document.getElementById("ffGkeep").onclick=function(){fechaAviso();wg()};
+document.getElementById("ffGrest").onclick=function(){try{volatileUI.setItem(STORAGE_KEY+"_prev",JSON.stringify(appState))}catch(e){}fechaAviso();try{if(window.
+__ffSel)window.__ffSel.mesclar(appState,gs,{transactions:true,piggybanks:true,accounts:true,transfers:true,templates:true},{modo:"juntar",aprox:false});saveData();
+try{fillAccSelects()}catch(e){}try{updateDashboard()}catch(e){}try{renderAccounts()}catch(e){}showToast("Dados restaurados do último estado seguro.")}catch(e){
+showToast("Não foi possível restaurar.","error")}}}function checa(){if(typeof appState!=="object"||!appState||pend)return;var c=cn(appState),gs=rg(),g=gs&&cn(
+gs);if(g&&(g.p>0&&c.p===0||g.a>0&&c.a===0||g.t>=10&&c.t<g.t*.7)){aviso(c,g,gs);return}if(!gs||Date.now()-last>3e4)wg()}afterEdit(checa,500);window.addEventListener(
+"load",function(){setTimeout(function(){try{checa()}catch(e){}},3e3)});document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;["ffSelModal",
+"impResumo"].forEach(function(id){var m=document.getElementById(id);if(m)m.remove()})})})();;(function(){"use strict";var LOGK=STORAGE_KEY+"_log",B1="px-3 py-2 \
+text-xs rounded-xl bg-dark-border hover:bg-gray-800 text-gray-300 transition",BP="px-3 py-2 text-xs rounded-xl bg-gold-500 text-black font-bold",BD="px-3 py-2 t\
+ext-xs rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition";function A(k){return Array.isArray(appState[k])?appState[k]:
+[]}function fm(v){try{return formatCurr(v)}catch(e){return"R$ "+Number(v).toFixed(2)}}function dt(s){return String(s||"").split("-").reverse().join("/")}function hora(t){
+try{return new Date(t).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}catch(e){return""}}function backup(){try{volatileUI.setItem(STORAGE_KEY+"_p\
+rev",JSON.stringify(appState))}catch(e){}try{snapVersion("Antes de ajustar dados",true)}catch(e){}}function atualizar(){saveData();try{fillAccSelects()}catch(e){}
 try{updateDashboard()}catch(e){}try{renderAccounts()}catch(e){}try{renderSettings()}catch(e){}}function modal(html){var o=document.getElementById("ffDadosModal");
 if(o)o.remove();o=document.createElement("div");o.id="ffDadosModal";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.className="fixed inset\
 -0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm";o.innerHTML='<div class="bg-dark-card border border-dark-border rounded-2xl p-5 w-ful\
