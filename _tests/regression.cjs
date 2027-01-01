@@ -505,10 +505,43 @@ for (const engine of ['chromium', 'webkit'])
       if (id === 'fxnw') {
         const wealth = p.locator('#nb-fxnw');
         const views = wealth.locator('.ff-sub button');
+        const goal = wealth.locator('#fxGo');
+        const saveGoal = wealth.getByRole('button', { name: 'Salvar meta' });
+        await goal.fill('1.234,56');
+        await wealth.locator('#nwChart button').first().click();
+        assert.equal(await goal.inputValue(), '1.234,56');
+        await saveGoal.click();
+        await goal.fill('inválido');
+        await saveGoal.click();
+        const target = () => p.evaluate(() => appState.pro.fx.goal);
+        assert.equal(await target(), 1234.56);
+        for (const confirm of [false, true]) {
+          await wealth.locator('.nw-remove').click();
+          await p.locator('.ffd-b[data-k="' + Number(confirm) + '"]').click();
+          assert.equal(await target(), confirm ? 0 : 1234.56);
+        }
         await views.last().click();
         assert.ok(await wealth.locator('#fxAn').isVisible());
         assert.ok(await wealth.locator('#fxDb').isVisible());
         assert.ok(await wealth.locator('#fxGo').isHidden());
+        await wealth.locator('#fxDn').fill('Exemplo');
+        await wealth.locator('#fxDb').fill('120,10');
+        const addDebt = wealth.getByRole('button', { name: 'Adicionar dívida' });
+        for (const field of ['#fxDr', '#fxDp']) {
+          await wealth.locator(field).fill('-1');
+          await addDebt.click();
+          assert.equal(await p.evaluate(() => appState.pro.fx.debts.length), 0);
+          await wealth.locator(field).fill('');
+        }
+        await addDebt.click();
+        assert.equal(await p.evaluate(() => appState.pro.fx.debts[0].balance), 120.1);
+        await wealth.locator('#fxAn').fill('A'.repeat(40));
+        await wealth.locator('#fxAv').fill('123.456,78');
+        await wealth.getByRole('button', { name: 'Adicionar bem' }).click();
+        assert.equal(await p.evaluate(() => appState.pro.fx.assets[0].value), 123456.78);
+        assert.ok(await wealth.locator('.fx-g2 .fx-wrap').evaluateAll((tables) =>
+          tables.length === 2 && tables.every((table) => table.scrollWidth <= table.clientWidth + 1)
+        ));
         await views.first().click();
         assert.ok(await wealth.locator('#fxGo').isVisible());
         assert.ok(await wealth.locator('#fxDb').isHidden());

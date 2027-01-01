@@ -1002,13 +1002,13 @@ ox="0 0 '+W+" "+H+'" preserveAspectRatio="none" style="width:100%;height:170px;d
 e-dasharray="5 4" stroke-opacity=".7" vector-effect="non-scaling-stroke"/>';s+='<polyline points="'+solid.join(" ")+'" fill="none" stroke="var(--brand)" stroke-\
 width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';return s+'<div class="nb-mut nx-chart-range"><span>'+fd(pts[0].d)+"</span><span>\
 mín "+M(Math.min(...vs))+" · máx "+M(Math.max(...vs))+"</span><span>"+fd(pts[pts.length-1].d)+"</span></div>"}var RNG=12;function pills(items,cur,fn){return'\
-<div class="nb-tabs">'+items.map(function(x){return'<button class="'+(x[0]===cur?"on":"")+'" onclick="FX.'+fn+"("+x[0]+')">'+x[1]+"</button>"}).join("")+"</div>"}
-function btn(label,fn,extra){return'<button class="nb-b" onclick="'+fn+'" '+(extra||"")+">"+label+"</button>"}var tile=function(ic,lb,v,sub){return'<div class="\
-ac-tile"><div class="ac-lbl"><span>'+lb+'</span><span class="ac-ico"><i class="fa-solid '+ic+'"></i></span></div><div class="ac-big">'+v+'</div><div class="ac-s\
-ub">'+(sub||"&nbsp;")+"</div></div>"};var pnl=function(t,s,body,right){return'<div class="ac-panel"><div class="ac-head"><div><div class="ac-h">'+t+"</div>"+(s?
-'<div class="ac-hs">'+s+"</div>":"")+"</div>"+(right||"")+"</div>"+body+"</div>"};var fi=function(id,lb,type,extra,cls){return'<label class="fx-f'+(cls?" "+cls:
-"")+'"><span>'+lb+'</span><input id="'+id+'" class="nb-in"'+(type?' type="'+type+'"':"")+(extra||"")+"></label>"};var ib=function(fn,ic,ttl,d){return'<button ty\
-pe="button" class="ac-ib'+(d?" d":"")+'" onclick="'+fn+'" title="'+ttl+'" aria-label="'+ttl+'"><i class="fa-solid '+ic+'"></i></button>'};var chip=function(cls,ic,html){
+<div class="nb-tabs">'+items.map(function(x){return'<button type="button" aria-pressed="'+(x[0]===cur)+'" class="'+(x[0]===cur?"on":"")+'" onclick="FX.'+fn+"("+
+x[0]+')">'+x[1]+"</button>"}).join("")+"</div>"}function btn(label,fn,extra){return'<button class="nb-b" onclick="'+fn+'" '+(extra||"")+">"+label+"</button>"}var tile=function(ic,lb,v,sub){
+return'<div class="ac-tile"><div class="ac-lbl"><span>'+lb+'</span><span class="ac-ico"><i class="fa-solid '+ic+'"></i></span></div><div class="ac-big">'+v+'</d\
+iv><div class="ac-sub">'+(sub||"&nbsp;")+"</div></div>"};var pnl=function(t,s,body,right,id){return'<div class="ac-panel"'+(id?' id="'+id+'"':"")+'><div class="\
+ac-head"><div><div class="ac-h">'+t+"</div>"+(s?'<div class="ac-hs">'+s+"</div>":"")+"</div>"+(right||"")+"</div>"+body+"</div>"};var fi=function(id,lb,type,extra,cls){
+return'<label class="fx-f'+(cls?" "+cls:"")+'"><span>'+lb+'</span><input id="'+id+'" class="nb-in"'+(type?' type="'+type+'"':"")+(extra||"")+"></label>"};var ib=function(fn,ic,ttl,d){
+return'<button type="button" class="ac-ib'+(d?" d":"")+'" onclick="'+fn+'" title="'+ttl+'" aria-label="'+ttl+'"><i class="fa-solid '+ic+'"></i></button>'};var chip=function(cls,ic,html){
 return'<span class="'+cls+'"><i class="fa-solid '+ic+'"></i>'+html+"</span>"};var hb=function(ic,lb,fn){return'<button type="button" onclick="'+fn+'"><i class="\
 fa-solid '+ic+'"></i>'+lb+"</button>"};var hero=function(lb,v,sub,chips,acts){return'<div class="ac-hero"><div class="ac-hero-top"><div><div class="ac-hero-l">'+
 lb+'</div><div class="ac-hero-v">'+v+"</div>"+(sub?'<div class="ac-hero-s">'+sub+"</div>":"")+"</div>"+(acts?'<div class="ac-hero-act">'+acts+"</div>":"")+"</di\
@@ -1017,43 +1017,44 @@ label+"</button>"};function tblBA(arr,k,fld,none,head){if(!arr.length)return'<di
 0);return'<div class="fx-wrap"><table class="ac-tbl"><thead><tr><th>Nome</th><th class="r">'+head+'</th><th class="r"></th></tr></thead><tbody>'+arr.map(function(x,i){
 return"<tr><td><b>"+X(x.name)+"</b>"+(k==="debts"&&N(x.pay)>0?'<div class="nb-mut" style="font-size:.68rem;margin-top:.1rem">'+debtInfo(x)+"</div>":"")+'</td><t\
 d class="r">'+M(N(x[fld]))+'</td><td class="r">'+ib("FX.upd('"+k+"',"+i+")","fa-pen","Atualizar valor")+ib("FX.del('"+k+"',"+i+")","fa-trash","Remover",1)+"</td\
-></tr>"}).join("")+'</tbody><tfoot><tr><td><b>Total</b></td><td class="r"><b>'+M(sum)+"</b></td><td></td></tr></tfoot></table></div>"}function renderNW(el,fromCloud=false){
-if(!fromCloud)take();var f=D(),t=totals(),pts=series(RNG),all=series(0),real=all.filter(function(p){return!p.rec});var lim=iso(new Date(Date.now()-30*864e5)),old=all.
-filter(function(p){return p.d<=lim}),diff=old.length?t.l-old[old.length-1].v:null;const tones=["var(--brand)","var(--nx-positive)","#c58936","#9373c4"];var comp=[
-["Contas",t.c],["Cofrinhos",t.g],["Cripto",t.k],["Bens",t.b]],pc=comp.filter(function(x){return x[1]>0}),tot=pc.reduce(function(s,x){return s+x[1]},0)||1;var bar=pc.
-length?'<div class="fx-bar">'+pc.map(function(x){return'<div title="'+x[0]+'" style="width:'+x[1]/tot*100+"%;background:"+tones[comp.indexOf(x)]+'"></div>'}).join(
-"")+"</div>":"";var legend=comp.map(function(x,i){return'<div class="ac-lg"><span class="ac-dot" style="background:'+tones[i]+'"></span><span class="ac-ln">'+x[0]+
-'</span><span class="v">'+M(x[1])+"</span><b>"+(x[1]>0?Math.round(x[1]/tot*100):0)+"%</b></div>"}).join("");var goal=N(f.goal),gp=0,left=0,eta="";if(goal>0){gp=
-Math.max(0,Math.min(100,t.l/goal*100));left=goal-t.l;if(left<=0)eta='<span class="nb-pos">Meta atingida 🎉</span>';else if(real.length>=2&&(new Date(real[real.
-length-1].d)-new Date(real[0].d))/864e5>=25){var rate=(real[real.length-1].v-real[0].v)/((new Date(real[real.length-1].d)-new Date(real[0].d))/864e5)*30;if(rate>
-0){var mo=Math.ceil(left/rate),dt=new Date;dt.setMonth(dt.getMonth()+mo);eta="No ritmo atual ("+C(rate)+"/mês): cerca de "+mo+(mo===1?" mês":" meses")+" ("+pad(
-dt.getMonth()+1)+"/"+dt.getFullYear()+")"}else eta='<span class="nb-neg">No ritmo atual o patrimônio não está crescendo.</span>'}else eta='<span class="nb-mu\
-t">A estimativa de prazo aparece após 30 dias de histórico.</span>'}var mm={},mr={};all.forEach(function(p){mm[p.d.slice(0,7)]=p.v;mr[p.d.slice(0,7)]=p.rec});
-var ks=Object.keys(mm).sort().slice(-7),mrows=ks.slice(1).map(function(k,i){var d=mm[k]-mm[ks[i]];return"<tr><td>"+k.slice(5)+"/"+k.slice(0,4)+(mr[k]?" *":"")+'\
-</td><td class="r">'+M(mm[k])+'</td><td class="r">'+C(d)+"</td></tr>"}).reverse().join("");var dr=t.a>0?t.p/t.a*100:0,K=cryptoTotals();var chips=(diff==null?chip(
-"","fa-clock","Variação após 30 dias de histórico"):chip(diff>=0?"up":"dn","fa-arrow-trend-"+(diff>=0?"up":"down"),"Últimos 30 dias <b>"+(diff>=0?"+":"−")+
-M(Math.abs(diff))+"</b>"))+(goal>0?chip("","fa-bullseye","Meta "+gp.toFixed(0)+"%"):"");var head='<div class="fx-stack">'+hero("Patrimônio líquido",M(t.l),"",
-chips,"")+'<div class="ac-tiles">'+tile("fa-arrow-trend-up","Ativos",M(t.a),"Contas, cofrinhos, cripto e bens")+tile("fa-file-invoice-dollar","Passivos",'<span \
-class="'+(t.p>0?"nb-neg":"")+'">'+M(t.p)+"</span>",t.p>0?dr.toFixed(0)+"% dos ativos":"Nenhuma dívida")+tile("fa-house","Bens",M(t.b),f.assets.length+(f.assets.
-length===1?" item":" itens"))+tile("fa-bitcoin-sign","Cripto",M(t.k),UM(K.vu))+"</div></div>";var evo=pnl("Evolução do patrimônio líquido",pts.some(point=>point.
-rec)?"Trechos tracejados estimam apenas contas e cofrinhos.":"",line(pts,true),pills([[3,"3m"],[6,"6m"],[12,"12m"],[0,"Tudo"]],RNG,"rng"));var summary='<div cla\
-ss="nw-summary" data-nw="res">'+evo+pnl("Composição dos ativos","Participação por tipo de ativo",bar+'<div style="margin-top:.6rem">'+legend+"</div>")+pnl("\
-Meta de patrimônio","Quanto você quer juntar?",'<div class="fx-form">'+fi("fxGo","Valor da meta (R$)","text",' inputmode="decimal" value="'+(goal>0?String(goal).
-replace(".",","):"")+'"')+btnp("Salvar meta","FX.setGoal()")+"</div>"+(goal>0?'<div style="margin-top:.9rem;font-size:.8rem">'+M(t.l)+" de "+M(goal)+" · faltam "+
-M(Math.max(0,left))+'</div><div class="ac-share"><i style="width:'+gp+'%;--ac:var(--nx-positive)"></i></div><div class="ac-sharel"><span>'+gp.toFixed(0)+'% conc\
-luído</span></div><div class="ac-sub" style="margin-top:.5rem">'+eta+"</div>":""))+pnl("Últimos meses","Último saldo registrado em cada mês",mrows?'<div cla\
-ss="fx-wrap"><table class="ac-tbl"><thead><tr><th>Mês</th><th class="r">Patrimônio</th><th class="r">Variação</th></tr></thead><tbody>'+mrows+"</tbody></tab\
-le></div>"+(ks.slice(1).some(k=>mr[k])?'<div class="ac-hs">* Estimativa de contas e cofrinhos</div>':""):'<div class="ac-empty">A comparação aparece no segundo \
-mês com histórico.</div>')+"</div>";var bd='<div class="fx-g2" data-nw="bd">'+pnl("Bens","Imóvel, veículo, investimentos fora do app",tblBA(f.assets,"assets",
-"value","Nenhum bem cadastrado.","Valor")+'<div class="fx-form" style="margin-top:.9rem">'+fi("fxAn","Nome do bem","",' placeholder="Ex: Apartamento"')+fi("fxAv",
-"Valor (R$)","text",' inputmode="decimal"')+btnp("Adicionar bem","FX.addAsset()")+"</div>")+pnl("Dívidas e financiamentos","Saldo devedor, juros e parcela",tblBA(
-f.debts,"debts","balance","Nenhuma dívida cadastrada.","Saldo devedor")+'<div class="fx-form" style="margin-top:.9rem">'+fi("fxDn","Nome","",' placeholder="Ex:\
- Financiamento"')+fi("fxDb","Saldo devedor (R$)","text",' inputmode="decimal"')+fi("fxDr","Juros (% ao mês)","text",' inputmode="decimal"')+fi("fxDp","Parcela \
-mensal (R$)","text",' inputmode="decimal"')+btnp("Adicionar dívida","FX.addDebt()")+"</div>")+"</div>";el.innerHTML=head+summary+bd;if(window.ffNwSplit)ffNwSplit(
-el)}function debtInfo(d){var rem=N(d.balance),pay=N(d.pay),r=N(d.rate)/100,n=0,tot=0;if(!(rem>0)||!(pay>0))return"";if(pay<=rem*r)return"a parcela não cobre os \
-juros";while(rem>0&&n<1200){var i=rem*r;tot+=i;rem=rem+i-Math.min(pay,rem+i);n++}return"quita em "+n+(n===1?" mês":" meses")+(tot>0?" · juros ≈ "+formatCurr(
-tot):"")}var CH={id:"",sym:"",days:7,mode:"c"},OH={},chn=0;function chartCoins(){var seen={},out=[];pos().filter(function(p){return p.qty>0}).map(function(p){return[
-p.sym,p.id]}).concat(COINS.map(function(c){return[c[0],c[1]]})).forEach(function(x){if(!seen[x[1]]){seen[x[1]]=1;out.push(x)}});return out}function ohlc(id,days){
+></tr>"}).join("")+'</tbody><tfoot><tr><td><b>Total</b></td><td class="r"><b>'+M(sum)+"</b></td><td></td></tr></tfoot></table></div>"}function wealthChart(){const pts=series(
+RNG);return pnl("Evolução do patrimônio líquido",pts.some(point=>point.rec)?"Trechos tracejados estimam apenas contas e cofrinhos.":"",line(pts,true),pills(
+[[3,"3m"],[6,"6m"],[12,"12m"],[0,"Tudo"]],RNG,"rng"),"nwChart")}function renderNW(el,fromCloud=false){if(!fromCloud)take();var f=D(),t=totals(),all=series(0),real=all.
+filter(function(p){return!p.rec});var lim=iso(new Date(Date.now()-30*864e5)),old=all.filter(function(p){return p.d<=lim}),diff=old.length?t.l-old[old.length-1].
+v:null;const tones=["var(--brand)","var(--nx-positive)","#c58936","#9373c4"];var comp=[["Contas",t.c],["Cofrinhos",t.g],["Cripto",t.k],["Bens",t.b]],pc=comp.filter(
+function(x){return x[1]>0}),tot=pc.reduce(function(s,x){return s+x[1]},0)||1;var bar=pc.length?'<div class="fx-bar">'+pc.map(function(x){return'<div title="'+x[0]+
+'" style="width:'+x[1]/tot*100+"%;background:"+tones[comp.indexOf(x)]+'"></div>'}).join("")+"</div>":"";var legend=comp.map(function(x,i){return'<div class="ac-\
+lg"><span class="ac-dot" style="background:'+tones[i]+'"></span><span class="ac-ln">'+x[0]+'</span><span class="v">'+M(x[1])+"</span><b>"+(x[1]>0?Math.round(x[1]/
+tot*100):0)+"%</b></div>"}).join("");var goal=N(f.goal),gp=0,left=0,eta="";if(goal>0){gp=Math.max(0,Math.min(100,t.l/goal*100));left=goal-t.l;if(left<=0)eta='<s\
+pan class="nb-pos">Meta atingida 🎉</span>';else if(real.length>=2&&(new Date(real[real.length-1].d)-new Date(real[0].d))/864e5>=25){var rate=(real[real.length-
+1].v-real[0].v)/((new Date(real[real.length-1].d)-new Date(real[0].d))/864e5)*30;if(rate>0){var mo=Math.ceil(left/rate),dt=new Date;dt.setMonth(dt.getMonth()+mo);
+eta="No ritmo atual ("+C(rate)+"/mês): cerca de "+mo+(mo===1?" mês":" meses")+" ("+pad(dt.getMonth()+1)+"/"+dt.getFullYear()+")"}else eta='<span class="nb-neg\
+">No ritmo atual o patrimônio não está crescendo.</span>'}else eta='<span class="nb-mut">A estimativa de prazo aparece após 30 dias de histórico.</span>'}var mm={},
+mr={};all.forEach(function(p){mm[p.d.slice(0,7)]=p.v;mr[p.d.slice(0,7)]=p.rec});var ks=Object.keys(mm).sort().slice(-7),mrows=ks.slice(1).map(function(k,i){var d=mm[k]-
+mm[ks[i]];return"<tr><td>"+k.slice(5)+"/"+k.slice(0,4)+(mr[k]?" *":"")+'</td><td class="r">'+M(mm[k])+'</td><td class="r">'+C(d)+"</td></tr>"}).reverse().join("");
+var dr=t.a>0?t.p/t.a*100:0,K=cryptoTotals();var chips=(diff==null?chip("","fa-clock","Variação após 30 dias de histórico"):chip(diff>=0?"up":"dn","fa-arrow-\
+trend-"+(diff>=0?"up":"down"),"Últimos 30 dias <b>"+(diff>=0?"+":"−")+M(Math.abs(diff))+"</b>"))+(goal>0?chip("","fa-bullseye","Meta "+gp.toFixed(0)+"%"):"");
+var head='<div class="fx-stack">'+hero("Patrimônio líquido",M(t.l),"",chips,"")+'<div class="ac-tiles">'+tile("fa-arrow-trend-up","Ativos",M(t.a),"Contas, cof\
+rinhos, cripto e bens")+tile("fa-file-invoice-dollar","Passivos",'<span class="'+(t.p>0?"nb-neg":"")+'">'+M(t.p)+"</span>",t.p>0?dr.toFixed(0)+"% dos ativos":"N\
+enhuma dívida")+tile("fa-house","Bens",M(t.b),f.assets.length+(f.assets.length===1?" item":" itens"))+tile("fa-bitcoin-sign","Cripto",M(t.k),UM(K.vu))+"</div><\
+/div>";var summary='<div class="nw-summary" data-nw="res">'+wealthChart()+pnl("Composição dos ativos","Participação por tipo de ativo",bar+'<div style="marg\
+in-top:.6rem">'+legend+"</div>")+pnl("Meta de patrimônio","Quanto você quer juntar?",'<div class="fx-form">'+fi("fxGo","Valor da meta (R$)","text",' inputmode\
+="decimal" value="'+(goal>0?String(goal).replace(".",","):"")+'"')+btnp("Salvar meta","FX.setGoal()")+(goal>0?'<button type="button" class="nw-remove" onclick="\
+FX.removeGoal()">Remover meta</button>':"")+"</div>"+(goal>0?'<div style="margin-top:.9rem;font-size:.8rem">'+M(t.l)+" de "+M(goal)+" · faltam "+M(Math.max(0,left))+
+'</div><div class="ac-share"><i style="width:'+gp+'%;--ac:var(--nx-positive)"></i></div><div class="ac-sharel"><span>'+gp.toFixed(0)+'% concluído</span></div><d\
+iv class="ac-sub" style="margin-top:.5rem">'+eta+"</div>":""))+pnl("Últimos meses","Último saldo registrado em cada mês",mrows?'<div class="fx-wrap"><table c\
+lass="ac-tbl"><thead><tr><th>Mês</th><th class="r">Patrimônio</th><th class="r">Variação</th></tr></thead><tbody>'+mrows+"</tbody></table></div>"+(ks.slice(
+1).some(k=>mr[k])?'<div class="ac-hs">* Estimativa de contas e cofrinhos</div>':""):'<div class="ac-empty">A comparação aparece no segundo mês com histórico.</d\
+iv>')+"</div>";var bd='<div class="fx-g2" data-nw="bd">'+pnl("Bens","Imóvel, veículo, investimentos fora do app",tblBA(f.assets,"assets","value","Nenhum bem c\
+adastrado.","Valor")+'<div class="fx-form" style="margin-top:.9rem">'+fi("fxAn","Nome do bem","",' maxlength="40" placeholder="Ex: Apartamento"')+fi("fxAv","Val\
+or (R$)","text",' inputmode="decimal"')+btnp("Adicionar bem","FX.addAsset()")+"</div>")+pnl("Dívidas e financiamentos","Saldo devedor, juros e parcela",tblBA(f.
+debts,"debts","balance","Nenhuma dívida cadastrada.","Saldo devedor")+'<div class="fx-form" style="margin-top:.9rem">'+fi("fxDn","Nome","",' maxlength="40" pla\
+ceholder="Ex: Financiamento"')+fi("fxDb","Saldo devedor (R$)","text",' inputmode="decimal"')+fi("fxDr","Juros (% ao mês)","text",' inputmode="decimal"')+fi("fx\
+Dp","Parcela mensal (R$)","text",' inputmode="decimal"')+btnp("Adicionar dívida","FX.addDebt()")+"</div>")+"</div>";el.innerHTML=head+summary+bd;if(window.ffNwSplit)
+ffNwSplit(el)}function debtInfo(d){var rem=N(d.balance),pay=N(d.pay),r=N(d.rate)/100,n=0,tot=0;if(!(rem>0)||!(pay>0))return"";if(pay<=rem*r)return"a parcela não\
+ cobre os juros";while(rem>0&&n<1200){var i=rem*r;tot+=i;rem=rem+i-Math.min(pay,rem+i);n++}return"quita em "+n+(n===1?" mês":" meses")+(tot>0?" · juros ≈ "+
+formatCurr(tot):"")}var CH={id:"",sym:"",days:7,mode:"c"},OH={},chn=0;function chartCoins(){var seen={},out=[];pos().filter(function(p){return p.qty>0}).map(function(p){
+return[p.sym,p.id]}).concat(COINS.map(function(c){return[c[0],c[1]]})).forEach(function(x){if(!seen[x[1]]){seen[x[1]]=1;out.push(x)}});return out}function ohlc(id,days){
 var k=id+"|"+days,c=OH[k];if(c&&Date.now()-c.ts<12e4)return Promise.resolve(c.d);return fetch("https://api.coingecko.com/api/v3/coins/"+encodeURIComponent(id)+"\
 /ohlc?vs_currency=usd&days="+days).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(a){if(!Array.isArray(a))throw new Error("\
 x");OH[k]={ts:Date.now(),d:a};return a})}var fa=function(v){return N(v).toLocaleString("pt-BR",{minimumFractionDigits:v>=1?2:0,maximumFractionDigits:v>=1e3?2:v>=
@@ -1146,65 +1147,71 @@ e"')+fi("fxCs","Símbolo","",' placeholder="ex: PEPE"')+"</div>"+fi("fxCq","Quan
 moedas da carteira",'<div id="fxChart"></div>')+pnl("Carteira",st,bar+'<div style="margin-top:.8rem">'+table+"</div>")+"</div>"+form+pnl("Últimas operações",
 "As 15 mais recentes",opsT);drawChart();if(!fromCloud)fixRates()}var RENDER={fxnw:renderNW,fxcr:renderCR},CUR=null;window.addEventListener("nexus:refresh-view",
 ({detail})=>{if(CUR&&detail==="tab-"+CUR)draw(CUR,true)});function draw(id,fromCloud=false){var el=$("nb-"+id);if(!el)return;try{RENDER[id](el,fromCloud)}catch(e){
-console.error(e);el.innerHTML='<div class="nb-card nb-mut">Não consegui montar esta aba.</div>'}}function redraw(){if(CUR&&RENDER[CUR])draw(CUR)}var need=function(v,m){
-if(!(v>0)){toast(m,"error");return false}return true};var bad={};function rateOn(d){var f=D(),hh=f.fxh=f.fxh||{};if(d>=today())return Promise.resolve(usdbrl()||
-null);if(hh[d]>0)return Promise.resolve(hh[d]);return fetch("https://api.frankfurter.app/"+d+"?from=USD&to=BRL").then(function(r){if(!r.ok)throw 0;return r.json()}).
-then(function(j){var v=j&&j.rates?N(j.rates.BRL):0;if(v>0){hh[d]=v;return v}bad[d]=1;return null}).catch(function(){bad[d]=1;return null})}var fixing=false;function fixRates(){
-if(fixing)return;var ds=[];D().ops.forEach(function(o){if(!o.rh&&o.date&&o.date<today()&&!bad[o.date]&&ds.indexOf(o.date)<0)ds.push(o.date)});if(!ds.length)return;
-fixing=true;ds.reduce(function(p,d){return p.then(function(){return rateOn(d)})},Promise.resolve()).then(function(){var hh=D().fxh||{},ch=false;D().ops.forEach(
-function(o){if(!o.rh&&o.date&&o.date<today()&&hh[o.date]>0){o.rate=hh[o.date];o.rh=1;ch=true}});fixing=false;if(ch){save();take();redraw()}})}function getUsd(){
-return fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=usd,brl").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
-if(j.tether&&N(j.tether.usd)>0&&N(j.tether.brl)>0){D().fx={r:N(j.tether.brl)/N(j.tether.usd),ts:Date.now()};save();return true}return false}).catch(function(){return false})}
-window.FX={rng:function(n){RNG=n;redraw()},chart:function(o){if(o.id){CH.id=o.id;CH.sym=o.sym}if(o.days)CH.days=o.days;if(o.mode)CH.mode=o.mode;drawChart()},addAsset:function(){
-var n=$("fxAn").value.trim(),v=pn($("fxAv").value);if(!n)return toast("Informe o nome do bem.","error");if(!need(v,"Informe um valor maior que zero."))return;D().
-assets.push({id:rid(),name:n.slice(0,40),value:v});save();take();redraw()},addDebt:function(){var n=$("fxDn").value.trim(),b=pn($("fxDb").value),r=pn($("fxDr").
-value),p=pn($("fxDp").value);if(!n)return toast("Informe o nome da dívida.","error");if(!need(b,"Informe o saldo devedor."))return;D().debts.push({id:rid(),name:n.
-slice(0,40),balance:b,rate:isFinite(r)&&r>=0?r:0,pay:isFinite(p)&&p>0?p:0});save();take();redraw()},upd:async function(k,i){var o=D()[k][i];if(!o)return;var f=k===
-"assets"?"value":"balance",v=pn(await ffInput('Novo valor de "'+o.name+'" (R$):',String(N(o[f])).replace(".",",")));if(!isFinite(v)||v<0)return;o[f]=v;save();take();
-redraw()},del:async function(k,i){var o=D()[k][i];if(!o||!await ffAsk('Remover "'+o.name+'"?'))return;D()[k].splice(i,1);save();take();redraw()},setGoal:function(){
-var v=pn($("fxGo").value);D().goal=isFinite(v)&&v>0?v:0;save();redraw()},coinSel:function(){$("fxCo").style.display=$("fxCc").value==="other"?"flex":"none"},addOp:function(){
-var d0=$("fxCd").value;if(/^\d{4}-\d{2}-\d{2}$/.test(d0)&&d0<today()&&!(D().fxh&&D().fxh[d0]>0)&&!bad[d0]&&!FX._hist){FX._hist=1;rateOn(d0).then(function(){FX._hist=
-0;FX.addOp()});return}if(!usdbrl()){getUsd().then(function(ok){if(ok)FX.addOp();else toast("Não consegui obter a cotação do dólar agora. Tente novamente.","\
-error")});return}var sel=$("fxCc").value,id,sym;if(sel==="other"){id=$("fxCi").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");sym=$("fxCs").value.trim().toUpperCase().
-slice(0,10);if(!id||!sym)return toast("Informe o ID do CoinGecko e o símbolo.","error")}else{var p=sel.split("|");id=p[0];sym=p[1]}var q=pq($("fxCq").value),px=pn(
-$("fxCp").value),fee=pn($("fxCf").value),rate=0,d=$("fxCd").value,t=$("fxCt").value==="sell"?"sell":"buy";if(!(px>0)&&(id==="tether"||id==="usd-coin"))px=1;if(!need(
-q,"Informe a quantidade."))return;if(!need(px,"Informe o preço pago por unidade em dólar."))return;fee=fee>0?fee:0;rate=d<today()&&D().fxh&&D().fxh[d]>0?D().fxh[d]:
-usdbrl();if(!rate)return toast("Informe a cotação do dólar na operação (R$).","error");if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast("Escolha a data.","er\
-ror");if(t==="sell"){var held=pos().filter(function(x){return x.id===id}).reduce(function(s,x){return s+x.qty},0);if(q>held+1e-10)return toast("Você tem só "+
-held.toLocaleString("pt-BR",{maximumFractionDigits:8})+" "+sym+" para vender.","error")}var tu=t==="buy"?q*px+fee:Math.max(0,q*px-fee);D().ops.push({id:rid(),date:d,
-type:t,coin:id,sym,qty:q,px,fee,rate,tu});save();take();redraw();fetchPrices(false).then(function(ok){if(ok){take();redraw()}})},delOp:async function(id){if(!await ffAsk(
-"Remover esta operação?"))return;var f=D();f.ops=f.ops.filter(function(o){return o.id!==id});save();take();redraw()},setPrice:async function(id){var v=pn(await ffInput(
-"Preço atual por unidade (US$):",""));if(!(v>0))return;D().prices[id]={usd:v,chg:0,ts:Date.now(),manual:1};save();take();redraw()},setUsd:async function(){var v=pn(
-await ffInput("Cotação do dólar (R$):",""));if(!(v>0))return;D().fx={r:v,ts:Date.now(),manual:1};save();take();redraw()},refresh:function(){fetchPrices(true).
-then(function(){take();redraw()})}};var TABS={fxnw:["Patrimônio","fa-scale-balanced","Evolução do patrimônio líquido, metas, bens e dívidas"],fxcr:["Cript\
-o","fa-bitcoin-sign","Carteira em dólar, preço médio e resultado"]};function install(){var nav=document.querySelector("#sidebar nav")||document.querySelector(
-"nav"),main=document.querySelector("main");if(!nav||!main||typeof window.switchTab!=="function"||$("nav-fxnw")||!$("tab-settings")||!$("tab-analysis"))return!!$(
-"nav-fxnw");Object.keys(TABS).forEach(function(id){var t=TABS[id],b=document.createElement("button");b.id="nav-"+id;b.className="nav-btn w-full flex items-cente\
-r space-x-3 px-4 py-3 rounded-xl font-medium text-sm text-gray-400 hover:text-white hover:bg-dark-hover transition-all duration-200";b.setAttribute("onclick","s\
-witchTab('"+id+"')");b.innerHTML='<i class="fa-solid '+t[1]+' w-5 text-center"></i><span>'+t[0]+"</span>";($("ng-2")||nav).appendChild(b);main.insertAdjacentHTML(
-"beforeend",'<section id="tab-'+id+'" class="tab-content hidden space-y-6"><div class="nb" id="nb-'+id+'"></div></section>')});var sw=window.switchTab;window.switchTab=
-function(id){sw.apply(this,arguments);CUR=TABS[id]?id:null;if(!CUR)return;$("pageTitle").textContent=TABS[id][0];$("pageSubtitle").textContent=TABS[id][2];var h=$(
-"pageHeaderLogo");if(h){h.className="w-12 h-12 rounded-2xl border flex items-center justify-center text-xl shadow-lg bg-gold-500/10 text-gold-500 border-gold-50\
-0/20";h.innerHTML='<i class="fa-solid '+TABS[id][1]+'"></i>'}draw(id);if(id==="fxcr"||id==="fxnw")fetchPrices(false).then(function(ok){if(ok&&CUR===id){take();draw(
-id)}})};return true}window.addEventListener("load",install,{once:true})})();;(function(){"use strict";var $=function(i){return document.getElementById(i)};function bar(items,cur,fn){
-return'<div class="nb-tabs ff-sub">'+items.map(function(x){return'<button type="button" class="'+(x[0]===cur?"on":"")+'" onclick="'+fn+"('"+x[0]+`')">`+x[1]+"</\
-button>"}).join("")+"</div>"}function get(k,d){try{return volatileUI.getItem(k)||d}catch(_){return d}}function put(k,v){try{volatileUI.setItem(k,v)}catch(_){}}var NW=[
-["res","Resumo e evolução"],["bd","Bens e dívidas"]];function nwApply(el){const view=get("ff_nw_view","res")==="bd"?"bd":"res";el.querySelectorAll("[data-nw]").
-forEach(panel=>{panel.hidden=panel.dataset.nw!==view});el.querySelectorAll(".ff-sub button").forEach((button,index)=>{const active=NW[index][0]===view;button.classList.
-toggle("on",active);button.setAttribute("aria-pressed",String(active))})}window.ffNwView=function(v){put("ff_nw_view",v);var el=$("nb-fxnw");if(el)nwApply(el)};
-window.ffNwSplit=function(el){if(!el.querySelector(".ff-sub"))el.firstElementChild.insertAdjacentHTML("afterend",bar(NW,"res","ffNwView"));nwApply(el)}})();;(function(){
-"use strict";function esc2(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}function show(o){return new Promise(
-function(res){var prev=document.activeElement,ov=document.createElement("div");ov.className="ffd-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-moda\
-l","true");ov.innerHTML='<div class="ffd-box"><div class="ffd-t">'+esc2(o.title)+'</div><div class="ffd-m">'+esc2(o.msg).replace(/\n/g,"<br>")+"</div>"+(o.input?
-'<input class="ffd-in" type="'+(o.pw?"password":"text")+'" inputmode="'+o.mode+'" autocomplete="off" value="'+esc2(o.def)+'">':"")+'<div class="ffd-a"><button t\
-ype="button" class="ffd-b" data-k="0">Cancelar</button><button type="button" class="ffd-b '+(o.danger?"d":"p")+'" data-k="1">'+esc2(o.ok)+"</button></div></div>";
-document.body.appendChild(ov);var no=o.input?null:false;function val(){return o.input?ov.querySelector(".ffd-in").value:true}function close(v){document.removeEventListener(
-"keydown",kd,true);ov.remove();try{if(prev&&prev.focus)prev.focus()}catch(e){}res(v)}function kd(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();
-close(no)}else if(e.key==="Enter"&&(o.input||document.activeElement.tagName!=="BUTTON")){e.preventDefault();e.stopPropagation();close(val())}else if(e.key==="Ta\
-b"){var f=ov.querySelectorAll("input,button"),a=document.activeElement;if(e.shiftKey&&a===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===
-f[f.length-1]){e.preventDefault();f[0].focus()}}}ov.addEventListener("click",function(e){if(e.target===ov)return close(no);var k=e.target.closest&&e.target.closest(
-"[data-k]");if(k)close(k.getAttribute("data-k")==="1"?val():no)});document.addEventListener("keydown",kd,true);setTimeout(function(){var f=ov.querySelector(".ff\
-d-in")||ov.querySelector(".ffd-b.p,.ffd-b.d");if(f){f.focus();if(f.select)f.select()}},30)})}window.ffAsk=function(msg){var d=/exclu|apag|remov|limpa|esvazi|TODOS|substitu|restaur|redefin/i.
+console.error(e);el.innerHTML='<div class="nb-card nb-mut">Não consegui montar esta aba.</div>'}}function redraw(){if(CUR&&RENDER[CUR])draw(CUR)}function invalidField(id,message){
+$(id).focus();toast(message,"error")}var need=function(v,m){if(!(v>0)){toast(m,"error");return false}return true};var bad={};function rateOn(d){var f=D(),hh=f.fxh=
+f.fxh||{};if(d>=today())return Promise.resolve(usdbrl()||null);if(hh[d]>0)return Promise.resolve(hh[d]);return fetch("https://api.frankfurter.app/"+d+"?from=USD\
+&to=BRL").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var v=j&&j.rates?N(j.rates.BRL):0;if(v>0){hh[d]=v;return v}bad[d]=1;return null}).
+catch(function(){bad[d]=1;return null})}var fixing=false;function fixRates(){if(fixing)return;var ds=[];D().ops.forEach(function(o){if(!o.rh&&o.date&&o.date<today()&&
+!bad[o.date]&&ds.indexOf(o.date)<0)ds.push(o.date)});if(!ds.length)return;fixing=true;ds.reduce(function(p,d){return p.then(function(){return rateOn(d)})},Promise.
+resolve()).then(function(){var hh=D().fxh||{},ch=false;D().ops.forEach(function(o){if(!o.rh&&o.date&&o.date<today()&&hh[o.date]>0){o.rate=hh[o.date];o.rh=1;ch=true}});
+fixing=false;if(ch){save();take();redraw()}})}function getUsd(){return fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=usd,brl").then(
+function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(j.tether&&N(j.tether.usd)>0&&N(j.tether.brl)>0){D().fx={r:N(j.tether.brl)/N(j.tether.usd),ts:Date.
+now()};save();return true}return false}).catch(function(){return false})}window.FX={rng:function(n){const panel=$("nwChart");if(!panel||n===RNG)return;RNG=n;const restoreFocus=panel.
+contains(document.activeElement);panel.outerHTML=wealthChart();if(restoreFocus)$("nwChart").querySelector(".nb-tabs .on")?.focus({preventScroll:true})},chart:function(o){
+if(o.id){CH.id=o.id;CH.sym=o.sym}if(o.days)CH.days=o.days;if(o.mode)CH.mode=o.mode;drawChart()},addAsset:function(){var n=$("fxAn").value.trim(),v=pn($("fxAv").
+value);if(!n)return toast("Informe o nome do bem.","error");if(!need(v,"Informe um valor maior que zero."))return;D().assets.push({id:rid(),name:n.slice(0,40),value:v});
+save();take();redraw()},addDebt:function(){var n=$("fxDn").value.trim(),b=pn($("fxDb").value),r=pn($("fxDr").value),p=pn($("fxDp").value);if(!n)return toast("In\
+forme o nome da dívida.","error");if(!need(b,"Informe o saldo devedor."))return;if($("fxDr").value.trim()&&(!Number.isFinite(r)||r<0))return invalidField("fxDr",
+"Informe juros válidos ou deixe o campo vazio.");if($("fxDp").value.trim()&&(!Number.isFinite(p)||p<0))return invalidField("fxDp","Informe uma parcela válida o\
+u deixe o campo vazio.");D().debts.push({id:rid(),name:n.slice(0,40),balance:b,rate:r||0,pay:p||0});save();take();redraw()},upd:async function(k,i){var o=D()[k][i];
+if(!o)return;var f=k==="assets"?"value":"balance",v=pn(await ffInput('Novo valor de "'+o.name+'" (R$):',String(N(o[f])).replace(".",",")));if(!isFinite(v)||v<0)
+return;if(D()[k][i]!==o)return toast("A lista mudou. Confira o item novamente.","error");o[f]=v;save();take();redraw()},del:async function(k,i){var o=D()[k][i];
+if(!o||!await ffAsk('Remover "'+o.name+'"?'))return;if(D()[k][i]!==o)return toast("A lista mudou. Confira o item novamente.","error");D()[k].splice(i,1);save();
+take();redraw()},setGoal:function(){var v=pn($("fxGo").value);if(!Number.isFinite(v)||v<=0)return invalidField("fxGo","Informe uma meta maior que zero.");D().goal=
+v;save();redraw()},removeGoal:async function(){const data=D();const goal=data.goal;if(!goal||!await ffAsk("Remover apenas a meta de patrimônio? Seus saldos serã\
+o mantidos."))return;if(D()!==data||data.goal!==goal)return;data.goal=0;save();redraw()},coinSel:function(){$("fxCo").style.display=$("fxCc").value==="other"?"f\
+lex":"none"},addOp:function(){var d0=$("fxCd").value;if(/^\d{4}-\d{2}-\d{2}$/.test(d0)&&d0<today()&&!(D().fxh&&D().fxh[d0]>0)&&!bad[d0]&&!FX._hist){FX._hist=1;rateOn(
+d0).then(function(){FX._hist=0;FX.addOp()});return}if(!usdbrl()){getUsd().then(function(ok){if(ok)FX.addOp();else toast("Não consegui obter a cotação do dólar a\
+gora. Tente novamente.","error")});return}var sel=$("fxCc").value,id,sym;if(sel==="other"){id=$("fxCi").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");sym=
+$("fxCs").value.trim().toUpperCase().slice(0,10);if(!id||!sym)return toast("Informe o ID do CoinGecko e o símbolo.","error")}else{var p=sel.split("|");id=p[0];
+sym=p[1]}var q=pq($("fxCq").value),px=pn($("fxCp").value),fee=pn($("fxCf").value),rate=0,d=$("fxCd").value,t=$("fxCt").value==="sell"?"sell":"buy";if(!(px>0)&&(id===
+"tether"||id==="usd-coin"))px=1;if(!need(q,"Informe a quantidade."))return;if(!need(px,"Informe o preço pago por unidade em dólar."))return;fee=fee>0?fee:0;rate=
+d<today()&&D().fxh&&D().fxh[d]>0?D().fxh[d]:usdbrl();if(!rate)return toast("Informe a cotação do dólar na operação (R$).","error");if(!/^\d{4}-\d{2}-\d{2}$/.
+test(d))return toast("Escolha a data.","error");if(t==="sell"){var held=pos().filter(function(x){return x.id===id}).reduce(function(s,x){return s+x.qty},0);if(q>
+held+1e-10)return toast("Você tem só "+held.toLocaleString("pt-BR",{maximumFractionDigits:8})+" "+sym+" para vender.","error")}var tu=t==="buy"?q*px+fee:Math.
+max(0,q*px-fee);D().ops.push({id:rid(),date:d,type:t,coin:id,sym,qty:q,px,fee,rate,tu});save();take();redraw();fetchPrices(false).then(function(ok){if(ok){take();
+redraw()}})},delOp:async function(id){if(!await ffAsk("Remover esta operação?"))return;var f=D();f.ops=f.ops.filter(function(o){return o.id!==id});save();take();
+redraw()},setPrice:async function(id){var v=pn(await ffInput("Preço atual por unidade (US$):",""));if(!(v>0))return;D().prices[id]={usd:v,chg:0,ts:Date.now(),manual:1};
+save();take();redraw()},setUsd:async function(){var v=pn(await ffInput("Cotação do dólar (R$):",""));if(!(v>0))return;D().fx={r:v,ts:Date.now(),manual:1};save();
+take();redraw()},refresh:function(){fetchPrices(true).then(function(){take();redraw()})}};var TABS={fxnw:["Patrimônio","fa-scale-balanced","Evolução do patrimô\
+nio líquido, metas, bens e dívidas"],fxcr:["Cripto","fa-bitcoin-sign","Carteira em dólar, preço médio e resultado"]};function install(){var nav=document.querySelector(
+"#sidebar nav")||document.querySelector("nav"),main=document.querySelector("main");if(!nav||!main||typeof window.switchTab!=="function"||$("nav-fxnw")||!$("tab-\
+settings")||!$("tab-analysis"))return!!$("nav-fxnw");Object.keys(TABS).forEach(function(id){var t=TABS[id],b=document.createElement("button");b.id="nav-"+id;b.className=
+"nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm text-gray-400 hover:text-white hover:bg-dark-hover transition-all duration-\
+200";b.setAttribute("onclick","switchTab('"+id+"')");b.innerHTML='<i class="fa-solid '+t[1]+' w-5 text-center"></i><span>'+t[0]+"</span>";($("ng-2")||nav).appendChild(
+b);main.insertAdjacentHTML("beforeend",'<section id="tab-'+id+'" class="tab-content hidden space-y-6"><div class="nb" id="nb-'+id+'"></div></section>')});var sw=window.
+switchTab;window.switchTab=function(id){sw.apply(this,arguments);CUR=TABS[id]?id:null;if(!CUR)return;$("pageTitle").textContent=TABS[id][0];$("pageSubtitle").textContent=
+TABS[id][2];var h=$("pageHeaderLogo");if(h){h.className="w-12 h-12 rounded-2xl border flex items-center justify-center text-xl shadow-lg bg-gold-500/10 text-gol\
+d-500 border-gold-500/20";h.innerHTML='<i class="fa-solid '+TABS[id][1]+'"></i>'}draw(id);if(id==="fxcr"||id==="fxnw")fetchPrices(false).then(function(ok){if(ok&&
+CUR===id){take();draw(id)}})};return true}window.addEventListener("load",install,{once:true})})();;(function(){"use strict";var $=function(i){return document.getElementById(
+i)};function bar(items,cur,fn){return'<div class="nb-tabs ff-sub">'+items.map(function(x){return'<button type="button" class="'+(x[0]===cur?"on":"")+'" onclick=\
+"'+fn+"('"+x[0]+`')">`+x[1]+"</button>"}).join("")+"</div>"}function get(k,d){try{return volatileUI.getItem(k)||d}catch(_){return d}}function put(k,v){try{volatileUI.
+setItem(k,v)}catch(_){}}var NW=[["res","Resumo e evolução"],["bd","Bens e dívidas"]];function nwApply(el){const view=get("ff_nw_view","res")==="bd"?"bd":"res";
+el.querySelectorAll("[data-nw]").forEach(panel=>{panel.hidden=panel.dataset.nw!==view});el.querySelectorAll(".ff-sub button").forEach((button,index)=>{const active=NW[index][0]===
+view;button.classList.toggle("on",active);button.setAttribute("aria-pressed",String(active))})}window.ffNwView=function(v){put("ff_nw_view",v);var el=$("nb-fxnw");
+if(el)nwApply(el)};window.ffNwSplit=function(el){if(!el.querySelector(".ff-sub"))el.firstElementChild.insertAdjacentHTML("afterend",bar(NW,"res","ffNwView"));nwApply(
+el)}})();;(function(){"use strict";function esc2(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}function show(o){
+return new Promise(function(res){var prev=document.activeElement,ov=document.createElement("div");ov.className="ffd-ov";ov.setAttribute("role","dialog");ov.setAttribute(
+"aria-modal","true");ov.innerHTML='<div class="ffd-box"><div class="ffd-t">'+esc2(o.title)+'</div><div class="ffd-m">'+esc2(o.msg).replace(/\n/g,"<br>")+"</div>"+
+(o.input?'<input class="ffd-in" type="'+(o.pw?"password":"text")+'" inputmode="'+o.mode+'" autocomplete="off" value="'+esc2(o.def)+'">':"")+'<div class="ffd-a">\
+<button type="button" class="ffd-b" data-k="0">Cancelar</button><button type="button" class="ffd-b '+(o.danger?"d":"p")+'" data-k="1">'+esc2(o.ok)+"</button></d\
+iv></div>";document.body.appendChild(ov);var no=o.input?null:false;function val(){return o.input?ov.querySelector(".ffd-in").value:true}function close(v){document.
+removeEventListener("keydown",kd,true);ov.remove();try{if(prev&&prev.focus)prev.focus()}catch(e){}res(v)}function kd(e){if(e.key==="Escape"){e.preventDefault();
+e.stopPropagation();close(no)}else if(e.key==="Enter"&&(o.input||document.activeElement.tagName!=="BUTTON")){e.preventDefault();e.stopPropagation();close(val())}else if(e.
+key==="Tab"){var f=ov.querySelectorAll("input,button"),a=document.activeElement;if(e.shiftKey&&a===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&
+a===f[f.length-1]){e.preventDefault();f[0].focus()}}}ov.addEventListener("click",function(e){if(e.target===ov)return close(no);var k=e.target.closest&&e.target.
+closest("[data-k]");if(k)close(k.getAttribute("data-k")==="1"?val():no)});document.addEventListener("keydown",kd,true);setTimeout(function(){var f=ov.querySelector(
+".ffd-in")||ov.querySelector(".ffd-b.p,.ffd-b.d");if(f){f.focus();if(f.select)f.select()}},30)})}window.ffAsk=function(msg){var d=/exclu|apag|remov|limpa|esvazi|TODOS|substitu|restaur|redefin/i.
 test(msg);return show({title:d?"Tem certeza?":"Confirmar",msg,ok:"Confirmar",danger:d})};window.ffInput=function(msg,def){var pin=/PIN/.test(msg);return show({title:"\
 Informe",msg,input:true,pw:pin,mode:pin?"numeric":/R\$|US\$|valor|preço|cotação|meta/i.test(msg)?"decimal":"text",def:def==null?"":def,ok:"Salvar"})}})();;(function(){
 "use strict";var $=function(i){return document.getElementById(i)};var E=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;",

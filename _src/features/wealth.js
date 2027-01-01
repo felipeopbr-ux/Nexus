@@ -425,7 +425,7 @@
       items
         .map(function (x) {
           return (
-            '<button class="' +
+            '<button type="button" aria-pressed="' + (x[0] === cur) + '" class="' +
             (x[0] === cur ? 'on' : '') +
             '" onclick="FX.' +
             fn +
@@ -457,9 +457,9 @@
       '</div></div>'
     );
   };
-  var pnl = function (t, s, body, right) {
+  var pnl = function (t, s, body, right, id) {
     return (
-      '<div class="ac-panel"><div class="ac-head"><div><div class="ac-h">' +
+      '<div class="ac-panel"' + (id ? ' id="' + id + '"' : '') + '><div class="ac-head"><div><div class="ac-h">' +
       t +
       '</div>' +
       (s ? '<div class="ac-hs">' + s + '</div>' : '') +
@@ -557,11 +557,29 @@
       '</b></td><td></td></tr></tfoot></table></div>'
     );
   }
+  function wealthChart() {
+    const pts = series(RNG);
+    return pnl(
+      'Evolução do patrimônio líquido',
+      pts.some((point) => point.rec) ? 'Trechos tracejados estimam apenas contas e cofrinhos.' : '',
+      line(pts, true),
+      pills(
+        [
+          [3, '3m'],
+          [6, '6m'],
+          [12, '12m'],
+          [0, 'Tudo']
+        ],
+        RNG,
+        'rng'
+      ),
+      'nwChart'
+    );
+  }
   function renderNW(el, fromCloud = false) {
     if (!fromCloud) take();
     var f = D(),
       t = totals(),
-      pts = series(RNG),
       all = series(0),
       real = all.filter(function (p) {
         return !p.rec;
@@ -698,24 +716,9 @@
       tile('fa-house', 'Bens', M(t.b), f.assets.length + (f.assets.length === 1 ? ' item' : ' itens')) +
       tile('fa-bitcoin-sign', 'Cripto', M(t.k), UM(K.vu)) +
       '</div></div>';
-    var evo = pnl(
-      'Evolução do patrimônio líquido',
-      pts.some((point) => point.rec) ? 'Trechos tracejados estimam apenas contas e cofrinhos.' : '',
-      line(pts, true),
-      pills(
-        [
-          [3, '3m'],
-          [6, '6m'],
-          [12, '12m'],
-          [0, 'Tudo']
-        ],
-        RNG,
-        'rng'
-      )
-    );
     var summary =
       '<div class="nw-summary" data-nw="res">' +
-      evo +
+      wealthChart() +
       pnl(
         'Composição dos ativos',
         'Participação por tipo de ativo',
@@ -732,6 +735,7 @@
             ' inputmode="decimal" value="' + (goal > 0 ? String(goal).replace('.', ',') : '') + '"'
           ) +
           btnp('Salvar meta', 'FX.setGoal()') +
+          (goal > 0 ? '<button type="button" class="nw-remove" onclick="FX.removeGoal()">Remover meta</button>' : '') +
           '</div>' +
           (goal > 0
             ? '<div style="margin-top:.9rem;font-size:.8rem">' +
@@ -766,7 +770,7 @@
         'Imóvel, veículo, investimentos fora do app',
         tblBA(f.assets, 'assets', 'value', 'Nenhum bem cadastrado.', 'Valor') +
           '<div class="fx-form" style="margin-top:.9rem">' +
-          fi('fxAn', 'Nome do bem', '', ' placeholder="Ex: Apartamento"') +
+          fi('fxAn', 'Nome do bem', '', ' maxlength="40" placeholder="Ex: Apartamento"') +
           fi('fxAv', 'Valor (R$)', 'text', ' inputmode="decimal"') +
           btnp('Adicionar bem', 'FX.addAsset()') +
           '</div>'
@@ -776,7 +780,7 @@
         'Saldo devedor, juros e parcela',
         tblBA(f.debts, 'debts', 'balance', 'Nenhuma dívida cadastrada.', 'Saldo devedor') +
           '<div class="fx-form" style="margin-top:.9rem">' +
-          fi('fxDn', 'Nome', '', ' placeholder="Ex: Financiamento"') +
+          fi('fxDn', 'Nome', '', ' maxlength="40" placeholder="Ex: Financiamento"') +
           fi('fxDb', 'Saldo devedor (R$)', 'text', ' inputmode="decimal"') +
           fi('fxDr', 'Juros (% ao mês)', 'text', ' inputmode="decimal"') +
           fi('fxDp', 'Parcela mensal (R$)', 'text', ' inputmode="decimal"') +
@@ -1540,6 +1544,10 @@
   function redraw() {
     if (CUR && RENDER[CUR]) draw(CUR);
   }
+  function invalidField(id, message) {
+    $(id).focus();
+    toast(message, 'error');
+  }
   var need = function (v, m) {
     if (!(v > 0)) {
       toast(m, 'error');
@@ -1623,8 +1631,12 @@
   }
   window.FX = {
     rng: function (n) {
+      const panel = $('nwChart');
+      if (!panel || n === RNG) return;
       RNG = n;
-      redraw();
+      const restoreFocus = panel.contains(document.activeElement);
+      panel.outerHTML = wealthChart();
+      if (restoreFocus) $('nwChart').querySelector('.nb-tabs .on')?.focus({ preventScroll: true });
     },
     chart: function (o) {
       if (o.id) {
@@ -1652,12 +1664,16 @@
         p = pn($('fxDp').value);
       if (!n) return toast('Informe o nome da dívida.', 'error');
       if (!need(b, 'Informe o saldo devedor.')) return;
+      if ($('fxDr').value.trim() && (!Number.isFinite(r) || r < 0))
+        return invalidField('fxDr', 'Informe juros válidos ou deixe o campo vazio.');
+      if ($('fxDp').value.trim() && (!Number.isFinite(p) || p < 0))
+        return invalidField('fxDp', 'Informe uma parcela válida ou deixe o campo vazio.');
       D().debts.push({
         id: rid(),
         name: n.slice(0, 40),
         balance: b,
-        rate: isFinite(r) && r >= 0 ? r : 0,
-        pay: isFinite(p) && p > 0 ? p : 0
+        rate: r || 0,
+        pay: p || 0
       });
       save();
       take();
@@ -1669,6 +1685,7 @@
       var f = k === 'assets' ? 'value' : 'balance',
         v = pn(await ffInput('Novo valor de "' + o.name + '" (R$):', String(N(o[f])).replace('.', ',')));
       if (!isFinite(v) || v < 0) return;
+      if (D()[k][i] !== o) return toast('A lista mudou. Confira o item novamente.', 'error');
       o[f] = v;
       save();
       take();
@@ -1677,6 +1694,7 @@
     del: async function (k, i) {
       var o = D()[k][i];
       if (!o || !(await ffAsk('Remover "' + o.name + '"?'))) return;
+      if (D()[k][i] !== o) return toast('A lista mudou. Confira o item novamente.', 'error');
       D()[k].splice(i, 1);
       save();
       take();
@@ -1684,7 +1702,17 @@
     },
     setGoal: function () {
       var v = pn($('fxGo').value);
-      D().goal = isFinite(v) && v > 0 ? v : 0;
+      if (!Number.isFinite(v) || v <= 0) return invalidField('fxGo', 'Informe uma meta maior que zero.');
+      D().goal = v;
+      save();
+      redraw();
+    },
+    removeGoal: async function () {
+      const data = D();
+      const goal = data.goal;
+      if (!goal || !(await ffAsk('Remover apenas a meta de patrimônio? Seus saldos serão mantidos.'))) return;
+      if (D() !== data || data.goal !== goal) return;
+      data.goal = 0;
       save();
       redraw();
     },
