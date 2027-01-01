@@ -857,27 +857,6 @@
     },
     { once: true }
   );
-  function place() {
-    var b = $('nav-analysis'),
-      x = $('nav-history') || $('nav-expenses');
-    if (b && x && x.parentNode) x.parentNode.insertBefore(b, x.nextSibling);
-  }
-  place();
-  window.addEventListener('load', function () {
-    place();
-    setTimeout(place, 600);
-    setTimeout(place, 2000);
-  });
-  var nv = document.getElementById('ng-0');
-  if (nv)
-    new MutationObserver(function () {
-      var x = $('nav-history'),
-        b = $('nav-analysis');
-      if (b && x && b.previousSibling !== x) place();
-    }).observe(nv, { childList: true });
-  window.addEventListener('load', function () {
-    setTimeout(place, 50);
-  });
   var rz;
   window.addEventListener('resize', function () {
     clearTimeout(rz);

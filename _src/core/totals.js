@@ -1,13 +1,29 @@
+function periodFilter() {
+  const month = document.getElementById('filterMonth').value;
+  const year = document.getElementById('filterYear').value;
+  const prefix = month === 'all' ? year + '-' : year + '-' + String(Number(month) + 1).padStart(2, '0') + '-';
+  return ({ date }) => {
+    if (!date) return true;
+    if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) return date.startsWith(prefix);
+    const legacy = new Date(date + 'T00:00:00');
+    return String(legacy.getFullYear()) === year && (month === 'all' || String(legacy.getMonth()) === month);
+  };
+}
 function getFilteredTransactions() {
-  const m = document.getElementById('filterMonth').value;
-  const y = document.getElementById('filterYear').value;
-  return appState.transactions.filter((t) => {
-    if (!t.date) return true;
-    const d = new Date(t.date + 'T00:00:00');
-    const matchYear = d.getFullYear().toString() === y.toString();
-    const matchMonth = m === 'all' || d.getMonth().toString() === m.toString();
-    return matchYear && matchMonth;
-  });
+  return appState.transactions.filter(periodFilter());
+}
+function movementSummary(prefix, rows) {
+  let total = 0, maximum = 0;
+  for (const row of rows) {
+    const amount = Number(row.amount) || 0;
+    total += amount;
+    maximum = Math.max(maximum, amount);
+  }
+  const value = document.getElementById(prefix + 'T');
+  value.textContent = formatCurr(total);
+  value.closest('.vs-strip').classList.toggle('vs-single', rows.length < 2);
+  document.getElementById(prefix + 'A').textContent = formatCurr(rows.length ? total / rows.length : 0);
+  document.getElementById(prefix + 'M').textContent = formatCurr(maximum);
 }
 function savingsOverview(goals) {
   const totalPiggy = goals.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);

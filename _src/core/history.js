@@ -37,8 +37,14 @@ function renderHistoryTable() {
     pendingHistoryTag
   );
   pendingHistoryTag = null;
+  const inPeriod = periodFilter();
+  let income = 0, expense = 0, count = 0;
   let items = [];
   appState.transactions.forEach((t) => {
+    if (!inPeriod(t)) return;
+    count++;
+    if (t.type === 'income') income += Number(t.amount) || 0;
+    if (t.type === 'expense') expense += Number(t.amount) || 0;
     if (filterType !== 'all' && filterType !== t.type) return;
     if (catF !== 'all' && catF !== t.category) return;
     if (tag !== 'all' && !t.tags?.includes(tag)) return;
@@ -56,6 +62,7 @@ function renderHistoryTable() {
   if (catF === 'all' && tag === 'all' && (filterType === 'all' || filterType === 'piggy')) {
     const names = new Map(appState.piggybanks.map((p) => [p.id, p.name]));
     appState.piggyLogs.forEach((l) => {
+      if (!inPeriod(l)) return;
       items.push({
         id: l.id,
         source: 'piggy',
@@ -67,14 +74,11 @@ function renderHistoryTable() {
       });
     });
   }
-  const fM = document.getElementById('filterMonth').value,
-    fY = document.getElementById('filterYear').value;
+  document.getElementById('vsHT').textContent = formatCurr(income - expense);
+  document.getElementById('vsHI').textContent = formatCurr(income);
+  document.getElementById('vsHE').textContent = formatCurr(expense);
+  document.getElementById('vsHN').textContent = count + (count === 1 ? ' movimentação' : ' movimentações');
   items = items.filter((i) => {
-    if (i.date) {
-      const d = new Date(i.date + 'T00:00:00');
-      if (d.getFullYear().toString() !== fY.toString()) return false;
-      if (fM !== 'all' && d.getMonth().toString() !== fM.toString()) return false;
-    }
     return (
       !search ||
       normalizeSearchText(i.desc).includes(search) ||

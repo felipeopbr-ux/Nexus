@@ -4,7 +4,7 @@
     return document.getElementById(id);
   };
   var GROUPS = [
-    ['Visão geral', ['dashboard', 'incomes', 'expenses', 'history']],
+    ['Visão geral', ['dashboard', 'incomes', 'expenses', 'history', 'analysis']],
     ['Planejamento', ['piggybanks', 'accounts']],
     ['Patrimônio', ['fxnw', 'fxcr']],
     ['Sistema', ['settings']]
@@ -64,6 +64,8 @@
     var b = $('hideValsBtn');
     if (!b) return;
     var on = document.body.classList.contains('hide-vals');
+    if (b.getAttribute('aria-pressed') === String(on)) return;
+    b.setAttribute('aria-pressed', String(on));
     b.querySelector('i').className = 'fa-solid ' + (on ? 'fa-eye' : 'fa-eye-slash');
     b.querySelector('span').textContent = on ? 'Mostrar valores' : 'Ocultar valores';
   }
@@ -84,7 +86,7 @@
       eye();
     };
     setTimeout(run, 0);
-    setTimeout(run, 1200);
+
     setInterval(function () {
       if (!document.hidden) syncSub();
     }, 30000);

@@ -104,6 +104,8 @@ for (const engine of ['chromium', 'webkit'])
     const tab = (id) => p.evaluate((id) => switchTab(id), id);
     const saved = () => p.waitForFunction(() => !__nvInfo().dirty);
     assert.equal(reads, 1);
+    await p.waitForSelector('#ng-0 #nav-analysis', { state: 'attached' });
+    assert.equal(await p.locator('#nav-analysis').evaluate((b) => b.previousElementSibling.id), 'nav-history');
     await p.waitForSelector('#ffD .nx-none');
     for (const [id, prefix, amount] of [
       ['incomes', 'inc', 120],
@@ -819,6 +821,7 @@ for (const engine of ['chromium', 'webkit']) {
     assert.match(await p.innerText('#expenseCountBadge'), /1 Registro/);
     await tab('history');
     await p.fill('#histSearch', 'inexistente');
+    assert.match(await p.innerText('#vsHE'), /25,25/);
     assert.ok(!(await p.innerText('#historyTableBody')).includes('Mercado'));
     await p.selectOption('#histTagFilter', { index: 1 });
     assert.match(await p.innerText('#historyTableBody'), /Nenhum registro/);

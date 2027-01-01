@@ -134,6 +134,7 @@ function renderIncomesTable() {
   const incomes = getFilteredTransactions()
     .filter((t) => t.type === 'income')
     .sort((a, b) => new Date(b.date) - new Date(a.date));
+  movementSummary('vsI', incomes);
   document.getElementById('incomeCountBadge').textContent =
     `${incomes.length} ${incomes.length === 1 ? 'Registro' : 'Registros'}`;
   if (incomes.length === 0) {
@@ -167,6 +168,7 @@ function renderExpensesTable() {
   const expenses = getFilteredTransactions()
     .filter((t) => t.type === 'expense')
     .sort((a, b) => new Date(b.date) - new Date(a.date));
+  movementSummary('vsE', expenses);
   document.getElementById('expenseCountBadge').textContent =
     `${expenses.length} ${expenses.length === 1 ? 'Registro' : 'Registros'}`;
   if (expenses.length === 0) {

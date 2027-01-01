@@ -274,12 +274,15 @@
       });
     }
     updateSummary(selected);
+    let transition;
     function choose(m) {
+      if (!root.isConnected) return;
       if (m === selected || !months[m]) return;
       if (nodes.length) {
         nodes[selected].dataset.active = 'false';
         nodes[m].dataset.active = 'true';
       }
+      transition?.cancel();
       selected = m;
       output.textContent = MS[m];
       plot?.setAttribute('aria-valuenow', m + 1);
@@ -289,7 +292,7 @@
         !document.documentElement.hasAttribute('data-noanim') &&
         !matchMedia('(prefers-reduced-motion: reduce)').matches
       )
-        root.querySelector('.nx-totals').animate?.(
+        transition = root.querySelector('.nx-totals').animate?.(
           [
             { opacity: 0.5, transform: 'translateY(3px)' },
             { opacity: 1, transform: 'none' }
@@ -340,8 +343,15 @@
     plot.addEventListener('pointerdown', (e) => {
       if (e.button === 0) inspect(e);
     });
+    let pendingFrame = 0, pointerX;
     plot.addEventListener('pointermove', (e) => {
-      if (e.buttons === 1) inspect(e);
+      if (e.buttons !== 1) return;
+      pointerX = e.clientX;
+      if (pendingFrame) return;
+      pendingFrame = requestAnimationFrame(() => {
+        pendingFrame = 0;
+        if (plot.isConnected && plot.clientWidth) inspect({ clientX: pointerX });
+      });
     });
   }
   function ico(c, t) {

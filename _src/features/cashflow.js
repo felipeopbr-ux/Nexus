@@ -252,10 +252,11 @@
       if (nm.length < 3) return;
       var k = t.type + '|' + nm,
         mk = +t.date.slice(0, 4) * 12 + (+t.date.slice(5, 7) - 1);
-      (G[k] = G[k] || {})[mk] = (G[k][mk] || []).concat(t);
+      if (have[k]) return;
+      // A sugestão usa somente o primeiro lançamento de cada mês.
+      (G[k] ??= {})[mk] ??= t;
     });
     Object.keys(G).forEach(function (k) {
-      if (have[k]) return;
       var ms = Object.keys(G[k])
           .map(Number)
           .sort(function (a, b) {
@@ -268,7 +269,7 @@
       }
       if (run.length < 3 || cur - run[run.length - 1] > 1) return;
       var txs = run.map(function (m) {
-          return G[k][m][0];
+          return G[k][m];
         }),
         am = txs
           .map(function (t) {
@@ -344,9 +345,11 @@
           '">Cadastrar</button></div>'
         );
       }).join('');
-    if (el.dataset.h === h) return;
-    el.dataset.h = h;
-    el.innerHTML = h;
+    if (el.dataset.h !== h) {
+      el.dataset.h = h;
+      el.innerHTML = h;
+    }
+    // Conta e categoria podem mudar sem alterar o texto do cartão.
     el.onclick = function (e) {
       var b = e.target.closest('button');
       if (!b) return;
@@ -386,6 +389,5 @@
   }
   if (window.__registerDashboardEnhancer) window.__registerDashboardEnhancer(all);
 
-  document.addEventListener('DOMContentLoaded', all);
-  setTimeout(all, 700);
+
 })();

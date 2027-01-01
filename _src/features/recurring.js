@@ -12,6 +12,7 @@
     return p;
   }
   function genRec() {
+    if (!window.nexusReady) return;
     var p = P(),
       now = new Date(),
       cur = now.getFullYear() * 12 + now.getMonth(),
@@ -117,9 +118,9 @@
     window.addEventListener('offline', off);
     off();
   }
+  window.addEventListener('nexus:loaded', genRec);
   window.addEventListener('load', function () {
     pwa();
-    setTimeout(genRec, 1500);
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') genRec();
     });
