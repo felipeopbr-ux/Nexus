@@ -1279,7 +1279,11 @@ html body #ffD .nx-annual {
     }
   }
   @media (max-width: 650px) {
-    .fx-stack .ac-tiles .ac-tile + .ac-tile {
+    #nb-fxnw .fx-stack .ac-tile:nth-child(even) {
+      border-left: var(--nx-edge) !important;
+    }
+    #nb-fxnw .fx-stack .ac-tile:nth-child(n+3),
+    #nb-fxcr .fx-stack .ac-tiles .ac-tile + .ac-tile {
       border-top: var(--nx-edge) !important;
     }
   }

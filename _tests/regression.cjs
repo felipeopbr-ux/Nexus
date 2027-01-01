@@ -502,6 +502,17 @@ for (const engine of ['chromium', 'webkit'])
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       );
       assert.ok(await p.evaluate(() => document.querySelector('main').scrollWidth <= innerWidth + 1), id);
+      if (id === 'fxnw') {
+        const wealth = p.locator('#nb-fxnw');
+        const views = wealth.locator('.ff-sub button');
+        await views.last().click();
+        assert.ok(await wealth.locator('#fxAn').isVisible());
+        assert.ok(await wealth.locator('#fxDb').isVisible());
+        assert.ok(await wealth.locator('#fxGo').isHidden());
+        await views.first().click();
+        assert.ok(await wealth.locator('#fxGo').isVisible());
+        assert.ok(await wealth.locator('#fxDb').isHidden());
+      }
       const globalPeriod = ['dashboard', 'incomes', 'expenses', 'history', 'accounts'].includes(id);
       assert.equal(await p.isVisible('#ffFilterRow'), globalPeriod, 'Período em ' + id);
       const missing = await p.locator('#tab-' + id).evaluate((root) => {

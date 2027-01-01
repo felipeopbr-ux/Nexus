@@ -336,7 +336,7 @@
   }
   function line(pts, zero) {
     if (pts.length < 2)
-      return '<div class="nb-mut" style="padding:1rem 0;font-size:.75rem">O histórico começa a ser guardado hoje. Volte nos próximos dias para ver a evolução.</div>';
+      return '<div class="nb-mut" style="padding:1rem 0;font-size:.75rem">A curva aparece a partir do segundo dia com saldo registrado.</div>';
     var W = 640,
       H = 170,
       P = 8,
@@ -349,8 +349,11 @@
       mx += 1;
       mn -= 1;
     }
+    const dates = pts.map((point) => Date.parse(point.d));
+    const span = dates.at(-1) - dates[0];
     var x = function (i) {
-        return P + (i * (W - 2 * P)) / (pts.length - 1);
+        const progress = span > 0 ? (dates[i] - dates[0]) / span : i / (pts.length - 1);
+        return P + progress * (W - 2 * P);
       },
       y = function (v) {
         return H - P - ((v - mn) * (H - 2 * P)) / (mx - mn);
@@ -407,9 +410,9 @@
       '<div class="nb-mut nx-chart-range"><span>' +
       fd(pts[0].d) +
       '</span><span>mín ' +
-      M(mn) +
+      M(Math.min(...vs)) +
       ' · máx ' +
-      M(mx) +
+      M(Math.max(...vs)) +
       '</span><span>' +
       fd(pts[pts.length - 1].d) +
       '</span></div>'
@@ -568,6 +571,7 @@
         return p.d <= lim;
       }),
       diff = old.length ? t.l - old[old.length - 1].v : null;
+    const tones = ['var(--brand)', 'var(--nx-positive)', '#c58936', '#9373c4'];
     var comp = [
         ['Contas', t.c],
         ['Cofrinhos', t.g],
@@ -591,7 +595,7 @@
               '" style="width:' +
               (x[1] / tot) * 100 +
               '%;background:' +
-              PAL[comp.indexOf(x)] +
+              tones[comp.indexOf(x)] +
               '"></div>'
             );
           })
@@ -602,7 +606,7 @@
       .map(function (x, i) {
         return (
           '<div class="ac-lg"><span class="ac-dot" style="background:' +
-          PAL[i] +
+          tones[i] +
           '"></span><span class="ac-ln">' +
           x[0] +
           '</span><span class="v">' +
@@ -696,7 +700,7 @@
       '</div></div>';
     var evo = pnl(
       'Evolução do patrimônio líquido',
-      'Tracejado: reconstruído pelos lançamentos (contas e cofrinhos). Linha contínua: inclui bens, cripto e dívidas.',
+      pts.some((point) => point.rec) ? 'Trechos tracejados estimam apenas contas e cofrinhos.' : '',
       line(pts, true),
       pills(
         [
@@ -709,16 +713,17 @@
         'rng'
       )
     );
-    var comp3 =
-      '<div class="fx-g3">' +
+    var summary =
+      '<div class="nw-summary" data-nw="res">' +
+      evo +
       pnl(
         'Composição dos ativos',
-        'Onde está o seu patrimônio',
+        'Participação por tipo de ativo',
         bar + '<div style="margin-top:.6rem">' + legend + '</div>'
       ) +
       pnl(
         'Meta de patrimônio',
-        'Quanto você quer juntar',
+        'Quanto você quer juntar?',
         '<div class="fx-form">' +
           fi(
             'fxGo',
@@ -737,25 +742,25 @@
               M(Math.max(0, left)) +
               '</div><div class="ac-share"><i style="width:' +
               gp +
-              '%;--ac:#30D158"></i></div><div class="ac-sharel"><span>' +
+              '%;--ac:var(--nx-positive)"></i></div><div class="ac-sharel"><span>' +
               gp.toFixed(0) +
               '% concluído</span></div><div class="ac-sub" style="margin-top:.5rem">' +
               eta +
               '</div>'
-            : '<div class="ac-empty">Defina uma meta para acompanhar o progresso.</div>')
+            : '')
       ) +
       pnl(
         'Últimos meses',
-        'Patrimônio ao fim de cada mês',
+        'Último saldo registrado em cada mês',
         mrows
           ? '<div class="fx-wrap"><table class="ac-tbl"><thead><tr><th>Mês</th><th class="r">Patrimônio</th><th class="r">Variação</th></tr></thead><tbody>' +
               mrows +
-              '</tbody></table></div><div class="ac-hs" style="margin-top:.5rem">* mês reconstruído, sem bens, cripto e dívidas</div>'
-          : '<div class="ac-empty">Ainda sem meses suficientes.</div>'
+              '</tbody></table></div>' + (ks.slice(1).some((k) => mr[k]) ? '<div class="ac-hs">* Estimativa de contas e cofrinhos</div>' : '')
+          : '<div class="ac-empty">A comparação aparece no segundo mês com histórico.</div>'
       ) +
       '</div>';
     var bd =
-      '<div class="fx-g2">' +
+      '<div class="fx-g2" data-nw="bd">' +
       pnl(
         'Bens',
         'Imóvel, veículo, investimentos fora do app',
@@ -779,7 +784,7 @@
           '</div>'
       ) +
       '</div>';
-    el.innerHTML = head + evo + comp3 + bd;
+    el.innerHTML = head + summary + bd;
     if (window.ffNwSplit) ffNwSplit(el);
   }
   function debtInfo(d) {

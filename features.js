@@ -990,24 +990,25 @@ today();var ds=flows().map(function(t){return t.date}).concat((appState.piggyLog
 minM=now.getFullYear()*12+now.getMonth()-35,idx=Math.max(+ds[0].slice(0,4)*12+(+ds[0].slice(5,7)-1),minM);for(;;idx++){var e=iso(new Date(Math.floor(idx/12),idx%
 12+1,0));if(e>=first||e>=today())break;pts.push({d:e,v:cash(e)+piggy(e),rec:1})}}keys.forEach(function(k){var s=f.nw[k];pts.push({d:k,v:N(s.c)+N(s.g)+N(s.k)+N(s.
 b)-N(s.p)})});if(months){var lim=iso(new Date(new Date().getFullYear(),new Date().getMonth()-months,new Date().getDate()));pts=pts.filter(function(p){return p.d>=
-lim})}return pts}function line(pts,zero){if(pts.length<2)return'<div class="nb-mut" style="padding:1rem 0;font-size:.75rem">O histórico começa a ser guardado ho\
-je. Volte nos próximos dias para ver a evolução.</div>';var W=640,H=170,P=8,vs=pts.map(function(p){return p.v}),mn=Math.min.apply(null,zero?vs.concat(0):vs),
-mx=Math.max.apply(null,zero?vs.concat(0):vs);if(mx===mn){mx+=1;mn-=1}var x=function(i){return P+i*(W-2*P)/(pts.length-1)},y=function(v){return H-P-(v-mn)*(H-2*P)/
-(mx-mn)};var pt=function(i){return x(i).toFixed(1)+","+y(pts[i].v).toFixed(1)};var split=pts.reduce(function(a,p,i){return p.rec?i:a},-1),solid=[],dash=[];pts.forEach(
-function(p,i){if(i<=split+1&&split>=0)dash.push(pt(i));if(i>=split+1)solid.push(pt(i))});var area=solid.join(" ")+" "+x(pts.length-1).toFixed(1)+","+(H-P)+" "+x(
-split+1).toFixed(1)+","+(H-P);var s='<svg viewBox="0 0 '+W+" "+H+'" preserveAspectRatio="none" style="width:100%;height:170px;display:block">';if(zero&&mn<0)s+=
-'<line x1="0" x2="'+W+'" y1="'+y(0).toFixed(1)+'" y2="'+y(0).toFixed(1)+'" stroke="var(--chart-out)" stroke-dasharray="4 4" stroke-width="1" vector-effect="non-\
-scaling-stroke"/>';s+='<polygon points="'+area+'" fill="var(--brand)" fill-opacity=".12"/>';if(dash.length>1)s+='<polyline points="'+dash.join(" ")+'" fill="non\
-e" stroke="var(--brand)" stroke-width="2" stroke-dasharray="5 4" stroke-opacity=".7" vector-effect="non-scaling-stroke"/>';s+='<polyline points="'+solid.join(" ")+
-'" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';return s+'<div class="nb-mut nx-char\
-t-range"><span>'+fd(pts[0].d)+"</span><span>mín "+M(mn)+" · máx "+M(mx)+"</span><span>"+fd(pts[pts.length-1].d)+"</span></div>"}var RNG=12;function pills(items,cur,fn){
-return'<div class="nb-tabs">'+items.map(function(x){return'<button class="'+(x[0]===cur?"on":"")+'" onclick="FX.'+fn+"("+x[0]+')">'+x[1]+"</button>"}).join("")+
-"</div>"}function btn(label,fn,extra){return'<button class="nb-b" onclick="'+fn+'" '+(extra||"")+">"+label+"</button>"}var tile=function(ic,lb,v,sub){return'<di\
-v class="ac-tile"><div class="ac-lbl"><span>'+lb+'</span><span class="ac-ico"><i class="fa-solid '+ic+'"></i></span></div><div class="ac-big">'+v+'</div><div cl\
-ass="ac-sub">'+(sub||"&nbsp;")+"</div></div>"};var pnl=function(t,s,body,right){return'<div class="ac-panel"><div class="ac-head"><div><div class="ac-h">'+t+"</\
-div>"+(s?'<div class="ac-hs">'+s+"</div>":"")+"</div>"+(right||"")+"</div>"+body+"</div>"};var fi=function(id,lb,type,extra,cls){return'<label class="fx-f'+(cls?
-" "+cls:"")+'"><span>'+lb+'</span><input id="'+id+'" class="nb-in"'+(type?' type="'+type+'"':"")+(extra||"")+"></label>"};var ib=function(fn,ic,ttl,d){return'<b\
-utton type="button" class="ac-ib'+(d?" d":"")+'" onclick="'+fn+'" title="'+ttl+'" aria-label="'+ttl+'"><i class="fa-solid '+ic+'"></i></button>'};var chip=function(cls,ic,html){
+lim})}return pts}function line(pts,zero){if(pts.length<2)return'<div class="nb-mut" style="padding:1rem 0;font-size:.75rem">A curva aparece a partir do segundo \
+dia com saldo registrado.</div>';var W=640,H=170,P=8,vs=pts.map(function(p){return p.v}),mn=Math.min.apply(null,zero?vs.concat(0):vs),mx=Math.max.apply(null,zero?
+vs.concat(0):vs);if(mx===mn){mx+=1;mn-=1}const dates=pts.map(point=>Date.parse(point.d));const span=dates.at(-1)-dates[0];var x=function(i){const progress=span>
+0?(dates[i]-dates[0])/span:i/(pts.length-1);return P+progress*(W-2*P)},y=function(v){return H-P-(v-mn)*(H-2*P)/(mx-mn)};var pt=function(i){return x(i).toFixed(1)+
+","+y(pts[i].v).toFixed(1)};var split=pts.reduce(function(a,p,i){return p.rec?i:a},-1),solid=[],dash=[];pts.forEach(function(p,i){if(i<=split+1&&split>=0)dash.push(
+pt(i));if(i>=split+1)solid.push(pt(i))});var area=solid.join(" ")+" "+x(pts.length-1).toFixed(1)+","+(H-P)+" "+x(split+1).toFixed(1)+","+(H-P);var s='<svg viewB\
+ox="0 0 '+W+" "+H+'" preserveAspectRatio="none" style="width:100%;height:170px;display:block">';if(zero&&mn<0)s+='<line x1="0" x2="'+W+'" y1="'+y(0).toFixed(1)+
+'" y2="'+y(0).toFixed(1)+'" stroke="var(--chart-out)" stroke-dasharray="4 4" stroke-width="1" vector-effect="non-scaling-stroke"/>';s+='<polygon points="'+area+
+'" fill="var(--brand)" fill-opacity=".12"/>';if(dash.length>1)s+='<polyline points="'+dash.join(" ")+'" fill="none" stroke="var(--brand)" stroke-width="2" strok\
+e-dasharray="5 4" stroke-opacity=".7" vector-effect="non-scaling-stroke"/>';s+='<polyline points="'+solid.join(" ")+'" fill="none" stroke="var(--brand)" stroke-\
+width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';return s+'<div class="nb-mut nx-chart-range"><span>'+fd(pts[0].d)+"</span><span>\
+mín "+M(Math.min(...vs))+" · máx "+M(Math.max(...vs))+"</span><span>"+fd(pts[pts.length-1].d)+"</span></div>"}var RNG=12;function pills(items,cur,fn){return'\
+<div class="nb-tabs">'+items.map(function(x){return'<button class="'+(x[0]===cur?"on":"")+'" onclick="FX.'+fn+"("+x[0]+')">'+x[1]+"</button>"}).join("")+"</div>"}
+function btn(label,fn,extra){return'<button class="nb-b" onclick="'+fn+'" '+(extra||"")+">"+label+"</button>"}var tile=function(ic,lb,v,sub){return'<div class="\
+ac-tile"><div class="ac-lbl"><span>'+lb+'</span><span class="ac-ico"><i class="fa-solid '+ic+'"></i></span></div><div class="ac-big">'+v+'</div><div class="ac-s\
+ub">'+(sub||"&nbsp;")+"</div></div>"};var pnl=function(t,s,body,right){return'<div class="ac-panel"><div class="ac-head"><div><div class="ac-h">'+t+"</div>"+(s?
+'<div class="ac-hs">'+s+"</div>":"")+"</div>"+(right||"")+"</div>"+body+"</div>"};var fi=function(id,lb,type,extra,cls){return'<label class="fx-f'+(cls?" "+cls:
+"")+'"><span>'+lb+'</span><input id="'+id+'" class="nb-in"'+(type?' type="'+type+'"':"")+(extra||"")+"></label>"};var ib=function(fn,ic,ttl,d){return'<button ty\
+pe="button" class="ac-ib'+(d?" d":"")+'" onclick="'+fn+'" title="'+ttl+'" aria-label="'+ttl+'"><i class="fa-solid '+ic+'"></i></button>'};var chip=function(cls,ic,html){
 return'<span class="'+cls+'"><i class="fa-solid '+ic+'"></i>'+html+"</span>"};var hb=function(ic,lb,fn){return'<button type="button" onclick="'+fn+'"><i class="\
 fa-solid '+ic+'"></i>'+lb+"</button>"};var hero=function(lb,v,sub,chips,acts){return'<div class="ac-hero"><div class="ac-hero-top"><div><div class="ac-hero-l">'+
 lb+'</div><div class="ac-hero-v">'+v+"</div>"+(sub?'<div class="ac-hero-s">'+sub+"</div>":"")+"</div>"+(acts?'<div class="ac-hero-act">'+acts+"</div>":"")+"</di\
@@ -1018,192 +1019,192 @@ return"<tr><td><b>"+X(x.name)+"</b>"+(k==="debts"&&N(x.pay)>0?'<div class="nb-mu
 d class="r">'+M(N(x[fld]))+'</td><td class="r">'+ib("FX.upd('"+k+"',"+i+")","fa-pen","Atualizar valor")+ib("FX.del('"+k+"',"+i+")","fa-trash","Remover",1)+"</td\
 ></tr>"}).join("")+'</tbody><tfoot><tr><td><b>Total</b></td><td class="r"><b>'+M(sum)+"</b></td><td></td></tr></tfoot></table></div>"}function renderNW(el,fromCloud=false){
 if(!fromCloud)take();var f=D(),t=totals(),pts=series(RNG),all=series(0),real=all.filter(function(p){return!p.rec});var lim=iso(new Date(Date.now()-30*864e5)),old=all.
-filter(function(p){return p.d<=lim}),diff=old.length?t.l-old[old.length-1].v:null;var comp=[["Contas",t.c],["Cofrinhos",t.g],["Cripto",t.k],["Bens",t.b]],pc=comp.
-filter(function(x){return x[1]>0}),tot=pc.reduce(function(s,x){return s+x[1]},0)||1;var bar=pc.length?'<div class="fx-bar">'+pc.map(function(x){return'<div titl\
-e="'+x[0]+'" style="width:'+x[1]/tot*100+"%;background:"+PAL[comp.indexOf(x)]+'"></div>'}).join("")+"</div>":"";var legend=comp.map(function(x,i){return'<div cl\
-ass="ac-lg"><span class="ac-dot" style="background:'+PAL[i]+'"></span><span class="ac-ln">'+x[0]+'</span><span class="v">'+M(x[1])+"</span><b>"+(x[1]>0?Math.round(
-x[1]/tot*100):0)+"%</b></div>"}).join("");var goal=N(f.goal),gp=0,left=0,eta="";if(goal>0){gp=Math.max(0,Math.min(100,t.l/goal*100));left=goal-t.l;if(left<=0)eta=
-'<span class="nb-pos">Meta atingida 🎉</span>';else if(real.length>=2&&(new Date(real[real.length-1].d)-new Date(real[0].d))/864e5>=25){var rate=(real[real.length-
-1].v-real[0].v)/((new Date(real[real.length-1].d)-new Date(real[0].d))/864e5)*30;if(rate>0){var mo=Math.ceil(left/rate),dt=new Date;dt.setMonth(dt.getMonth()+mo);
-eta="No ritmo atual ("+C(rate)+"/mês): cerca de "+mo+(mo===1?" mês":" meses")+" ("+pad(dt.getMonth()+1)+"/"+dt.getFullYear()+")"}else eta='<span class="nb-neg\
-">No ritmo atual o patrimônio não está crescendo.</span>'}else eta='<span class="nb-mut">A estimativa de prazo aparece após 30 dias de histórico.</span>'}var mm={},
-mr={};all.forEach(function(p){mm[p.d.slice(0,7)]=p.v;mr[p.d.slice(0,7)]=p.rec});var ks=Object.keys(mm).sort().slice(-7),mrows=ks.slice(1).map(function(k,i){var d=mm[k]-
-mm[ks[i]];return"<tr><td>"+k.slice(5)+"/"+k.slice(0,4)+(mr[k]?" *":"")+'</td><td class="r">'+M(mm[k])+'</td><td class="r">'+C(d)+"</td></tr>"}).reverse().join("");
-var dr=t.a>0?t.p/t.a*100:0,K=cryptoTotals();var chips=(diff==null?chip("","fa-clock","Variação após 30 dias de histórico"):chip(diff>=0?"up":"dn","fa-arrow-\
-trend-"+(diff>=0?"up":"down"),"Últimos 30 dias <b>"+(diff>=0?"+":"−")+M(Math.abs(diff))+"</b>"))+(goal>0?chip("","fa-bullseye","Meta "+gp.toFixed(0)+"%"):"");
-var head='<div class="fx-stack">'+hero("Patrimônio líquido",M(t.l),"",chips,"")+'<div class="ac-tiles">'+tile("fa-arrow-trend-up","Ativos",M(t.a),"Contas, cof\
-rinhos, cripto e bens")+tile("fa-file-invoice-dollar","Passivos",'<span class="'+(t.p>0?"nb-neg":"")+'">'+M(t.p)+"</span>",t.p>0?dr.toFixed(0)+"% dos ativos":"N\
-enhuma dívida")+tile("fa-house","Bens",M(t.b),f.assets.length+(f.assets.length===1?" item":" itens"))+tile("fa-bitcoin-sign","Cripto",M(t.k),UM(K.vu))+"</div><\
-/div>";var evo=pnl("Evolução do patrimônio líquido","Tracejado: reconstruído pelos lançamentos (contas e cofrinhos). Linha contínua: inclui bens, cripto e d\
-ívidas.",line(pts,true),pills([[3,"3m"],[6,"6m"],[12,"12m"],[0,"Tudo"]],RNG,"rng"));var comp3='<div class="fx-g3">'+pnl("Composição dos ativos","Onde está o \
-seu patrimônio",bar+'<div style="margin-top:.6rem">'+legend+"</div>")+pnl("Meta de patrimônio","Quanto você quer juntar",'<div class="fx-form">'+fi("fxGo","V\
-alor da meta (R$)","text",' inputmode="decimal" value="'+(goal>0?String(goal).replace(".",","):"")+'"')+btnp("Salvar meta","FX.setGoal()")+"</div>"+(goal>0?'<di\
-v style="margin-top:.9rem;font-size:.8rem">'+M(t.l)+" de "+M(goal)+" · faltam "+M(Math.max(0,left))+'</div><div class="ac-share"><i style="width:'+gp+'%;--ac:#\
-30D158"></i></div><div class="ac-sharel"><span>'+gp.toFixed(0)+'% concluído</span></div><div class="ac-sub" style="margin-top:.5rem">'+eta+"</div>":'<div class\
-="ac-empty">Defina uma meta para acompanhar o progresso.</div>'))+pnl("Últimos meses","Patrimônio ao fim de cada mês",mrows?'<div class="fx-wrap"><table clas\
-s="ac-tbl"><thead><tr><th>Mês</th><th class="r">Patrimônio</th><th class="r">Variação</th></tr></thead><tbody>'+mrows+'</tbody></table></div><div class="ac-\
-hs" style="margin-top:.5rem">* mês reconstruído, sem bens, cripto e dívidas</div>':'<div class="ac-empty">Ainda sem meses suficientes.</div>')+"</div>";var bd='\
-<div class="fx-g2">'+pnl("Bens","Imóvel, veículo, investimentos fora do app",tblBA(f.assets,"assets","value","Nenhum bem cadastrado.","Valor")+'<div class="fx\
--form" style="margin-top:.9rem">'+fi("fxAn","Nome do bem","",' placeholder="Ex: Apartamento"')+fi("fxAv","Valor (R$)","text",' inputmode="decimal"')+btnp("Adici\
-onar bem","FX.addAsset()")+"</div>")+pnl("Dívidas e financiamentos","Saldo devedor, juros e parcela",tblBA(f.debts,"debts","balance","Nenhuma dívida cadastrada\
-.","Saldo devedor")+'<div class="fx-form" style="margin-top:.9rem">'+fi("fxDn","Nome","",' placeholder="Ex: Financiamento"')+fi("fxDb","Saldo devedor (R$)","tex\
-t",' inputmode="decimal"')+fi("fxDr","Juros (% ao mês)","text",' inputmode="decimal"')+fi("fxDp","Parcela mensal (R$)","text",' inputmode="decimal"')+btnp("Adi\
-cionar dívida","FX.addDebt()")+"</div>")+"</div>";el.innerHTML=head+evo+comp3+bd;if(window.ffNwSplit)ffNwSplit(el)}function debtInfo(d){var rem=N(d.balance),pay=N(
-d.pay),r=N(d.rate)/100,n=0,tot=0;if(!(rem>0)||!(pay>0))return"";if(pay<=rem*r)return"a parcela não cobre os juros";while(rem>0&&n<1200){var i=rem*r;tot+=i;rem=
-rem+i-Math.min(pay,rem+i);n++}return"quita em "+n+(n===1?" mês":" meses")+(tot>0?" · juros ≈ "+formatCurr(tot):"")}var CH={id:"",sym:"",days:7,mode:"c"},OH={},
-chn=0;function chartCoins(){var seen={},out=[];pos().filter(function(p){return p.qty>0}).map(function(p){return[p.sym,p.id]}).concat(COINS.map(function(c){return[
-c[0],c[1]]})).forEach(function(x){if(!seen[x[1]]){seen[x[1]]=1;out.push(x)}});return out}function ohlc(id,days){var k=id+"|"+days,c=OH[k];if(c&&Date.now()-c.ts<
-12e4)return Promise.resolve(c.d);return fetch("https://api.coingecko.com/api/v3/coins/"+encodeURIComponent(id)+"/ohlc?vs_currency=usd&days="+days).then(function(r){
-if(!r.ok)throw new Error(r.status);return r.json()}).then(function(a){if(!Array.isArray(a))throw new Error("x");OH[k]={ts:Date.now(),d:a};return a})}var fa=function(v){
-return N(v).toLocaleString("pt-BR",{minimumFractionDigits:v>=1?2:0,maximumFractionDigits:v>=1e3?2:v>=1?2:6})};var tl=function(ts,days){var d=new Date(ts);return days<=
-1?pad(d.getHours())+":"+pad(d.getMinutes()):pad(d.getDate())+"/"+pad(d.getMonth()+1)+(days>=90?"/"+String(d.getFullYear()).slice(2):"")};var tfu=function(ts){var d=new Date(
-ts);return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes())};function chartCtl(){var cs=chartCoins(),dd=[
-[1,"24h"],[7,"7d"],[30,"30d"],[90,"90d"],[365,"1a"]];return`<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem"><select cl\
-ass="nb-in" onchange="FX.chart({id:this.value.split('|')[0],sym:this.value.split('|')[1]})">`+cs.map(function(c){return'<option value="'+X(c[1])+"|"+X(c[0])+'"'+
-(c[1]===CH.id?" selected":"")+">"+X(c[0])+"/USD</option>"}).join("")+'</select><div class="nb-tabs">'+dd.map(function(x){return'<button class="'+(x[0]===CH.days?
-"on":"")+'" onclick="FX.chart({days:'+x[0]+'})">'+x[1]+"</button>"}).join("")+'</div><div class="nb-tabs"><button class="'+(CH.mode==="c"?"on":"")+`" onclick="F\
-X.chart({mode:'c'})">Velas</button><button class="`+(CH.mode==="l"?"on":"")+`" onclick="FX.chart({mode:'l'})">Linha</button></div></div>`}function drawChart(){var box=$(
-"fxChart");if(!box)return;if(!CH.id){var cs=chartCoins();CH.id=cs[0][1];CH.sym=cs[0][0]}var key=++chn,c=OH[CH.id+"|"+CH.days],fresh=c&&Date.now()-c.ts<12e4;box.
-innerHTML=chartCtl()+'<div id="fxChBody">'+(fresh?"":'<div class="nb-mut" style="padding:2.5rem 0;text-align:center;font-size:.8rem">Carregando gráfico…</div>')+
-"</div>";ohlc(CH.id,CH.days).then(function(d){if(key===chn&&$("fxChBody"))paint($("fxChBody"),d)}).catch(function(){if(key===chn&&$("fxChBody"))$("fxChBody").innerHTML=
-'<div class="nb-mut" style="padding:1.5rem 0;text-align:center;font-size:.8rem">Não consegui carregar o gráfico (sem internet ou limite da API).<br><br>'+btn(
-"Tentar de novo","FX.chart({})")+"</div>"})}function paint(body,d){if(!d||d.length<2){body.innerHTML='<div class="nb-mut" style="padding:1.5rem 0;text-align:cen\
-ter;font-size:.8rem">Sem dados para este período.</div>';return}var n=d.length,W=Math.max(300,Math.floor(body.clientWidth)||600),H=W<520?270:380,L=6,R=64,T=10,
-B=22,pw=W-L-R,ph=H-T-B,line2=CH.mode==="l";var hi=Math.max.apply(null,d.map(function(c){return line2?c[4]:c[2]})),lo=Math.min.apply(null,d.map(function(c){return line2?
-c[4]:c[3]}));var pd=(hi-lo)*.07||hi*.01;hi+=pd;lo-=pd;var x=function(i2){return L+(i2+.5)*pw/n},y=function(v2){return T+(hi-v2)*ph/(hi-lo)};var last=d[n-1][4],first=d[0][1],
-chg=(last/first-1)*100,hh=Math.max.apply(null,d.map(function(c){return c[2]})),ll=Math.min.apply(null,d.map(function(c){return c[3]}));var up=last>=first,col=up?
-"#30D158":"#FF453A",g="";for(var k=0;k<=4;k++){var v=hi-k*(hi-lo)/4,yy=y(v);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" style="stroke:rgb(var(--\
-c-border))" stroke-width="1" opacity=".6"/><text x="'+(W-R+5)+'" y="'+(yy+3)+'" font-size="10" fill="currentColor" opacity=".65">'+fa(v)+"</text>"}for(var q=0;q<
-5;q++){var i=Math.round(q*(n-1)/4);g+='<text x="'+Math.min(Math.max(x(i),22),W-R-20)+'" y="'+(H-6)+'" font-size="10" text-anchor="middle" fill="currentColor" op\
-acity=".65">'+tl(d[i][0],CH.days)+"</text>"}if(line2){var pts=d.map(function(c,i2){return x(i2).toFixed(1)+","+y(c[4]).toFixed(1)}).join(" ");g+='<polygon point\
-s="'+pts+" "+x(n-1).toFixed(1)+","+(H-B)+" "+x(0).toFixed(1)+","+(H-B)+'" fill="'+col+'" fill-opacity=".12"/><polyline points="'+pts+'" fill="none" stroke="'+col+
-'" stroke-width="2" stroke-linejoin="round"/>'}else{var bw=Math.max(1,Math.min(14,pw/n*.7));d.forEach(function(c,i2){var u=c[4]>=c[1],cc=u?"#30D158":"#FF453A",yo=y(
-c[1]),yc=y(c[4]);g+='<line x1="'+x(i2)+'" x2="'+x(i2)+'" y1="'+y(c[2])+'" y2="'+y(c[3])+'" stroke="'+cc+'" stroke-width="1"/><rect x="'+(x(i2)-bw/2)+'" y="'+Math.
-min(yo,yc)+'" width="'+bw+'" height="'+Math.max(1,Math.abs(yo-yc))+'" fill="'+cc+'"/>'})}var P=pos().filter(function(z){return z.id===CH.id&&z.qty>0})[0],avg=P?
-P.cu/P.qty:0;if(avg>lo&&avg<hi)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(avg)+'" y2="'+y(avg)+'" stroke="var(--brand)" stroke-dasharray="5 4" stroke-width="1.\
-2"/><rect x="'+(W-R)+'" y="'+(y(avg)-8)+'" width="'+R+'" height="16" fill="var(--brand)"/><text x="'+(W-R+4)+'" y="'+(y(avg)+4)+'" font-size="10" fill="var(--mi\
-nt-ink)">PM '+fa(avg)+"</text>";g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(last)+'" y2="'+y(last)+'" stroke="'+col+'" stroke-dasharray="2 3" stroke-width="1"/>\
-<rect x="'+(W-R)+'" y="'+(y(last)-8)+'" width="'+R+'" height="16" fill="'+col+'"/><text x="'+(W-R+4)+'" y="'+(y(last)+4)+'" font-size="10" fill="#000" font-weig\
-ht="700">'+fa(last)+"</text>";var step=(d[n-1][0]-d[0][0])/(n-1||1);D().ops.filter(function(o){return o.coin===CH.id}).forEach(function(o){var ts=new Date(o.date+
-"T12:00:00").getTime();if(ts<d[0][0]-step||ts>d[n-1][0]+step)return;var i2=Math.min(n-1,Math.max(0,Math.round((ts-d[0][0])/step))),yy2=Math.min(H-B-4,Math.max(T+
-4,y(N(o.px)))),b=o.type==="buy",cx=x(i2);g+='<polygon points="'+(b?cx+","+(yy2-6)+" "+(cx-6)+","+(yy2+5)+" "+(cx+6)+","+(yy2+5):cx+","+(yy2+6)+" "+(cx-6)+","+(yy2-
-5)+" "+(cx+6)+","+(yy2-5))+'" fill="'+(b?"#0A84FF":"#BF5AF2")+'" stroke="#fff" stroke-width="1"><title>'+(b?"Compra":"Venda")+" "+fd(o.date)+" a US$ "+fa(N(o.px))+
-"</title></polygon>"});g+='<line id="fxVx" y1="'+T+'" y2="'+(H-B)+'" stroke="currentColor" opacity=".45" stroke-dasharray="3 3" style="display:none"/><line id="\
-fxHy" x1="'+L+'" x2="'+(W-R)+'" stroke="currentColor" opacity=".45" stroke-dasharray="3 3" style="display:none"/><rect id="fxOv" x="'+L+'" y="'+T+'" width="'+pw+
-'" height="'+ph+'" fill="transparent"/>';var pr=price(CH.id)||last,pos1=P?'<span class="nb-mut">Sua posição: '+P.qty.toLocaleString("pt-BR",{maximumFractionDigits:8})+
-" "+X(P.sym)+" · PM "+UP(avg)+' · </span><span class="'+(pr>=avg?"nb-pos":"nb-neg")+'">'+pct((pr/avg-1)*100)+"</span>":"";body.innerHTML='<div style="display:\
-flex;gap:1rem;flex-wrap:wrap;align-items:baseline;margin-bottom:.3rem"><b style="font-size:1.3rem">'+UP(pr)+'</b><span class="'+(chg<0?"nb-neg":"nb-pos")+'" sty\
-le="font-size:.85rem">'+pct(chg)+' no período</span><span class="nb-mut" style="font-size:.72rem">Máx '+UP(hh)+" · Mín "+UP(ll)+'</span></div><div style="fo\
-nt-size:.72rem;margin-bottom:.3rem">'+pos1+'</div><div id="fxTip" class="nb-mut" style="font-size:.7rem;min-height:1rem;margin-bottom:.2rem">Passe o mouse ou o \
-dedo sobre o gráfico</div><svg viewBox="0 0 '+W+" "+H+'" width="100%" style="display:block;color:rgb(var(--c-text));touch-action:pan-y;user-select:none">'+g+'<\
-/svg><div class="nb-mut" style="font-size:.66rem;margin-top:.3rem">Dados de mercado: CoinGecko (USD). Linha amarela: seu preço médio. ▲ azul: compra · ▼ roxo: v\
-enda.</div>';var ov=$("fxOv"),vx=$("fxVx"),hy=$("fxHy"),tip=$("fxTip"),svg=body.querySelector("svg");var mv=function(e){var r=svg.getBoundingClientRect(),px=(e.
-clientX-r.left)*W/r.width,i2=Math.min(n-1,Math.max(0,Math.floor((px-L)/(pw/n)))),c=d[i2];vx.setAttribute("x1",x(i2));vx.setAttribute("x2",x(i2));vx.style.display=
-"";hy.setAttribute("y1",y(c[4]));hy.setAttribute("y2",y(c[4]));hy.style.display="";tip.innerHTML=tfu(c[0])+" · A "+fa(c[1])+" · M "+fa(c[2])+" · m "+fa(c[3])+
-" · F "+fa(c[4])+' <span class="'+(c[4]>=c[1]?"nb-pos":"nb-neg")+'">'+pct((c[4]/c[1]-1)*100)+"</span>"};ov.addEventListener("pointermove",mv);ov.addEventListener(
-"pointerdown",mv);ov.addEventListener("pointerleave",function(){vx.style.display="none";hy.style.display="none";tip.textContent="Passe o mouse ou o dedo sobre o\
- gráfico"})}var rzT;window.addEventListener("resize",function(){clearTimeout(rzT);rzT=setTimeout(function(){if(CUR==="fxcr"&&$("fxChBody"))drawChart()},250)});
-function renderCR(el,fromCloud=false){var f=D(),all=pos(),ps=all.filter(function(p){return p.qty>0}),T=cryptoTotals(),r=T.r;var resU=T.vu-T.cu,resB=T.vb-T.cb,ru=all.
-reduce(function(s,p){return s+p.ru},0),rb=all.reduce(function(s,p){return s+p.rb},0);var ts=ps.reduce(function(m,p){var x=f.prices[p.id];return x?Math.max(m,N(x.
-ts)):m},0);var st=!ps.length?"Registre sua primeira compra para ver a carteira":(ts?"Preços atualizados há "+Math.max(0,Math.round((Date.now()-ts)/6e4))+" min\
- (CoinGecko, em dólar)":"Sem preços ainda")+(lastErr?' · <span class="nb-neg">falha ao atualizar, usando o último preço salvo</span>':"")+(T.priced?"":' · \
-<span class="nb-neg">moeda sem preço, contada pelo custo</span>');var vOf=function(p){return price(p.id)?p.qty*price(p.id):p.cu};var tot=ps.reduce(function(s,p){
-return s+vOf(p)},0)||1;var rc=function(v){return v<0?"nb-neg":"nb-pos"},sg=function(v){return v<0?"−":"+"};var cname=function(id){for(var i=0;i<COINS.length;i++)
-if(COINS[i][1]===id)return COINS[i][2];return""};var fq=function(v){return N(v).toLocaleString("pt-BR",{maximumFractionDigits:8})};var bar=ps.length?'<div class\
-="fx-bar">'+ps.map(function(p,i){return'<div title="'+X(p.sym)+'" style="width:'+vOf(p)/tot*100+"%;background:"+PAL[i%PAL.length]+'"></div>'}).join("")+'</div><\
-div class="fx-leg">'+ps.map(function(p,i){return'<span><i class="ac-dot" style="background:'+PAL[i%PAL.length]+'"></i> '+X(p.sym)+" <b>"+(vOf(p)/tot*100).toFixed(
-0)+"%</b></span>"}).join("")+"</div>":"";var table=ps.length?'<div class="fx-wrap"><table class="ac-tbl" style="min-width:40rem"><thead><tr><th>Moeda</th><th cl\
-ass="r">Quantidade</th><th class="r">Preço médio</th><th class="r">Preço atual</th><th class="r">Valor</th><th class="r">Resultado</th><th class="r">24h</th><th\
- class="r"></th></tr></thead><tbody>'+ps.map(function(p,i){var pr=price(p.id),vu=vOf(p),vb=r?vu*r:p.cu>0?p.cb*vu/p.cu:0,ru1=vu-p.cu,ch=f.prices[p.id]?N(f.prices[p.
-id].chg):null;return'<tr><td><span class="fx-coin" style="background:'+PAL[i%PAL.length]+'">'+X(p.sym).slice(0,4)+"</span> <b>"+X(p.sym)+'</b> <span class="nb-m\
-ut">'+X(cname(p.id))+'</span></td><td class="r">'+fq(p.qty)+'</td><td class="r">'+UP(p.cu/p.qty)+'</td><td class="r">'+(pr?UP(pr):"—")+'</td><td class="r"><b>'+
-UM(vu)+'</b><div class="nb-mut" style="font-size:.68rem">'+M(vb)+'</div></td><td class="r"><span class="'+rc(ru1)+'">'+sg(ru1)+UM(Math.abs(ru1))+'</span><div cl\
-ass="nb-mut" style="font-size:.68rem">'+(p.cu>0?pct(ru1/p.cu*100):"")+'</div></td><td class="r">'+(ch==null?"—":'<span class="'+rc(ch)+'">'+pct(ch)+"</span>")+
-'</td><td class="r">'+ib("FX.setPrice('"+X(p.id)+"')","fa-tag","Definir preço atual manualmente")+"</td></tr>"}).join("")+"</tbody></table></div>":'<div class=\
-"ac-empty">Nenhuma posição aberta. Registre uma compra abaixo, com o preço em dólar que você pagou: preço médio, resultado e alocação são calculados sozinhos.</\
-div>';var ops=f.ops.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,15);var opsT=ops.length?'<div class="fx-wrap"><tabl\
-e class="ac-tbl" style="min-width:40rem"><thead><tr><th>Data</th><th>Tipo</th><th>Moeda</th><th class="r">Quantidade</th><th class="r">Preço (US$)</th><th class\
-="r">Total</th><th class="r">Dólar (R$)</th><th class="r"></th></tr></thead><tbody>'+ops.map(function(o){return"<tr><td>"+fd(o.date)+'</td><td><span class="nb-\
-tag '+(o.type==="buy"?"nb-pos":"nb-neg")+'">'+(o.type==="buy"?"Compra":"Venda")+"</span></td><td><b>"+X(o.sym)+'</b></td><td class="r">'+fq(o.qty)+'</td><td cla\
-ss="r">'+UP(o.px)+'</td><td class="r">'+UM(o.tu)+(N(o.fee)>0?'<div class="nb-mut" style="font-size:.68rem">taxa '+UM(o.fee)+"</div>":"")+'</td><td class="r">'+N(
-o.rate).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:4})+'</td><td class="r">'+ib("FX.delOp('"+o.id+"')","fa-trash","Remover operação",
-1)+"</td></tr>"}).join("")+"</tbody></table></div>":'<div class="ac-empty">Nenhuma operação registrada.</div>';var chips=ps.length?chip("","fa-clock",ts?"Atua\
-lizado há "+Math.max(0,Math.round((Date.now()-ts)/6e4))+" min":"Sem preços"):"";var focus="var e=document.getElementById('fxCq');if(e){e.scrollIntoView({behav\
-ior:'smooth',block:'center'});e.focus();}";var head='<div class="fx-stack">'+hero("Carteira cripto",UM(T.vu),r?"Dólar a R$ "+r.toLocaleString("pt-BR",{minimumFractionDigits:2,
-maximumFractionDigits:4}):"",chips,(ps.length?hb("fa-rotate","Atualizar preços","FX.refresh()"):"")+hb("fa-plus","Nova operação",focus))+'<div class="ac-tile\
-s">'+tile("fa-brazilian-real-sign","Valor em reais",M(T.vb),r?"Cotação do dólar em uso":"Cotação automática do dólar")+tile("fa-wallet","Investido (custo\
-)",UM(T.cu),M(T.cb))+tile("fa-chart-line","Resultado em aberto",'<span class="'+rc(resU)+'">'+sg(resU)+UM(Math.abs(resU))+"</span>",M(resB)+" · "+pct(T.cu>0?resU/
-T.cu*100:0))+tile("fa-circle-check","Resultado realizado",'<span class="'+rc(ru)+'">'+sg(ru)+UM(Math.abs(ru))+"</span>","Vendas · "+M(rb))+"</div></div>";var form=pnl(
-"Registrar operação","Valores em dólar. O preço médio usa custo médio e o dólar da data da operação é aplicado automaticamente.",'<div class="fx-form"\
-><label class="fx-f"><span>Tipo</span><select id="fxCt" class="nb-in"><option value="buy">Compra</option><option value="sell">Venda</option></select></label><la\
-bel class="fx-f"><span>Moeda</span><select id="fxCc" class="nb-in" onchange="FX.coinSel()">'+COINS.map(function(c){return'<option value="'+c[1]+"|"+c[0]+'">'+c[0]+
-" · "+c[2]+"</option>"}).join("")+'<option value="other">Outra moeda…</option></select></label><div id="fxCo" class="fx-wide" style="display:none;gap:.7rem">'+
-fi("fxCi","ID no CoinGecko","",' placeholder="ex: pepe"')+fi("fxCs","Símbolo","",' placeholder="ex: PEPE"')+"</div>"+fi("fxCq","Quantidade","text",' inputmode=\
-"decimal"')+fi("fxCp","Preço pago por unidade (US$)","text",' inputmode="decimal" placeholder="USDT/USDC: vazio = 1,00"')+fi("fxCf","Taxa (US$) · opcional","t\
-ext",' inputmode="decimal"')+fi("fxCd","Data","date",' value="'+today()+'"')+btnp("Registrar operação","FX.addOp()")+"</div>");el.innerHTML=head+'<div class="\
-fx-market">'+pnl("Evolução","Histórico de preço das moedas da carteira",'<div id="fxChart"></div>')+pnl("Carteira",st,bar+'<div style="margin-top:.8rem">'+table+
-"</div>")+"</div>"+form+pnl("Últimas operações","As 15 mais recentes",opsT);drawChart();if(!fromCloud)fixRates()}var RENDER={fxnw:renderNW,fxcr:renderCR},CUR=null;
-window.addEventListener("nexus:refresh-view",({detail})=>{if(CUR&&detail==="tab-"+CUR)draw(CUR,true)});function draw(id,fromCloud=false){var el=$("nb-"+id);if(!el)
-return;try{RENDER[id](el,fromCloud)}catch(e){console.error(e);el.innerHTML='<div class="nb-card nb-mut">Não consegui montar esta aba.</div>'}}function redraw(){
-if(CUR&&RENDER[CUR])draw(CUR)}var need=function(v,m){if(!(v>0)){toast(m,"error");return false}return true};var bad={};function rateOn(d){var f=D(),hh=f.fxh=f.fxh||
-{};if(d>=today())return Promise.resolve(usdbrl()||null);if(hh[d]>0)return Promise.resolve(hh[d]);return fetch("https://api.frankfurter.app/"+d+"?from=USD&to=BRL").
-then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var v=j&&j.rates?N(j.rates.BRL):0;if(v>0){hh[d]=v;return v}bad[d]=1;return null}).catch(function(){
-bad[d]=1;return null})}var fixing=false;function fixRates(){if(fixing)return;var ds=[];D().ops.forEach(function(o){if(!o.rh&&o.date&&o.date<today()&&!bad[o.date]&&
-ds.indexOf(o.date)<0)ds.push(o.date)});if(!ds.length)return;fixing=true;ds.reduce(function(p,d){return p.then(function(){return rateOn(d)})},Promise.resolve()).
-then(function(){var hh=D().fxh||{},ch=false;D().ops.forEach(function(o){if(!o.rh&&o.date&&o.date<today()&&hh[o.date]>0){o.rate=hh[o.date];o.rh=1;ch=true}});fixing=
-false;if(ch){save();take();redraw()}})}function getUsd(){return fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=usd,brl").then(function(r){
-if(!r.ok)throw 0;return r.json()}).then(function(j){if(j.tether&&N(j.tether.usd)>0&&N(j.tether.brl)>0){D().fx={r:N(j.tether.brl)/N(j.tether.usd),ts:Date.now()};
-save();return true}return false}).catch(function(){return false})}window.FX={rng:function(n){RNG=n;redraw()},chart:function(o){if(o.id){CH.id=o.id;CH.sym=o.sym}
-if(o.days)CH.days=o.days;if(o.mode)CH.mode=o.mode;drawChart()},addAsset:function(){var n=$("fxAn").value.trim(),v=pn($("fxAv").value);if(!n)return toast("Inform\
-e o nome do bem.","error");if(!need(v,"Informe um valor maior que zero."))return;D().assets.push({id:rid(),name:n.slice(0,40),value:v});save();take();redraw()},
-addDebt:function(){var n=$("fxDn").value.trim(),b=pn($("fxDb").value),r=pn($("fxDr").value),p=pn($("fxDp").value);if(!n)return toast("Informe o nome da dívida.",
-"error");if(!need(b,"Informe o saldo devedor."))return;D().debts.push({id:rid(),name:n.slice(0,40),balance:b,rate:isFinite(r)&&r>=0?r:0,pay:isFinite(p)&&p>0?p:0});
-save();take();redraw()},upd:async function(k,i){var o=D()[k][i];if(!o)return;var f=k==="assets"?"value":"balance",v=pn(await ffInput('Novo valor de "'+o.name+'"\
- (R$):',String(N(o[f])).replace(".",",")));if(!isFinite(v)||v<0)return;o[f]=v;save();take();redraw()},del:async function(k,i){var o=D()[k][i];if(!o||!await ffAsk(
-'Remover "'+o.name+'"?'))return;D()[k].splice(i,1);save();take();redraw()},setGoal:function(){var v=pn($("fxGo").value);D().goal=isFinite(v)&&v>0?v:0;save();redraw()},
-coinSel:function(){$("fxCo").style.display=$("fxCc").value==="other"?"flex":"none"},addOp:function(){var d0=$("fxCd").value;if(/^\d{4}-\d{2}-\d{2}$/.test(d0)&&d0<
-today()&&!(D().fxh&&D().fxh[d0]>0)&&!bad[d0]&&!FX._hist){FX._hist=1;rateOn(d0).then(function(){FX._hist=0;FX.addOp()});return}if(!usdbrl()){getUsd().then(function(ok){
-if(ok)FX.addOp();else toast("Não consegui obter a cotação do dólar agora. Tente novamente.","error")});return}var sel=$("fxCc").value,id,sym;if(sel==="other"){
-id=$("fxCi").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");sym=$("fxCs").value.trim().toUpperCase().slice(0,10);if(!id||!sym)return toast("Informe o ID d\
-o CoinGecko e o símbolo.","error")}else{var p=sel.split("|");id=p[0];sym=p[1]}var q=pq($("fxCq").value),px=pn($("fxCp").value),fee=pn($("fxCf").value),rate=0,d=$(
-"fxCd").value,t=$("fxCt").value==="sell"?"sell":"buy";if(!(px>0)&&(id==="tether"||id==="usd-coin"))px=1;if(!need(q,"Informe a quantidade."))return;if(!need(px,"\
-Informe o preço pago por unidade em dólar."))return;fee=fee>0?fee:0;rate=d<today()&&D().fxh&&D().fxh[d]>0?D().fxh[d]:usdbrl();if(!rate)return toast("Informe a\
- cotação do dólar na operação (R$).","error");if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast("Escolha a data.","error");if(t==="sell"){var held=pos().filter(
-function(x){return x.id===id}).reduce(function(s,x){return s+x.qty},0);if(q>held+1e-10)return toast("Você tem só "+held.toLocaleString("pt-BR",{maximumFractionDigits:8})+
-" "+sym+" para vender.","error")}var tu=t==="buy"?q*px+fee:Math.max(0,q*px-fee);D().ops.push({id:rid(),date:d,type:t,coin:id,sym,qty:q,px,fee,rate,tu});save();take();
-redraw();fetchPrices(false).then(function(ok){if(ok){take();redraw()}})},delOp:async function(id){if(!await ffAsk("Remover esta operação?"))return;var f=D();f.
-ops=f.ops.filter(function(o){return o.id!==id});save();take();redraw()},setPrice:async function(id){var v=pn(await ffInput("Preço atual por unidade (US$):",""));
-if(!(v>0))return;D().prices[id]={usd:v,chg:0,ts:Date.now(),manual:1};save();take();redraw()},setUsd:async function(){var v=pn(await ffInput("Cotação do dólar (R\
-$):",""));if(!(v>0))return;D().fx={r:v,ts:Date.now(),manual:1};save();take();redraw()},refresh:function(){fetchPrices(true).then(function(){take();redraw()})}};
-var TABS={fxnw:["Patrimônio","fa-scale-balanced","Evolução do patrimônio líquido, metas, bens e dívidas"],fxcr:["Cripto","fa-bitcoin-sign","Carteira em dó\
-lar, preço médio e resultado"]};function install(){var nav=document.querySelector("#sidebar nav")||document.querySelector("nav"),main=document.querySelector("\
-main");if(!nav||!main||typeof window.switchTab!=="function"||$("nav-fxnw")||!$("tab-settings")||!$("tab-analysis"))return!!$("nav-fxnw");Object.keys(TABS).forEach(
-function(id){var t=TABS[id],b=document.createElement("button");b.id="nav-"+id;b.className="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-\
-medium text-sm text-gray-400 hover:text-white hover:bg-dark-hover transition-all duration-200";b.setAttribute("onclick","switchTab('"+id+"')");b.innerHTML='<i c\
-lass="fa-solid '+t[1]+' w-5 text-center"></i><span>'+t[0]+"</span>";($("ng-2")||nav).appendChild(b);main.insertAdjacentHTML("beforeend",'<section id="tab-'+id+'\
-" class="tab-content hidden space-y-6"><div class="nb" id="nb-'+id+'"></div></section>')});var sw=window.switchTab;window.switchTab=function(id){sw.apply(this,arguments);
-CUR=TABS[id]?id:null;if(!CUR)return;$("pageTitle").textContent=TABS[id][0];$("pageSubtitle").textContent=TABS[id][2];var h=$("pageHeaderLogo");if(h){h.className=
-"w-12 h-12 rounded-2xl border flex items-center justify-center text-xl shadow-lg bg-gold-500/10 text-gold-500 border-gold-500/20";h.innerHTML='<i class="fa-soli\
-d '+TABS[id][1]+'"></i>'}draw(id);if(id==="fxcr"||id==="fxnw")fetchPrices(false).then(function(ok){if(ok&&CUR===id){take();draw(id)}})};return true}window.addEventListener(
-"load",install,{once:true})})();;(function(){"use strict";var $=function(i){return document.getElementById(i)};function bar(items,cur,fn){return'<div class="nb-\
-tabs ff-sub">'+items.map(function(x){return'<button type="button" class="'+(x[0]===cur?"on":"")+'" onclick="'+fn+"('"+x[0]+`')">`+x[1]+"</button>"}).join("")+"<\
-/div>"}function get(k,d){try{return volatileUI.getItem(k)||d}catch(_){return d}}function put(k,v){try{volatileUI.setItem(k,v)}catch(_){}}var NW=[["res","Resumo \
-e evolução"],["bd","Bens e dívidas"]];function nwApply(el){var bx=el.querySelector(".ff-sub"),v=get("ff_nw_view","res");var parts=[].filter.call(el.children,
-function(x){return x!==bx});if(parts.length<4)return;parts[1].style.display=parts[2].style.display=v==="res"?"":"none";parts[3].style.display=v==="bd"?"":"none";
-if(bx)bx.outerHTML=bar(NW,v,"ffNwView")}window.ffNwView=function(v){put("ff_nw_view",v);var el=$("nb-fxnw");if(el)nwApply(el)};window.ffNwSplit=function(el){var first=el.
-firstElementChild;if(!first||el.querySelector(".ff-sub"))return;first.querySelector(".ac-hero").insertAdjacentHTML("beforeend",bar(NW,get("ff_nw_view","res"),"f\
-fNwView"));nwApply(el)}})();;(function(){"use strict";function esc2(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'\
-"':"&quot;"}[c]})}function show(o){return new Promise(function(res){var prev=document.activeElement,ov=document.createElement("div");ov.className="ffd-ov";ov.setAttribute(
-"role","dialog");ov.setAttribute("aria-modal","true");ov.innerHTML='<div class="ffd-box"><div class="ffd-t">'+esc2(o.title)+'</div><div class="ffd-m">'+esc2(o.msg).
-replace(/\n/g,"<br>")+"</div>"+(o.input?'<input class="ffd-in" type="'+(o.pw?"password":"text")+'" inputmode="'+o.mode+'" autocomplete="off" value="'+esc2(o.def)+
-'">':"")+'<div class="ffd-a"><button type="button" class="ffd-b" data-k="0">Cancelar</button><button type="button" class="ffd-b '+(o.danger?"d":"p")+'" data-k="\
-1">'+esc2(o.ok)+"</button></div></div>";document.body.appendChild(ov);var no=o.input?null:false;function val(){return o.input?ov.querySelector(".ffd-in").value:
-true}function close(v){document.removeEventListener("keydown",kd,true);ov.remove();try{if(prev&&prev.focus)prev.focus()}catch(e){}res(v)}function kd(e){if(e.key===
-"Escape"){e.preventDefault();e.stopPropagation();close(no)}else if(e.key==="Enter"&&(o.input||document.activeElement.tagName!=="BUTTON")){e.preventDefault();e.stopPropagation();
-close(val())}else if(e.key==="Tab"){var f=ov.querySelectorAll("input,button"),a=document.activeElement;if(e.shiftKey&&a===f[0]){e.preventDefault();f[f.length-1].
-focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}}ov.addEventListener("click",function(e){if(e.target===ov)return close(no);var k=e.
-target.closest&&e.target.closest("[data-k]");if(k)close(k.getAttribute("data-k")==="1"?val():no)});document.addEventListener("keydown",kd,true);setTimeout(function(){
-var f=ov.querySelector(".ffd-in")||ov.querySelector(".ffd-b.p,.ffd-b.d");if(f){f.focus();if(f.select)f.select()}},30)})}window.ffAsk=function(msg){var d=/exclu|apag|remov|limpa|esvazi|TODOS|substitu|restaur|redefin/i.
+filter(function(p){return p.d<=lim}),diff=old.length?t.l-old[old.length-1].v:null;const tones=["var(--brand)","var(--nx-positive)","#c58936","#9373c4"];var comp=[
+["Contas",t.c],["Cofrinhos",t.g],["Cripto",t.k],["Bens",t.b]],pc=comp.filter(function(x){return x[1]>0}),tot=pc.reduce(function(s,x){return s+x[1]},0)||1;var bar=pc.
+length?'<div class="fx-bar">'+pc.map(function(x){return'<div title="'+x[0]+'" style="width:'+x[1]/tot*100+"%;background:"+tones[comp.indexOf(x)]+'"></div>'}).join(
+"")+"</div>":"";var legend=comp.map(function(x,i){return'<div class="ac-lg"><span class="ac-dot" style="background:'+tones[i]+'"></span><span class="ac-ln">'+x[0]+
+'</span><span class="v">'+M(x[1])+"</span><b>"+(x[1]>0?Math.round(x[1]/tot*100):0)+"%</b></div>"}).join("");var goal=N(f.goal),gp=0,left=0,eta="";if(goal>0){gp=
+Math.max(0,Math.min(100,t.l/goal*100));left=goal-t.l;if(left<=0)eta='<span class="nb-pos">Meta atingida 🎉</span>';else if(real.length>=2&&(new Date(real[real.
+length-1].d)-new Date(real[0].d))/864e5>=25){var rate=(real[real.length-1].v-real[0].v)/((new Date(real[real.length-1].d)-new Date(real[0].d))/864e5)*30;if(rate>
+0){var mo=Math.ceil(left/rate),dt=new Date;dt.setMonth(dt.getMonth()+mo);eta="No ritmo atual ("+C(rate)+"/mês): cerca de "+mo+(mo===1?" mês":" meses")+" ("+pad(
+dt.getMonth()+1)+"/"+dt.getFullYear()+")"}else eta='<span class="nb-neg">No ritmo atual o patrimônio não está crescendo.</span>'}else eta='<span class="nb-mu\
+t">A estimativa de prazo aparece após 30 dias de histórico.</span>'}var mm={},mr={};all.forEach(function(p){mm[p.d.slice(0,7)]=p.v;mr[p.d.slice(0,7)]=p.rec});
+var ks=Object.keys(mm).sort().slice(-7),mrows=ks.slice(1).map(function(k,i){var d=mm[k]-mm[ks[i]];return"<tr><td>"+k.slice(5)+"/"+k.slice(0,4)+(mr[k]?" *":"")+'\
+</td><td class="r">'+M(mm[k])+'</td><td class="r">'+C(d)+"</td></tr>"}).reverse().join("");var dr=t.a>0?t.p/t.a*100:0,K=cryptoTotals();var chips=(diff==null?chip(
+"","fa-clock","Variação após 30 dias de histórico"):chip(diff>=0?"up":"dn","fa-arrow-trend-"+(diff>=0?"up":"down"),"Últimos 30 dias <b>"+(diff>=0?"+":"−")+
+M(Math.abs(diff))+"</b>"))+(goal>0?chip("","fa-bullseye","Meta "+gp.toFixed(0)+"%"):"");var head='<div class="fx-stack">'+hero("Patrimônio líquido",M(t.l),"",
+chips,"")+'<div class="ac-tiles">'+tile("fa-arrow-trend-up","Ativos",M(t.a),"Contas, cofrinhos, cripto e bens")+tile("fa-file-invoice-dollar","Passivos",'<span \
+class="'+(t.p>0?"nb-neg":"")+'">'+M(t.p)+"</span>",t.p>0?dr.toFixed(0)+"% dos ativos":"Nenhuma dívida")+tile("fa-house","Bens",M(t.b),f.assets.length+(f.assets.
+length===1?" item":" itens"))+tile("fa-bitcoin-sign","Cripto",M(t.k),UM(K.vu))+"</div></div>";var evo=pnl("Evolução do patrimônio líquido",pts.some(point=>point.
+rec)?"Trechos tracejados estimam apenas contas e cofrinhos.":"",line(pts,true),pills([[3,"3m"],[6,"6m"],[12,"12m"],[0,"Tudo"]],RNG,"rng"));var summary='<div cla\
+ss="nw-summary" data-nw="res">'+evo+pnl("Composição dos ativos","Participação por tipo de ativo",bar+'<div style="margin-top:.6rem">'+legend+"</div>")+pnl("\
+Meta de patrimônio","Quanto você quer juntar?",'<div class="fx-form">'+fi("fxGo","Valor da meta (R$)","text",' inputmode="decimal" value="'+(goal>0?String(goal).
+replace(".",","):"")+'"')+btnp("Salvar meta","FX.setGoal()")+"</div>"+(goal>0?'<div style="margin-top:.9rem;font-size:.8rem">'+M(t.l)+" de "+M(goal)+" · faltam "+
+M(Math.max(0,left))+'</div><div class="ac-share"><i style="width:'+gp+'%;--ac:var(--nx-positive)"></i></div><div class="ac-sharel"><span>'+gp.toFixed(0)+'% conc\
+luído</span></div><div class="ac-sub" style="margin-top:.5rem">'+eta+"</div>":""))+pnl("Últimos meses","Último saldo registrado em cada mês",mrows?'<div cla\
+ss="fx-wrap"><table class="ac-tbl"><thead><tr><th>Mês</th><th class="r">Patrimônio</th><th class="r">Variação</th></tr></thead><tbody>'+mrows+"</tbody></tab\
+le></div>"+(ks.slice(1).some(k=>mr[k])?'<div class="ac-hs">* Estimativa de contas e cofrinhos</div>':""):'<div class="ac-empty">A comparação aparece no segundo \
+mês com histórico.</div>')+"</div>";var bd='<div class="fx-g2" data-nw="bd">'+pnl("Bens","Imóvel, veículo, investimentos fora do app",tblBA(f.assets,"assets",
+"value","Nenhum bem cadastrado.","Valor")+'<div class="fx-form" style="margin-top:.9rem">'+fi("fxAn","Nome do bem","",' placeholder="Ex: Apartamento"')+fi("fxAv",
+"Valor (R$)","text",' inputmode="decimal"')+btnp("Adicionar bem","FX.addAsset()")+"</div>")+pnl("Dívidas e financiamentos","Saldo devedor, juros e parcela",tblBA(
+f.debts,"debts","balance","Nenhuma dívida cadastrada.","Saldo devedor")+'<div class="fx-form" style="margin-top:.9rem">'+fi("fxDn","Nome","",' placeholder="Ex:\
+ Financiamento"')+fi("fxDb","Saldo devedor (R$)","text",' inputmode="decimal"')+fi("fxDr","Juros (% ao mês)","text",' inputmode="decimal"')+fi("fxDp","Parcela \
+mensal (R$)","text",' inputmode="decimal"')+btnp("Adicionar dívida","FX.addDebt()")+"</div>")+"</div>";el.innerHTML=head+summary+bd;if(window.ffNwSplit)ffNwSplit(
+el)}function debtInfo(d){var rem=N(d.balance),pay=N(d.pay),r=N(d.rate)/100,n=0,tot=0;if(!(rem>0)||!(pay>0))return"";if(pay<=rem*r)return"a parcela não cobre os \
+juros";while(rem>0&&n<1200){var i=rem*r;tot+=i;rem=rem+i-Math.min(pay,rem+i);n++}return"quita em "+n+(n===1?" mês":" meses")+(tot>0?" · juros ≈ "+formatCurr(
+tot):"")}var CH={id:"",sym:"",days:7,mode:"c"},OH={},chn=0;function chartCoins(){var seen={},out=[];pos().filter(function(p){return p.qty>0}).map(function(p){return[
+p.sym,p.id]}).concat(COINS.map(function(c){return[c[0],c[1]]})).forEach(function(x){if(!seen[x[1]]){seen[x[1]]=1;out.push(x)}});return out}function ohlc(id,days){
+var k=id+"|"+days,c=OH[k];if(c&&Date.now()-c.ts<12e4)return Promise.resolve(c.d);return fetch("https://api.coingecko.com/api/v3/coins/"+encodeURIComponent(id)+"\
+/ohlc?vs_currency=usd&days="+days).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(a){if(!Array.isArray(a))throw new Error("\
+x");OH[k]={ts:Date.now(),d:a};return a})}var fa=function(v){return N(v).toLocaleString("pt-BR",{minimumFractionDigits:v>=1?2:0,maximumFractionDigits:v>=1e3?2:v>=
+1?2:6})};var tl=function(ts,days){var d=new Date(ts);return days<=1?pad(d.getHours())+":"+pad(d.getMinutes()):pad(d.getDate())+"/"+pad(d.getMonth()+1)+(days>=90?
+"/"+String(d.getFullYear()).slice(2):"")};var tfu=function(ts){var d=new Date(ts);return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.
+getHours())+":"+pad(d.getMinutes())};function chartCtl(){var cs=chartCoins(),dd=[[1,"24h"],[7,"7d"],[30,"30d"],[90,"90d"],[365,"1a"]];return`<div style="display\
+:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem"><select class="nb-in" onchange="FX.chart({id:this.value.split('|')[0],sym:this.value.spli\
+t('|')[1]})">`+cs.map(function(c){return'<option value="'+X(c[1])+"|"+X(c[0])+'"'+(c[1]===CH.id?" selected":"")+">"+X(c[0])+"/USD</option>"}).join("")+'</select\
+><div class="nb-tabs">'+dd.map(function(x){return'<button class="'+(x[0]===CH.days?"on":"")+'" onclick="FX.chart({days:'+x[0]+'})">'+x[1]+"</button>"}).join("")+
+'</div><div class="nb-tabs"><button class="'+(CH.mode==="c"?"on":"")+`" onclick="FX.chart({mode:'c'})">Velas</button><button class="`+(CH.mode==="l"?"on":"")+`"\
+ onclick="FX.chart({mode:'l'})">Linha</button></div></div>`}function drawChart(){var box=$("fxChart");if(!box)return;if(!CH.id){var cs=chartCoins();CH.id=cs[0][1];
+CH.sym=cs[0][0]}var key=++chn,c=OH[CH.id+"|"+CH.days],fresh=c&&Date.now()-c.ts<12e4;box.innerHTML=chartCtl()+'<div id="fxChBody">'+(fresh?"":'<div class="nb-mut\
+" style="padding:2.5rem 0;text-align:center;font-size:.8rem">Carregando gráfico…</div>')+"</div>";ohlc(CH.id,CH.days).then(function(d){if(key===chn&&$("fxChB\
+ody"))paint($("fxChBody"),d)}).catch(function(){if(key===chn&&$("fxChBody"))$("fxChBody").innerHTML='<div class="nb-mut" style="padding:1.5rem 0;text-align:cent\
+er;font-size:.8rem">Não consegui carregar o gráfico (sem internet ou limite da API).<br><br>'+btn("Tentar de novo","FX.chart({})")+"</div>"})}function paint(body,d){
+if(!d||d.length<2){body.innerHTML='<div class="nb-mut" style="padding:1.5rem 0;text-align:center;font-size:.8rem">Sem dados para este período.</div>';return}var n=d.
+length,W=Math.max(300,Math.floor(body.clientWidth)||600),H=W<520?270:380,L=6,R=64,T=10,B=22,pw=W-L-R,ph=H-T-B,line2=CH.mode==="l";var hi=Math.max.apply(null,d.map(
+function(c){return line2?c[4]:c[2]})),lo=Math.min.apply(null,d.map(function(c){return line2?c[4]:c[3]}));var pd=(hi-lo)*.07||hi*.01;hi+=pd;lo-=pd;var x=function(i2){
+return L+(i2+.5)*pw/n},y=function(v2){return T+(hi-v2)*ph/(hi-lo)};var last=d[n-1][4],first=d[0][1],chg=(last/first-1)*100,hh=Math.max.apply(null,d.map(function(c){
+return c[2]})),ll=Math.min.apply(null,d.map(function(c){return c[3]}));var up=last>=first,col=up?"#30D158":"#FF453A",g="";for(var k=0;k<=4;k++){var v=hi-k*(hi-lo)/
+4,yy=y(v);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" style="stroke:rgb(var(--c-border))" stroke-width="1" opacity=".6"/><text x="'+(W-R+5)+'" y\
+="'+(yy+3)+'" font-size="10" fill="currentColor" opacity=".65">'+fa(v)+"</text>"}for(var q=0;q<5;q++){var i=Math.round(q*(n-1)/4);g+='<text x="'+Math.min(Math.max(
+x(i),22),W-R-20)+'" y="'+(H-6)+'" font-size="10" text-anchor="middle" fill="currentColor" opacity=".65">'+tl(d[i][0],CH.days)+"</text>"}if(line2){var pts=d.map(
+function(c,i2){return x(i2).toFixed(1)+","+y(c[4]).toFixed(1)}).join(" ");g+='<polygon points="'+pts+" "+x(n-1).toFixed(1)+","+(H-B)+" "+x(0).toFixed(1)+","+(H-
+B)+'" fill="'+col+'" fill-opacity=".12"/><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>'}else{var bw=Math.max(
+1,Math.min(14,pw/n*.7));d.forEach(function(c,i2){var u=c[4]>=c[1],cc=u?"#30D158":"#FF453A",yo=y(c[1]),yc=y(c[4]);g+='<line x1="'+x(i2)+'" x2="'+x(i2)+'" y1="'+y(
+c[2])+'" y2="'+y(c[3])+'" stroke="'+cc+'" stroke-width="1"/><rect x="'+(x(i2)-bw/2)+'" y="'+Math.min(yo,yc)+'" width="'+bw+'" height="'+Math.max(1,Math.abs(yo-yc))+
+'" fill="'+cc+'"/>'})}var P=pos().filter(function(z){return z.id===CH.id&&z.qty>0})[0],avg=P?P.cu/P.qty:0;if(avg>lo&&avg<hi)g+='<line x1="'+L+'" x2="'+(W-R)+'" \
+y1="'+y(avg)+'" y2="'+y(avg)+'" stroke="var(--brand)" stroke-dasharray="5 4" stroke-width="1.2"/><rect x="'+(W-R)+'" y="'+(y(avg)-8)+'" width="'+R+'" height="16\
+" fill="var(--brand)"/><text x="'+(W-R+4)+'" y="'+(y(avg)+4)+'" font-size="10" fill="var(--mint-ink)">PM '+fa(avg)+"</text>";g+='<line x1="'+L+'" x2="'+(W-R)+'"\
+ y1="'+y(last)+'" y2="'+y(last)+'" stroke="'+col+'" stroke-dasharray="2 3" stroke-width="1"/><rect x="'+(W-R)+'" y="'+(y(last)-8)+'" width="'+R+'" height="16" f\
+ill="'+col+'"/><text x="'+(W-R+4)+'" y="'+(y(last)+4)+'" font-size="10" fill="#000" font-weight="700">'+fa(last)+"</text>";var step=(d[n-1][0]-d[0][0])/(n-1||1);
+D().ops.filter(function(o){return o.coin===CH.id}).forEach(function(o){var ts=new Date(o.date+"T12:00:00").getTime();if(ts<d[0][0]-step||ts>d[n-1][0]+step)return;
+var i2=Math.min(n-1,Math.max(0,Math.round((ts-d[0][0])/step))),yy2=Math.min(H-B-4,Math.max(T+4,y(N(o.px)))),b=o.type==="buy",cx=x(i2);g+='<polygon points="'+(b?
+cx+","+(yy2-6)+" "+(cx-6)+","+(yy2+5)+" "+(cx+6)+","+(yy2+5):cx+","+(yy2+6)+" "+(cx-6)+","+(yy2-5)+" "+(cx+6)+","+(yy2-5))+'" fill="'+(b?"#0A84FF":"#BF5AF2")+'"\
+ stroke="#fff" stroke-width="1"><title>'+(b?"Compra":"Venda")+" "+fd(o.date)+" a US$ "+fa(N(o.px))+"</title></polygon>"});g+='<line id="fxVx" y1="'+T+'" y2="'+(H-
+B)+'" stroke="currentColor" opacity=".45" stroke-dasharray="3 3" style="display:none"/><line id="fxHy" x1="'+L+'" x2="'+(W-R)+'" stroke="currentColor" opacity="\
+.45" stroke-dasharray="3 3" style="display:none"/><rect id="fxOv" x="'+L+'" y="'+T+'" width="'+pw+'" height="'+ph+'" fill="transparent"/>';var pr=price(CH.id)||
+last,pos1=P?'<span class="nb-mut">Sua posição: '+P.qty.toLocaleString("pt-BR",{maximumFractionDigits:8})+" "+X(P.sym)+" · PM "+UP(avg)+' · </span><span class\
+="'+(pr>=avg?"nb-pos":"nb-neg")+'">'+pct((pr/avg-1)*100)+"</span>":"";body.innerHTML='<div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:baseline;marg\
+in-bottom:.3rem"><b style="font-size:1.3rem">'+UP(pr)+'</b><span class="'+(chg<0?"nb-neg":"nb-pos")+'" style="font-size:.85rem">'+pct(chg)+' no período</span><s\
+pan class="nb-mut" style="font-size:.72rem">Máx '+UP(hh)+" · Mín "+UP(ll)+'</span></div><div style="font-size:.72rem;margin-bottom:.3rem">'+pos1+'</div><div \
+id="fxTip" class="nb-mut" style="font-size:.7rem;min-height:1rem;margin-bottom:.2rem">Passe o mouse ou o dedo sobre o gráfico</div><svg viewBox="0 0 '+W+" "+H+
+'" width="100%" style="display:block;color:rgb(var(--c-text));touch-action:pan-y;user-select:none">'+g+'</svg><div class="nb-mut" style="font-size:.66rem;margin\
+-top:.3rem">Dados de mercado: CoinGecko (USD). Linha amarela: seu preço médio. ▲ azul: compra · ▼ roxo: venda.</div>';var ov=$("fxOv"),vx=$("fxVx"),hy=$(
+"fxHy"),tip=$("fxTip"),svg=body.querySelector("svg");var mv=function(e){var r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,i2=Math.min(n-1,Math.max(
+0,Math.floor((px-L)/(pw/n)))),c=d[i2];vx.setAttribute("x1",x(i2));vx.setAttribute("x2",x(i2));vx.style.display="";hy.setAttribute("y1",y(c[4]));hy.setAttribute(
+"y2",y(c[4]));hy.style.display="";tip.innerHTML=tfu(c[0])+" · A "+fa(c[1])+" · M "+fa(c[2])+" · m "+fa(c[3])+" · F "+fa(c[4])+' <span class="'+(c[4]>=c[1]?"\
+nb-pos":"nb-neg")+'">'+pct((c[4]/c[1]-1)*100)+"</span>"};ov.addEventListener("pointermove",mv);ov.addEventListener("pointerdown",mv);ov.addEventListener("pointe\
+rleave",function(){vx.style.display="none";hy.style.display="none";tip.textContent="Passe o mouse ou o dedo sobre o gráfico"})}var rzT;window.addEventListener(
+"resize",function(){clearTimeout(rzT);rzT=setTimeout(function(){if(CUR==="fxcr"&&$("fxChBody"))drawChart()},250)});function renderCR(el,fromCloud=false){var f=D(),
+all=pos(),ps=all.filter(function(p){return p.qty>0}),T=cryptoTotals(),r=T.r;var resU=T.vu-T.cu,resB=T.vb-T.cb,ru=all.reduce(function(s,p){return s+p.ru},0),rb=all.
+reduce(function(s,p){return s+p.rb},0);var ts=ps.reduce(function(m,p){var x=f.prices[p.id];return x?Math.max(m,N(x.ts)):m},0);var st=!ps.length?"Registre sua pr\
+imeira compra para ver a carteira":(ts?"Preços atualizados há "+Math.max(0,Math.round((Date.now()-ts)/6e4))+" min (CoinGecko, em dólar)":"Sem preços ainda")+
+(lastErr?' · <span class="nb-neg">falha ao atualizar, usando o último preço salvo</span>':"")+(T.priced?"":' · <span class="nb-neg">moeda sem preço, contada \
+pelo custo</span>');var vOf=function(p){return price(p.id)?p.qty*price(p.id):p.cu};var tot=ps.reduce(function(s,p){return s+vOf(p)},0)||1;var rc=function(v){return v<
+0?"nb-neg":"nb-pos"},sg=function(v){return v<0?"−":"+"};var cname=function(id){for(var i=0;i<COINS.length;i++)if(COINS[i][1]===id)return COINS[i][2];return""};
+var fq=function(v){return N(v).toLocaleString("pt-BR",{maximumFractionDigits:8})};var bar=ps.length?'<div class="fx-bar">'+ps.map(function(p,i){return'<div titl\
+e="'+X(p.sym)+'" style="width:'+vOf(p)/tot*100+"%;background:"+PAL[i%PAL.length]+'"></div>'}).join("")+'</div><div class="fx-leg">'+ps.map(function(p,i){return'\
+<span><i class="ac-dot" style="background:'+PAL[i%PAL.length]+'"></i> '+X(p.sym)+" <b>"+(vOf(p)/tot*100).toFixed(0)+"%</b></span>"}).join("")+"</div>":"";var table=ps.
+length?'<div class="fx-wrap"><table class="ac-tbl" style="min-width:40rem"><thead><tr><th>Moeda</th><th class="r">Quantidade</th><th class="r">Preço médio</th><\
+th class="r">Preço atual</th><th class="r">Valor</th><th class="r">Resultado</th><th class="r">24h</th><th class="r"></th></tr></thead><tbody>'+ps.map(function(p,i){
+var pr=price(p.id),vu=vOf(p),vb=r?vu*r:p.cu>0?p.cb*vu/p.cu:0,ru1=vu-p.cu,ch=f.prices[p.id]?N(f.prices[p.id].chg):null;return'<tr><td><span class="fx-coin" style\
+="background:'+PAL[i%PAL.length]+'">'+X(p.sym).slice(0,4)+"</span> <b>"+X(p.sym)+'</b> <span class="nb-mut">'+X(cname(p.id))+'</span></td><td class="r">'+fq(p.qty)+
+'</td><td class="r">'+UP(p.cu/p.qty)+'</td><td class="r">'+(pr?UP(pr):"—")+'</td><td class="r"><b>'+UM(vu)+'</b><div class="nb-mut" style="font-size:.68rem">'+
+M(vb)+'</div></td><td class="r"><span class="'+rc(ru1)+'">'+sg(ru1)+UM(Math.abs(ru1))+'</span><div class="nb-mut" style="font-size:.68rem">'+(p.cu>0?pct(ru1/p.cu*
+100):"")+'</div></td><td class="r">'+(ch==null?"—":'<span class="'+rc(ch)+'">'+pct(ch)+"</span>")+'</td><td class="r">'+ib("FX.setPrice('"+X(p.id)+"')","fa-ta\
+g","Definir preço atual manualmente")+"</td></tr>"}).join("")+"</tbody></table></div>":'<div class="ac-empty">Nenhuma posição aberta. Registre uma compra abaix\
+o, com o preço em dólar que você pagou: preço médio, resultado e alocação são calculados sozinhos.</div>';var ops=f.ops.slice().sort(function(a,b){return String(
+b.date).localeCompare(String(a.date))}).slice(0,15);var opsT=ops.length?'<div class="fx-wrap"><table class="ac-tbl" style="min-width:40rem"><thead><tr><th>Data<\
+/th><th>Tipo</th><th>Moeda</th><th class="r">Quantidade</th><th class="r">Preço (US$)</th><th class="r">Total</th><th class="r">Dólar (R$)</th><th class="r"></t\
+h></tr></thead><tbody>'+ops.map(function(o){return"<tr><td>"+fd(o.date)+'</td><td><span class="nb-tag '+(o.type==="buy"?"nb-pos":"nb-neg")+'">'+(o.type==="buy"?
+"Compra":"Venda")+"</span></td><td><b>"+X(o.sym)+'</b></td><td class="r">'+fq(o.qty)+'</td><td class="r">'+UP(o.px)+'</td><td class="r">'+UM(o.tu)+(N(o.fee)>0?'\
+<div class="nb-mut" style="font-size:.68rem">taxa '+UM(o.fee)+"</div>":"")+'</td><td class="r">'+N(o.rate).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:4})+
+'</td><td class="r">'+ib("FX.delOp('"+o.id+"')","fa-trash","Remover operação",1)+"</td></tr>"}).join("")+"</tbody></table></div>":'<div class="ac-empty">Nenhu\
+ma operação registrada.</div>';var chips=ps.length?chip("","fa-clock",ts?"Atualizado há "+Math.max(0,Math.round((Date.now()-ts)/6e4))+" min":"Sem preços"):"";
+var focus="var e=document.getElementById('fxCq');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.focus();}";var head='<div class="fx-stack">'+hero(
+"Carteira cripto",UM(T.vu),r?"Dólar a R$ "+r.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:4}):"",chips,(ps.length?hb("fa-rotate","Atua\
+lizar preços","FX.refresh()"):"")+hb("fa-plus","Nova operação",focus))+'<div class="ac-tiles">'+tile("fa-brazilian-real-sign","Valor em reais",M(T.vb),r?"Cot\
+ação do dólar em uso":"Cotação automática do dólar")+tile("fa-wallet","Investido (custo)",UM(T.cu),M(T.cb))+tile("fa-chart-line","Resultado em aberto",'<\
+span class="'+rc(resU)+'">'+sg(resU)+UM(Math.abs(resU))+"</span>",M(resB)+" · "+pct(T.cu>0?resU/T.cu*100:0))+tile("fa-circle-check","Resultado realizado",'<spa\
+n class="'+rc(ru)+'">'+sg(ru)+UM(Math.abs(ru))+"</span>","Vendas · "+M(rb))+"</div></div>";var form=pnl("Registrar operação","Valores em dólar. O preço médio\
+ usa custo médio e o dólar da data da operação é aplicado automaticamente.",'<div class="fx-form"><label class="fx-f"><span>Tipo</span><select id="fxCt" cl\
+ass="nb-in"><option value="buy">Compra</option><option value="sell">Venda</option></select></label><label class="fx-f"><span>Moeda</span><select id="fxCc" class\
+="nb-in" onchange="FX.coinSel()">'+COINS.map(function(c){return'<option value="'+c[1]+"|"+c[0]+'">'+c[0]+" · "+c[2]+"</option>"}).join("")+'<option value="othe\
+r">Outra moeda…</option></select></label><div id="fxCo" class="fx-wide" style="display:none;gap:.7rem">'+fi("fxCi","ID no CoinGecko","",' placeholder="ex: pep\
+e"')+fi("fxCs","Símbolo","",' placeholder="ex: PEPE"')+"</div>"+fi("fxCq","Quantidade","text",' inputmode="decimal"')+fi("fxCp","Preço pago por unidade (US$)",
+"text",' inputmode="decimal" placeholder="USDT/USDC: vazio = 1,00"')+fi("fxCf","Taxa (US$) · opcional","text",' inputmode="decimal"')+fi("fxCd","Data","date",'\
+ value="'+today()+'"')+btnp("Registrar operação","FX.addOp()")+"</div>");el.innerHTML=head+'<div class="fx-market">'+pnl("Evolução","Histórico de preço das \
+moedas da carteira",'<div id="fxChart"></div>')+pnl("Carteira",st,bar+'<div style="margin-top:.8rem">'+table+"</div>")+"</div>"+form+pnl("Últimas operações",
+"As 15 mais recentes",opsT);drawChart();if(!fromCloud)fixRates()}var RENDER={fxnw:renderNW,fxcr:renderCR},CUR=null;window.addEventListener("nexus:refresh-view",
+({detail})=>{if(CUR&&detail==="tab-"+CUR)draw(CUR,true)});function draw(id,fromCloud=false){var el=$("nb-"+id);if(!el)return;try{RENDER[id](el,fromCloud)}catch(e){
+console.error(e);el.innerHTML='<div class="nb-card nb-mut">Não consegui montar esta aba.</div>'}}function redraw(){if(CUR&&RENDER[CUR])draw(CUR)}var need=function(v,m){
+if(!(v>0)){toast(m,"error");return false}return true};var bad={};function rateOn(d){var f=D(),hh=f.fxh=f.fxh||{};if(d>=today())return Promise.resolve(usdbrl()||
+null);if(hh[d]>0)return Promise.resolve(hh[d]);return fetch("https://api.frankfurter.app/"+d+"?from=USD&to=BRL").then(function(r){if(!r.ok)throw 0;return r.json()}).
+then(function(j){var v=j&&j.rates?N(j.rates.BRL):0;if(v>0){hh[d]=v;return v}bad[d]=1;return null}).catch(function(){bad[d]=1;return null})}var fixing=false;function fixRates(){
+if(fixing)return;var ds=[];D().ops.forEach(function(o){if(!o.rh&&o.date&&o.date<today()&&!bad[o.date]&&ds.indexOf(o.date)<0)ds.push(o.date)});if(!ds.length)return;
+fixing=true;ds.reduce(function(p,d){return p.then(function(){return rateOn(d)})},Promise.resolve()).then(function(){var hh=D().fxh||{},ch=false;D().ops.forEach(
+function(o){if(!o.rh&&o.date&&o.date<today()&&hh[o.date]>0){o.rate=hh[o.date];o.rh=1;ch=true}});fixing=false;if(ch){save();take();redraw()}})}function getUsd(){
+return fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=usd,brl").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+if(j.tether&&N(j.tether.usd)>0&&N(j.tether.brl)>0){D().fx={r:N(j.tether.brl)/N(j.tether.usd),ts:Date.now()};save();return true}return false}).catch(function(){return false})}
+window.FX={rng:function(n){RNG=n;redraw()},chart:function(o){if(o.id){CH.id=o.id;CH.sym=o.sym}if(o.days)CH.days=o.days;if(o.mode)CH.mode=o.mode;drawChart()},addAsset:function(){
+var n=$("fxAn").value.trim(),v=pn($("fxAv").value);if(!n)return toast("Informe o nome do bem.","error");if(!need(v,"Informe um valor maior que zero."))return;D().
+assets.push({id:rid(),name:n.slice(0,40),value:v});save();take();redraw()},addDebt:function(){var n=$("fxDn").value.trim(),b=pn($("fxDb").value),r=pn($("fxDr").
+value),p=pn($("fxDp").value);if(!n)return toast("Informe o nome da dívida.","error");if(!need(b,"Informe o saldo devedor."))return;D().debts.push({id:rid(),name:n.
+slice(0,40),balance:b,rate:isFinite(r)&&r>=0?r:0,pay:isFinite(p)&&p>0?p:0});save();take();redraw()},upd:async function(k,i){var o=D()[k][i];if(!o)return;var f=k===
+"assets"?"value":"balance",v=pn(await ffInput('Novo valor de "'+o.name+'" (R$):',String(N(o[f])).replace(".",",")));if(!isFinite(v)||v<0)return;o[f]=v;save();take();
+redraw()},del:async function(k,i){var o=D()[k][i];if(!o||!await ffAsk('Remover "'+o.name+'"?'))return;D()[k].splice(i,1);save();take();redraw()},setGoal:function(){
+var v=pn($("fxGo").value);D().goal=isFinite(v)&&v>0?v:0;save();redraw()},coinSel:function(){$("fxCo").style.display=$("fxCc").value==="other"?"flex":"none"},addOp:function(){
+var d0=$("fxCd").value;if(/^\d{4}-\d{2}-\d{2}$/.test(d0)&&d0<today()&&!(D().fxh&&D().fxh[d0]>0)&&!bad[d0]&&!FX._hist){FX._hist=1;rateOn(d0).then(function(){FX._hist=
+0;FX.addOp()});return}if(!usdbrl()){getUsd().then(function(ok){if(ok)FX.addOp();else toast("Não consegui obter a cotação do dólar agora. Tente novamente.","\
+error")});return}var sel=$("fxCc").value,id,sym;if(sel==="other"){id=$("fxCi").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");sym=$("fxCs").value.trim().toUpperCase().
+slice(0,10);if(!id||!sym)return toast("Informe o ID do CoinGecko e o símbolo.","error")}else{var p=sel.split("|");id=p[0];sym=p[1]}var q=pq($("fxCq").value),px=pn(
+$("fxCp").value),fee=pn($("fxCf").value),rate=0,d=$("fxCd").value,t=$("fxCt").value==="sell"?"sell":"buy";if(!(px>0)&&(id==="tether"||id==="usd-coin"))px=1;if(!need(
+q,"Informe a quantidade."))return;if(!need(px,"Informe o preço pago por unidade em dólar."))return;fee=fee>0?fee:0;rate=d<today()&&D().fxh&&D().fxh[d]>0?D().fxh[d]:
+usdbrl();if(!rate)return toast("Informe a cotação do dólar na operação (R$).","error");if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast("Escolha a data.","er\
+ror");if(t==="sell"){var held=pos().filter(function(x){return x.id===id}).reduce(function(s,x){return s+x.qty},0);if(q>held+1e-10)return toast("Você tem só "+
+held.toLocaleString("pt-BR",{maximumFractionDigits:8})+" "+sym+" para vender.","error")}var tu=t==="buy"?q*px+fee:Math.max(0,q*px-fee);D().ops.push({id:rid(),date:d,
+type:t,coin:id,sym,qty:q,px,fee,rate,tu});save();take();redraw();fetchPrices(false).then(function(ok){if(ok){take();redraw()}})},delOp:async function(id){if(!await ffAsk(
+"Remover esta operação?"))return;var f=D();f.ops=f.ops.filter(function(o){return o.id!==id});save();take();redraw()},setPrice:async function(id){var v=pn(await ffInput(
+"Preço atual por unidade (US$):",""));if(!(v>0))return;D().prices[id]={usd:v,chg:0,ts:Date.now(),manual:1};save();take();redraw()},setUsd:async function(){var v=pn(
+await ffInput("Cotação do dólar (R$):",""));if(!(v>0))return;D().fx={r:v,ts:Date.now(),manual:1};save();take();redraw()},refresh:function(){fetchPrices(true).
+then(function(){take();redraw()})}};var TABS={fxnw:["Patrimônio","fa-scale-balanced","Evolução do patrimônio líquido, metas, bens e dívidas"],fxcr:["Cript\
+o","fa-bitcoin-sign","Carteira em dólar, preço médio e resultado"]};function install(){var nav=document.querySelector("#sidebar nav")||document.querySelector(
+"nav"),main=document.querySelector("main");if(!nav||!main||typeof window.switchTab!=="function"||$("nav-fxnw")||!$("tab-settings")||!$("tab-analysis"))return!!$(
+"nav-fxnw");Object.keys(TABS).forEach(function(id){var t=TABS[id],b=document.createElement("button");b.id="nav-"+id;b.className="nav-btn w-full flex items-cente\
+r space-x-3 px-4 py-3 rounded-xl font-medium text-sm text-gray-400 hover:text-white hover:bg-dark-hover transition-all duration-200";b.setAttribute("onclick","s\
+witchTab('"+id+"')");b.innerHTML='<i class="fa-solid '+t[1]+' w-5 text-center"></i><span>'+t[0]+"</span>";($("ng-2")||nav).appendChild(b);main.insertAdjacentHTML(
+"beforeend",'<section id="tab-'+id+'" class="tab-content hidden space-y-6"><div class="nb" id="nb-'+id+'"></div></section>')});var sw=window.switchTab;window.switchTab=
+function(id){sw.apply(this,arguments);CUR=TABS[id]?id:null;if(!CUR)return;$("pageTitle").textContent=TABS[id][0];$("pageSubtitle").textContent=TABS[id][2];var h=$(
+"pageHeaderLogo");if(h){h.className="w-12 h-12 rounded-2xl border flex items-center justify-center text-xl shadow-lg bg-gold-500/10 text-gold-500 border-gold-50\
+0/20";h.innerHTML='<i class="fa-solid '+TABS[id][1]+'"></i>'}draw(id);if(id==="fxcr"||id==="fxnw")fetchPrices(false).then(function(ok){if(ok&&CUR===id){take();draw(
+id)}})};return true}window.addEventListener("load",install,{once:true})})();;(function(){"use strict";var $=function(i){return document.getElementById(i)};function bar(items,cur,fn){
+return'<div class="nb-tabs ff-sub">'+items.map(function(x){return'<button type="button" class="'+(x[0]===cur?"on":"")+'" onclick="'+fn+"('"+x[0]+`')">`+x[1]+"</\
+button>"}).join("")+"</div>"}function get(k,d){try{return volatileUI.getItem(k)||d}catch(_){return d}}function put(k,v){try{volatileUI.setItem(k,v)}catch(_){}}var NW=[
+["res","Resumo e evolução"],["bd","Bens e dívidas"]];function nwApply(el){const view=get("ff_nw_view","res")==="bd"?"bd":"res";el.querySelectorAll("[data-nw]").
+forEach(panel=>{panel.hidden=panel.dataset.nw!==view});el.querySelectorAll(".ff-sub button").forEach((button,index)=>{const active=NW[index][0]===view;button.classList.
+toggle("on",active);button.setAttribute("aria-pressed",String(active))})}window.ffNwView=function(v){put("ff_nw_view",v);var el=$("nb-fxnw");if(el)nwApply(el)};
+window.ffNwSplit=function(el){if(!el.querySelector(".ff-sub"))el.firstElementChild.insertAdjacentHTML("afterend",bar(NW,"res","ffNwView"));nwApply(el)}})();;(function(){
+"use strict";function esc2(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}function show(o){return new Promise(
+function(res){var prev=document.activeElement,ov=document.createElement("div");ov.className="ffd-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-moda\
+l","true");ov.innerHTML='<div class="ffd-box"><div class="ffd-t">'+esc2(o.title)+'</div><div class="ffd-m">'+esc2(o.msg).replace(/\n/g,"<br>")+"</div>"+(o.input?
+'<input class="ffd-in" type="'+(o.pw?"password":"text")+'" inputmode="'+o.mode+'" autocomplete="off" value="'+esc2(o.def)+'">':"")+'<div class="ffd-a"><button t\
+ype="button" class="ffd-b" data-k="0">Cancelar</button><button type="button" class="ffd-b '+(o.danger?"d":"p")+'" data-k="1">'+esc2(o.ok)+"</button></div></div>";
+document.body.appendChild(ov);var no=o.input?null:false;function val(){return o.input?ov.querySelector(".ffd-in").value:true}function close(v){document.removeEventListener(
+"keydown",kd,true);ov.remove();try{if(prev&&prev.focus)prev.focus()}catch(e){}res(v)}function kd(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();
+close(no)}else if(e.key==="Enter"&&(o.input||document.activeElement.tagName!=="BUTTON")){e.preventDefault();e.stopPropagation();close(val())}else if(e.key==="Ta\
+b"){var f=ov.querySelectorAll("input,button"),a=document.activeElement;if(e.shiftKey&&a===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===
+f[f.length-1]){e.preventDefault();f[0].focus()}}}ov.addEventListener("click",function(e){if(e.target===ov)return close(no);var k=e.target.closest&&e.target.closest(
+"[data-k]");if(k)close(k.getAttribute("data-k")==="1"?val():no)});document.addEventListener("keydown",kd,true);setTimeout(function(){var f=ov.querySelector(".ff\
+d-in")||ov.querySelector(".ffd-b.p,.ffd-b.d");if(f){f.focus();if(f.select)f.select()}},30)})}window.ffAsk=function(msg){var d=/exclu|apag|remov|limpa|esvazi|TODOS|substitu|restaur|redefin/i.
 test(msg);return show({title:d?"Tem certeza?":"Confirmar",msg,ok:"Confirmar",danger:d})};window.ffInput=function(msg,def){var pin=/PIN/.test(msg);return show({title:"\
 Informe",msg,input:true,pw:pin,mode:pin?"numeric":/R\$|US\$|valor|preço|cotação|meta/i.test(msg)?"decimal":"text",def:def==null?"":def,ok:"Salvar"})}})();;(function(){
 "use strict";var $=function(i){return document.getElementById(i)};var E=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;",

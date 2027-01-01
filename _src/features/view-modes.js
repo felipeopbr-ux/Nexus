@@ -41,15 +41,15 @@
     ['bd', 'Bens e dívidas']
   ];
   function nwApply(el) {
-    var bx = el.querySelector('.ff-sub'),
-      v = get('ff_nw_view', 'res');
-    var parts = [].filter.call(el.children, function (x) {
-      return x !== bx;
+    const view = get('ff_nw_view', 'res') === 'bd' ? 'bd' : 'res';
+    el.querySelectorAll('[data-nw]').forEach((panel) => {
+      panel.hidden = panel.dataset.nw !== view;
     });
-    if (parts.length < 4) return;
-    parts[1].style.display = parts[2].style.display = v === 'res' ? '' : 'none';
-    parts[3].style.display = v === 'bd' ? '' : 'none';
-    if (bx) bx.outerHTML = bar(NW, v, 'ffNwView');
+    el.querySelectorAll('.ff-sub button').forEach((button, index) => {
+      const active = NW[index][0] === view;
+      button.classList.toggle('on', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
   }
   window.ffNwView = function (v) {
     put('ff_nw_view', v);
@@ -57,11 +57,7 @@
     if (el) nwApply(el);
   };
   window.ffNwSplit = function (el) {
-    var first = el.firstElementChild;
-    if (!first || el.querySelector('.ff-sub')) return;
-    first
-      .querySelector('.ac-hero')
-      .insertAdjacentHTML('beforeend', bar(NW, get('ff_nw_view', 'res'), 'ffNwView'));
+    if (!el.querySelector('.ff-sub')) el.firstElementChild.insertAdjacentHTML('afterend', bar(NW, 'res', 'ffNwView'));
     nwApply(el);
   };
 })();
