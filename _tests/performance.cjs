@@ -146,6 +146,20 @@ const server = require('http')
         return { medianMsPerFive: times.sort((a, b) => a - b)[2] };
       })
     );
+    console.log('history', await p.evaluate(() => {
+      const search = document.getElementById('histSearch');
+      const table = document.getElementById('historyTableBody');
+      const samples = [];
+      for (const term of ['', 'ex', 'exem', 'exemplo', 'EXEMPLO']) {
+        search.value = term;
+        const start = performance.now();
+        renderHistoryTable();
+        samples.push(performance.now() - start);
+        if (table.rows.length !== 1500) throw Error('Quantidade de linhas inesperada: ' + table.rows.length);
+      }
+      const sorted = samples.slice(1).sort((a, b) => a - b);
+      return { firstRenderMs: samples[0], repeatMedianMs: (sorted[1] + sorted[2]) / 2 };
+    }));
     await b.close();
   }
   server.close();

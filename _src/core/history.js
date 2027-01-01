@@ -22,7 +22,6 @@ function historyFilter(id, label, values, requested) {
 function renderHistoryTable() {
   const tbody = document.getElementById('historyTableBody');
   if (!tbody) return;
-  tbody.innerHTML = '';
   const search = normalizeSearchText(document.getElementById('histSearch').value).trim();
   const filterType = document.getElementById('histTypeFilter').value;
   const catF = historyFilter(
@@ -38,7 +37,9 @@ function renderHistoryTable() {
   );
   pendingHistoryTag = null;
   const inPeriod = periodFilter();
-  let income = 0, expense = 0, count = 0;
+  let income = 0,
+    expense = 0,
+    count = 0;
   let items = [];
   appState.transactions.forEach((t) => {
     if (!inPeriod(t)) return;
@@ -78,62 +79,45 @@ function renderHistoryTable() {
   document.getElementById('vsHI').textContent = formatCurr(income);
   document.getElementById('vsHE').textContent = formatCurr(expense);
   document.getElementById('vsHN').textContent = count + (count === 1 ? ' movimentação' : ' movimentações');
-  items = items.filter((i) => {
-    return (
-      !search ||
-      normalizeSearchText(i.desc).includes(search) ||
-      normalizeSearchText(i.category).includes(search)
-    );
-  });
-  items.sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (search)
+    items = items.filter((i) => {
+      return (
+        !search ||
+        normalizeSearchText(i.desc).includes(search) ||
+        normalizeSearchText(i.category).includes(search)
+      );
+    });
+  items.sort(newestMovementFirst);
   if (items.length === 0) {
     tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-gray-500">Nenhum registro neste período.</td></tr>`;
     return;
   }
-  items.forEach((i) => {
-    const tr = document.createElement('tr');
-    tr.className = 'hover:bg-dark-hover transition';
-    let badge = '';
-    let amountClass = '';
-    let prefix = '';
-    if (i.type === 'income') {
-      badge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><i class="fa-solid fa-arrow-down text-[9px]"></i><span>Entrada</span></span>`;
-      amountClass = 'text-emerald-400';
-      prefix = '+ ';
-    } else if (i.type === 'expense') {
-      badge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20"><i class="fa-solid fa-arrow-up text-[9px]"></i><span>Gasto</span></span>`;
-      amountClass = 'text-rose-400';
-      prefix = '- ';
-    } else {
-      badge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20"><i class="fa-solid fa-piggy-bank text-[9px]"></i><span>Cofrinho</span></span>`;
-      amountClass = 'text-blue-400';
-      prefix = '• ';
-    }
-    tr.innerHTML = `
+  renderTransactionRows(tbody, items, historyCells);
+}
+function historyCells(i) {
+  let badge = '';
+  let amountClass = '';
+  let prefix = '';
+  if (i.type === 'income') {
+    badge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><i class="fa-solid fa-arrow-down text-[9px]"></i><span>Entrada</span></span>`;
+    amountClass = 'text-emerald-400';
+    prefix = '+ ';
+  } else if (i.type === 'expense') {
+    badge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20"><i class="fa-solid fa-arrow-up text-[9px]"></i><span>Gasto</span></span>`;
+    amountClass = 'text-rose-400';
+    prefix = '- ';
+  } else {
+    badge = `<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20"><i class="fa-solid fa-piggy-bank text-[9px]"></i><span>Cofrinho</span></span>`;
+    amountClass = 'text-blue-400';
+    prefix = '• ';
+  }
+  return `
 <td class="p-3">${badge}</td>
 <td class="p-3 font-medium text-white">${esc(i.desc)}${i.transaction ? tagsHTML(i.transaction) : ''}</td>
 <td class="p-3 text-gray-400">${i.type === 'income' || i.type === 'expense' ? categoryChipHTML(i.category, i.type) : esc(i.category)}</td>
 <td class="p-3 text-gray-400">${formatDate(i.date)}</td>
 <td class="p-3 text-right font-semibold ${amountClass}">${prefix}${formatCurr(i.amount)}</td>
 <td class="p-3 text-center">
-${i.source === 'tx' ? `<button aria-label="Editar" onclick="editTransaction('${i.id}')" class="text-gray-500 hover:text-gold-500 p-1 transition"><i class="fa-solid fa-pen"></i></button><button aria-label="Excluir" onclick="deleteTransaction('${i.id}')" class="text-gray-500 hover:text-rose-400 p-1"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-gray-600">-</span>'}
-</td>
-`;
-    tbody.appendChild(tr);
-  });
-}
-function esc(v) {
-  return String(v ?? '').replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
-  );
-}
-function uid() {
-  return crypto.randomUUID
-    ? crypto.randomUUID()
-    : Date.now().toString(36) + Math.random().toString(36).slice(2);
-}
-function localToday() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+${i.source === 'tx' ? transactionActions : '<span class="text-gray-600">-</span>'}
+</td>`;
 }

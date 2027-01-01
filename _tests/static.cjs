@@ -4,6 +4,11 @@ const assert = require('node:assert/strict');
 const { Linter } = require('eslint');
 const lint = new Linter();
 const config = require('../_src/order.json');
+// Todo módulo precisa entrar uma única vez no pacote publicado.
+const modules = fs.readdirSync(path.join(__dirname, '../_src'), { recursive: true })
+  .filter((file) => /[.](js|css)$/.test(file))
+  .map((file) => '_src/' + file.split(path.sep).join('/'));
+assert.deepEqual(Object.values(config).flat().sort(), modules.sort(), 'Confira os módulos em _src/order.json');
 const rules = Object.fromEntries(
   'no-unreachable no-unreachable-loop no-constant-binary-expression no-self-compare no-unsafe-negation no-const-assign no-unused-expressions no-dupe-keys no-dupe-args no-dupe-else-if no-duplicate-case no-redeclare no-self-assign no-constant-condition no-fallthrough no-unsafe-finally no-async-promise-executor no-invalid-regexp no-obj-calls no-unsafe-optional-chaining no-cond-assign no-eval no-new-func'
     .split(' ')

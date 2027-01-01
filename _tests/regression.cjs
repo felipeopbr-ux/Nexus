@@ -829,7 +829,19 @@ for (const engine of ['chromium', 'webkit']) {
     await p.fill('#histSearch', '  MÉRC  ');
     assert.ok(await tagOption.evaluate((option) => option.isConnected && option.selected));
     assert.match(await p.innerText('#historyTableBody'), /Mercado/);
+    const matchingRow = await p.locator('#historyTableBody tr[data-tx-id]').first().elementHandle();
     await p.fill('#histSearch', 'Merc');
+    assert.ok(await matchingRow.evaluate((tr) => tr.isConnected), 'Busca equivalente deve preservar a linha');
+    await matchingRow.evaluate((tr) => {
+      const cell = tr.cells[1];
+      for (const [type, x] of [['touchstart', 250], ['touchmove', 20], ['touchcancel', 20]]) {
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        Object.defineProperty(event, 'touches', { value: [{clientX: x, clientY: 30}] });
+        cell.dispatchEvent(event);
+      }
+    });
+    assert.ok(await matchingRow.evaluate((tr) => tr.isConnected && !tr.classList.contains('sw')));
+    assert.equal(await p.evaluate(() => accBalance(appState.accounts[0])), 95);
     await p.selectOption('#histCatFilter', { index: 1 });
     assert.ok((await p.innerText('#historyTableBody')).includes('Mercado'));
     await p.fill('#histSearch', '');
@@ -849,7 +861,7 @@ for (const engine of ['chromium', 'webkit']) {
     await p.click('#tab-reimb button[onclick^="ffRbDel"]');
     assert.equal(await p.evaluate(() => accBalance(appState.accounts[0])), 95);
     await tab('history');
-    await p.click('#historyTableBody button[onclick*="editTransaction"]');
+    await p.click('#historyTableBody button[data-tx-action="edit"]');
     await p.fill('#teDesc', 'Compra revisada');
     await p.fill('#teAmount', '20.25');
     await p.click('#txEditModal form button:last-child');
@@ -858,7 +870,7 @@ for (const engine of ['chromium', 'webkit']) {
     assert.ok(!(await p.innerText('#historyTableBody')).includes('Compra revisada'));
     await p.click('.vc-seg [data-v=expense]');
     assert.ok((await p.innerText('#historyTableBody')).includes('Compra revisada'));
-    await p.click('#historyTableBody button[onclick*="deleteTransaction"]');
+    await p.click('#historyTableBody button[data-tx-action="delete"]');
     assert.equal(await p.evaluate(() => accBalance(appState.accounts[0])), 120.25);
     await tab('piggybanks');
     await p.click('.pg-new');

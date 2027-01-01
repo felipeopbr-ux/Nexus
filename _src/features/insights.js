@@ -200,26 +200,16 @@
   var lp = null,
     sx = 0,
     sy = 0;
-  function rowId(el) {
-    var q = el;
-    for (var i = 0; i < 6 && q; i++, q = q.parentElement) {
-      var x = q.querySelector && q.querySelector('button[onclick*="deleteTransaction("]');
-      if (x) {
-        var mm = /deleteTransaction\(['"]([^'"]+)/.exec(x.getAttribute('onclick'));
-        if (mm) return { id: mm[1], el: q };
-      }
-    }
-    return null;
-  }
   document.addEventListener('pointerdown', function (e) {
     if (e.target.closest('button,a,input,select')) return;
-    var r = rowId(e.target);
+    const r = e.target.closest('tr[data-tx-id]');
     if (!r) return;
     sx = e.clientX;
     sy = e.clientY;
     lp = setTimeout(function () {
+      if (!r.isConnected || !r.getClientRects().length) return;
       var t = (appState.transactions || []).find(function (x) {
-        return x.id === r.id;
+        return String(x.id) === r.dataset.txId;
       });
       if (!t) return;
       var c = Object.assign({}, t, { id: uid(), date: localToday() });

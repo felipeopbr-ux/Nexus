@@ -43,93 +43,81 @@ success"){const toast=document.getElementById("toast");const content=document.ge
  border-emerald-500/30":"text-rose-400 border-rose-500/30";const icon=type==="success"?"fa-check-circle":"fa-exclamation-circle";content.className=`flex items-c\
 enter space-x-3 px-4 py-3 rounded-xl shadow-2xl bg-dark-card border text-sm font-medium ${colorClass}`;content.innerHTML=`<i class="fa-solid ${icon}"></i><span>\
 </span>`;content.lastElementChild.textContent=msg;toast.setAttribute("role","status");toast.classList.remove("hidden");clearTimeout(window._tt);window._tt=setTimeout(
-()=>toast.classList.add("hidden"),6e3)};function parseTags(value){return String(value||"").split(",").map(tag=>tag.replace(/[<>"'&\\]/g,"").trim().replace(/^#/,
-"").slice(0,20)).filter(Boolean).slice(0,6)}function addIncome(event){submitMovement(event,"income","inc")}function addExpense(event){submitMovement(event,"expe\
-nse","exp")}function submitMovement(event,type,prefix){event.preventDefault();const field=name=>document.getElementById(prefix+name);const desc=field("Desc").value.
-trim(),amount=r2(parseFloat(field("Amount").value));if(!Number.isFinite(amount)||amount<=0)return showToast("Informe um valor maior que zero.","error");const date=field(
-"Date").value;if(!desc||!date)return showToast("Informe descrição e data.","error");const record={id:uid(),type,desc,amount,date,category:field("Category").value};
-if(type==="expense")record.method=field("Method").value;const account=field("Account")?.value;if(account)record.account=account;const tags=parseTags(field("Tags")?.
-value);if(tags.length)record.tags=tags;appState.transactions.push(record);saveData();document.getElementById(type+"Form").reset();setTodayDates();if(account)field(
-"Account").value=account;updateDashboard();showToast(type==="income"?"Entrada registrada com sucesso!":"Gasto registrado com sucesso!")}function syncImportedRefund(credit,received){
-if(!credit.reimbFor)return;const expense=appState.transactions.find(t=>t.id===credit.reimbFor);if(!expense?.reimbAmt||expense.reimbAmt!==credit.amount)return;if(received&&
-!expense.reimbDone){expense.reimbDone=true;expense.reimbCredit=credit.id}else if(!received&&expense.reimbCredit===credit.id){expense.reimbDone=false;delete expense.
-reimbCredit}}function deleteTransaction(id){const t=appState.transactions.find(x=>x.id===id);if(!t)return;appState.transactions=appState.transactions.filter(x=>x.
-id!==id);syncImportedRefund(t,false);window._undo=t;saveData();updateDashboard();showToast('Registro removido. <button onclick="undoDelete()" class="underline f\
-ont-bold ml-2">Desfazer</button>',"error")}const CAT_META={expense:{alimentacao:["solid","utensils","#FF9F0A"],mercado:["solid","basket-shopping","#FF9F0A"],transporte:[
-"solid","car-side","#0A84FF"],combustivel:["solid","gas-pump","#0A84FF"],lazer:["solid","gamepad","#FF375F"],viagem:["solid","plane","#FF375F"],compras:["solid",
-"bag-shopping","#BF5AF2"],"compras online":["solid","cart-shopping","#FF6B9D"],vestuario:["solid","shirt","#BF5AF2"],assinaturas:["solid","tv","#64D2FF"],estudos:[
-"solid","graduation-cap","#30D158"],saude:["solid","heart-pulse","#40C8E0"],familia:["solid","people-roof","#FF9F0A"],contas:["solid","file-invoice-dollar","#FF\
-453A"],moradia:["solid","house","#30D158"],pets:["solid","paw","#FF9500"],beleza:["solid","scissors","#FF375F"],academia:["solid","dumbbell","#30D158"],cartao:[
-"solid","credit-card","#8793ab"],impostos:["solid","landmark","#FF453A"],outros:["solid","ellipsis","#828ea6"]},income:{youtube:["brands","youtube","#FF453A"],salario:[
-"solid","money-bill-wave","#30D158"],"servicos extras":["solid","briefcase","#0ea5e9"],freelance:["solid","laptop-code","#0ea5e9"],presentes:["solid","gift","#F\
-F375F"],reembolsos:["solid","rotate-left","#BF5AF2"],investimentos:["solid","chart-line","#30D158"],rendimentos:["solid","coins","#FFD60A"],vendas:["solid","tag\
-s","#FF9F0A"],outros:["solid","wallet","#30D158"]}};function _catKey(c){return String(c||"Outros").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,
-"")}function catMeta(category,type){const t=type==="income"?"income":"expense";const k=_catKey(category);return CAT_META[t][k]||(t==="income"?["solid","wallet",
-"#30D158"]:["solid","tag","#8793ab"])}function catColor(category,type){return window.ffCatColor?.(category)||catMeta(category,type)[2]}function categoryIconHTML(category,type,size){
-const[pre,ic]=catMeta(category,type);const col=catColor(category,type);const sz=size||32;return`<span class="cat-ico" style="width:${sz}px;height:${sz}px;--cate\
-gory:${col}"><i class="fa-${pre} fa-${ic}"></i></span>`}function categoryChipHTML(category,type){const[pre,ic]=catMeta(category,type);const col=catColor(category,
-type);return`<span class="cat-chip" style="--category:${col}"><i class="fa-${pre} fa-${ic}"></i><span>${esc(category||"-")}</span></span>`}function renderIncomesTable(){
-const tbody=document.getElementById("incomeTableBody");if(!tbody)return;tbody.innerHTML="";const incomes=getFilteredTransactions().filter(t=>t.type==="income").
-sort((a,b)=>new Date(b.date)-new Date(a.date));movementSummary("vsI",incomes);document.getElementById("incomeCountBadge").textContent=`${incomes.length} ${incomes.
-length===1?"Registro":"Registros"}`;if(incomes.length===0){tbody.innerHTML=`<tr><td colspan="5" class="py-6 text-center text-gray-500">Nenhuma entrada neste per\
-íodo.</td></tr>`;return}incomes.forEach(t=>{const tr=document.createElement("tr");tr.className="hover:bg-dark-hover transition";tr.innerHTML=`
-<td class="p-3">
-<div class="flex items-center space-x-2">
-${categoryIconHTML(t.category,"income")}
-<span class="font-medium text-gray-300">${esc(t.category)}</span>
-</div>
-</td>
-<td class="p-3 font-semibold text-white">${esc(t.desc)}${tagsHTML(t)}</td>
-<td class="p-3 text-gray-400">${formatDate(t.date)}</td>
-<td class="p-3 text-right font-bold text-emerald-400">+ ${formatCurr(t.amount)}</td>
-<td class="p-3 text-center">
-<button aria-label="Editar" onclick="editTransaction('${t.id}')" class="text-gray-500 hover:text-gold-500 p-1 transition"><i class="fa-solid fa-pen"></i></butto\
-n><button aria-label="Excluir" onclick="deleteTransaction('${t.id}')" class="text-gray-500 hover:text-rose-400 p-1 transition"><i class="fa-solid fa-trash"></i>\
-</button>
-</td>
-`;tbody.appendChild(tr)})}function renderExpensesTable(){const tbody=document.getElementById("expenseTableBody");if(!tbody)return;tbody.innerHTML="";const expenses=getFilteredTransactions().
-filter(t=>t.type==="expense").sort((a,b)=>new Date(b.date)-new Date(a.date));movementSummary("vsE",expenses);document.getElementById("expenseCountBadge").textContent=
-`${expenses.length} ${expenses.length===1?"Registro":"Registros"}`;if(expenses.length===0){tbody.innerHTML=`<tr><td colspan="5" class="py-6 text-center text-gra\
-y-500">Nenhum gasto neste período.</td></tr>`;return}expenses.forEach(t=>{const tr=document.createElement("tr");tr.className="hover:bg-dark-hover transition";tr.
-innerHTML=`
-<td class="p-3">
-<div class="flex items-center space-x-2">
-${categoryIconHTML(t.category,"expense")}
-<span class="font-medium text-gray-300">${esc(t.category)}</span>
-</div>
-</td>
-<td class="p-3 font-semibold text-white">${esc(t.desc)} <span class="text-[10px] text-gray-500 font-normal">(${esc(t.method||"Geral")})</span>${tagsHTML(t)}</td\
->
-<td class="p-3 text-gray-400">${formatDate(t.date)}</td>
-<td class="p-3 text-right font-bold text-rose-400">- ${formatCurr(t.amount)}</td>
-<td class="p-3 text-center">
-<button aria-label="Editar" onclick="editTransaction('${t.id}')" class="text-gray-500 hover:text-gold-500 p-1 transition"><i class="fa-solid fa-pen"></i></butto\
-n><button aria-label="Excluir" onclick="deleteTransaction('${t.id}')" class="text-gray-500 hover:text-rose-400 p-1 transition"><i class="fa-solid fa-trash"></i>\
-</button>
-</td>
-`;tbody.appendChild(tr)})};function periodFilter(){const month=document.getElementById("filterMonth").value;const year=document.getElementById("filterYear").value;
+()=>toast.classList.add("hidden"),6e3)};function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
+function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}function localToday(){const d=new Date;return`${d.
+getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};function parseTags(value){return String(value||"").split(",").
+map(tag=>tag.replace(/[<>"'&\\]/g,"").trim().replace(/^#/,"").slice(0,20)).filter(Boolean).slice(0,6)}function addIncome(event){submitMovement(event,"income","i\
+nc")}function addExpense(event){submitMovement(event,"expense","exp")}function submitMovement(event,type,prefix){event.preventDefault();const field=name=>document.
+getElementById(prefix+name);const desc=field("Desc").value.trim(),amount=r2(parseFloat(field("Amount").value));if(!Number.isFinite(amount)||amount<=0)return showToast(
+"Informe um valor maior que zero.","error");const date=field("Date").value;if(!desc||!date)return showToast("Informe descrição e data.","error");const record={
+id:uid(),type,desc,amount,date,category:field("Category").value};if(type==="expense")record.method=field("Method").value;const account=field("Account")?.value;if(account)
+record.account=account;const tags=parseTags(field("Tags")?.value);if(tags.length)record.tags=tags;appState.transactions.push(record);saveData();document.getElementById(
+type+"Form").reset();setTodayDates();if(account)field("Account").value=account;updateDashboard();showToast(type==="income"?"Entrada registrada com sucesso!":"Ga\
+sto registrado com sucesso!")}function syncImportedRefund(credit,received){if(!credit.reimbFor)return;const expense=appState.transactions.find(t=>t.id===credit.
+reimbFor);if(!expense?.reimbAmt||expense.reimbAmt!==credit.amount)return;if(received&&!expense.reimbDone){expense.reimbDone=true;expense.reimbCredit=credit.id}else if(!received&&
+expense.reimbCredit===credit.id){expense.reimbDone=false;delete expense.reimbCredit}}function deleteTransaction(id){const t=appState.transactions.find(x=>x.id===
+id);if(!t)return;appState.transactions=appState.transactions.filter(x=>x.id!==id);syncImportedRefund(t,false);window._undo=t;saveData();updateDashboard();showToast(
+'Registro removido. <button onclick="undoDelete()" class="underline font-bold ml-2">Desfazer</button>',"error")};const CAT_META={expense:{alimentacao:["solid","\
+utensils","#FF9F0A"],mercado:["solid","basket-shopping","#FF9F0A"],transporte:["solid","car-side","#0A84FF"],combustivel:["solid","gas-pump","#0A84FF"],lazer:["\
+solid","gamepad","#FF375F"],viagem:["solid","plane","#FF375F"],compras:["solid","bag-shopping","#BF5AF2"],"compras online":["solid","cart-shopping","#FF6B9D"],vestuario:[
+"solid","shirt","#BF5AF2"],assinaturas:["solid","tv","#64D2FF"],estudos:["solid","graduation-cap","#30D158"],saude:["solid","heart-pulse","#40C8E0"],familia:["s\
+olid","people-roof","#FF9F0A"],contas:["solid","file-invoice-dollar","#FF453A"],moradia:["solid","house","#30D158"],pets:["solid","paw","#FF9500"],beleza:["soli\
+d","scissors","#FF375F"],academia:["solid","dumbbell","#30D158"],cartao:["solid","credit-card","#8793ab"],impostos:["solid","landmark","#FF453A"],outros:["solid",
+"ellipsis","#828ea6"]},income:{youtube:["brands","youtube","#FF453A"],salario:["solid","money-bill-wave","#30D158"],"servicos extras":["solid","briefcase","#0ea\
+5e9"],freelance:["solid","laptop-code","#0ea5e9"],presentes:["solid","gift","#FF375F"],reembolsos:["solid","rotate-left","#BF5AF2"],investimentos:["solid","char\
+t-line","#30D158"],rendimentos:["solid","coins","#FFD60A"],vendas:["solid","tags","#FF9F0A"],outros:["solid","wallet","#30D158"]}};function _catKey(c){return String(
+c||"Outros").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}function catMeta(category,type){const t=type==="income"?"income":"expense";const k=_catKey(
+category);return CAT_META[t][k]||(t==="income"?["solid","wallet","#30D158"]:["solid","tag","#8793ab"])}function catColor(category,type){return window.ffCatColor?.(
+category)||catMeta(category,type)[2]}function categoryIconHTML(category,type,size){const[pre,ic]=catMeta(category,type);const col=catColor(category,type);const sz=size||
+32;return`<span class="cat-ico" style="width:${sz}px;height:${sz}px;--category:${col}"><i class="fa-${pre} fa-${ic}"></i></span>`}function categoryChipHTML(category,type){
+const[pre,ic]=catMeta(category,type);const col=catColor(category,type);return`<span class="cat-chip" style="--category:${col}"><i class="fa-${pre} fa-${ic}"></i\
+><span>${esc(category||"-")}</span></span>`};const transactionActions=`
+  <button type="button" aria-label="Editar" data-tx-action="edit" class="text-gray-500 hover:text-gold-500 p-1 transition"><i class="fa-solid fa-pen"></i></butt\
+on>
+  <button type="button" aria-label="Excluir" data-tx-action="delete" class="text-gray-500 hover:text-rose-400 p-1 transition"><i class="fa-solid fa-trash"></i><\
+/button>`;function newestMovementFirst(a,b){if(!a.date||!b.date||a.date===b.date)return 0;return a.date>b.date?-1:1}function onTransactionAction(event){const button=event.
+target.closest("button[data-tx-action]");const row=button?.closest("tr[data-tx-id]");if(!row||row.parentElement!==event.currentTarget)return;if(button.dataset.txAction===
+"edit")editTransaction(row.dataset.txId);if(button.dataset.txAction==="delete")deleteTransaction(row.dataset.txId)}const renderedCells=new WeakMap;function renderTransactionRows(tbody,items,cells){
+tbody.addEventListener("click",onTransactionAction);const rows=Array.from(tbody.rows);const batch=document.createDocumentFragment();for(let index=0;index<items.
+length;index++){const item=items[index];const html=cells(item);const id=item.type==="piggy"?void 0:String(item.id);const old=rows[index];if(old&&old.dataset.txId===
+id&&renderedCells.get(old)===html)continue;const row=document.createElement("tr");row.className="hover:bg-dark-hover transition";if(id!==void 0)row.dataset.txId=
+id;row.innerHTML=html;renderedCells.set(row,html);if(old)old.replaceWith(row);else batch.append(row)}for(let i=items.length;i<rows.length;i++)rows[i].remove();if(batch.
+childElementCount)tbody.append(batch)}function movementCells(t){const income=t.type==="income";const method=income?"":` <span class="text-[10px] text-gray-500 f\
+ont-normal">(${esc(t.method||"Geral")})</span>`;return`
+    <td class="p-3"><div class="flex items-center space-x-2">
+      ${categoryIconHTML(t.category,t.type)}
+      <span class="font-medium text-gray-300">${esc(t.category)}</span>
+    </div></td>
+    <td class="p-3 font-semibold text-white">${esc(t.desc)}${method}${tagsHTML(t)}</td>
+    <td class="p-3 text-gray-400">${formatDate(t.date)}</td>
+    <td class="p-3 text-right font-bold ${income?"text-emerald-400":"text-rose-400"}">${income?"+":"-"} ${formatCurr(t.amount)}</td>
+    <td class="p-3 text-center">${transactionActions}</td>`}function renderMovementTable(type){const tbody=document.getElementById(type+"TableBody");if(!tbody)return;
+const income=type==="income";const inPeriod=periodFilter();const rows=appState.transactions.filter(t=>t.type===type&&inPeriod(t)).sort(newestMovementFirst);movementSummary(
+income?"vsI":"vsE",rows);document.getElementById(type+"CountBadge").textContent=`${rows.length} ${rows.length===1?"Registro":"Registros"}`;if(!rows.length){const message=income?
+"Nenhuma entrada":"Nenhum gasto";tbody.innerHTML=`<tr><td colspan="5" class="py-6 text-center text-gray-500">${message} neste período.</td></tr>`;return}renderTransactionRows(
+tbody,rows,movementCells)};function periodFilter(){const month=document.getElementById("filterMonth").value;const year=document.getElementById("filterYear").value;
 const prefix=month==="all"?year+"-":year+"-"+String(Number(month)+1).padStart(2,"0")+"-";return({date})=>{if(!date)return true;if(typeof date==="string"&&/^\d{4}-\d{2}-\d{2}$/.
 test(date))return date.startsWith(prefix);const legacy=new Date(date+"T00:00:00");return String(legacy.getFullYear())===year&&(month==="all"||String(legacy.getMonth())===
-month)}}function getFilteredTransactions(){return appState.transactions.filter(periodFilter())}function movementSummary(prefix,rows){let total=0,maximum=0;for(const row of rows){
-const amount=Number(row.amount)||0;total+=amount;maximum=Math.max(maximum,amount)}const value=document.getElementById(prefix+"T");value.textContent=formatCurr(total);
-value.closest(".vs-strip").classList.toggle("vs-single",rows.length<2);document.getElementById(prefix+"A").textContent=formatCurr(rows.length?total/rows.length:
-0);document.getElementById(prefix+"M").textContent=formatCurr(maximum)}function savingsOverview(goals){const totalPiggy=goals.reduce((sum,p)=>sum+(Number(p.amount)||
-0),0);const withTarget=goals.filter(p=>Number(p.target)>0);const target=withTarget.reduce((sum,p)=>sum+Number(p.target),0);const funded=withTarget.reduce((sum,p)=>sum+
-Math.min(Number(p.amount)||0,Number(p.target)),0);const progress=target>0?funded/target*100:0;return{totalPiggy,target,funded,progress,goalsPct:Math.round(progress)}}
-function renderMovementTab(tab){if(tab==="incomes")renderIncomesTable();else if(tab==="expenses")renderExpensesTable();else if(tab==="history")renderHistoryTable()}
-function updateDashboard(){const active=document.querySelector("main > .tab-content:not(.hidden)");if(active)renderMovementTab(active.id.slice(4))};function openPiggyModal(id=null){
-document.getElementById("piggyForm").reset();resetPiggyPhoto(id);document.getElementById("piggyId").value=id||"";document.getElementById("piggyModalTitle").textContent=
-id?"Editar Cofrinho / Meta":"Novo Cofrinho / Meta";const initialLabel=document.getElementById("piggyInitialLabel");if(initialLabel)initialLabel.textContent=id?"\
-Saldo Atual (R$)":"Saldo Inicial (R$)";if(id){const p=appState.piggybanks.find(x=>x.id===id);if(p){document.getElementById("piggyName").value=p.name;document.getElementById(
-"piggyInitial").value=p.amount;document.getElementById("piggyTarget").value=p.target||"";document.getElementById("piggyDeadline").value=p.deadline||"";document.
-getElementById("piggyDesc").value=p.desc||"";document.getElementById("piggyIcon").value=p.icon}}document.getElementById("piggyModal").classList.remove("hidden")}
-function closePiggyModal(){document.getElementById("piggyModal").classList.add("hidden")}function savePiggybank(e){e.preventDefault();if(piggyPhotoBusy)return;const id=document.
-getElementById("piggyId").value;const name=document.getElementById("piggyName").value;const initial=parseFloat(document.getElementById("piggyInitial").value)||0;
-const target=parseFloat(document.getElementById("piggyTarget").value)||0;const deadline=document.getElementById("piggyDeadline").value;const desc=document.getElementById(
-"piggyDesc").value.trim();const icon=document.getElementById("piggyIcon").value;if(id){const p=appState.piggybanks.find(x=>x.id===id);if(p){const previousAmount=Number(
-p.amount)||0;const delta=initial-previousAmount;p.name=name;p.amount=initial;p.target=target;p.deadline=deadline;p.desc=desc;p.icon=icon;p.coverImage=piggyPhotoDraft;
-if(Math.abs(delta)>.009){appState.piggyLogs=appState.piggyLogs||[];appState.piggyLogs.push({id:"pl_"+uid(),piggyId:id,type:delta>0?"deposit":"withdraw",amount:Math.
-abs(delta),desc:"Ajuste de saldo do cofrinho",date:localToday()})}}}else{const newId="p_"+uid();appState.piggybanks.push({id:newId,name,amount:initial,target,deadline,
+month)}}function movementSummary(prefix,rows){let total=0,maximum=0;for(const row of rows){const amount=Number(row.amount)||0;total+=amount;maximum=Math.max(maximum,
+amount)}const value=document.getElementById(prefix+"T");value.textContent=formatCurr(total);value.closest(".vs-strip").classList.toggle("vs-single",rows.length<
+2);document.getElementById(prefix+"A").textContent=formatCurr(rows.length?total/rows.length:0);document.getElementById(prefix+"M").textContent=formatCurr(maximum)}
+function savingsOverview(goals){const totalPiggy=goals.reduce((sum,p)=>sum+(Number(p.amount)||0),0);const withTarget=goals.filter(p=>Number(p.target)>0);const target=withTarget.
+reduce((sum,p)=>sum+Number(p.target),0);const funded=withTarget.reduce((sum,p)=>sum+Math.min(Number(p.amount)||0,Number(p.target)),0);const progress=target>0?funded/
+target*100:0;return{totalPiggy,target,funded,progress,goalsPct:Math.round(progress)}}function renderMovementTab(tab){if(tab==="incomes")renderMovementTable("inc\
+ome");else if(tab==="expenses")renderMovementTable("expense");else if(tab==="history")renderHistoryTable()}function updateDashboard(){const active=document.querySelector(
+"main > .tab-content:not(.hidden)");if(active)renderMovementTab(active.id.slice(4))};function openPiggyModal(id=null){document.getElementById("piggyForm").reset();
+resetPiggyPhoto(id);document.getElementById("piggyId").value=id||"";document.getElementById("piggyModalTitle").textContent=id?"Editar Cofrinho / Meta":"Novo Cof\
+rinho / Meta";const initialLabel=document.getElementById("piggyInitialLabel");if(initialLabel)initialLabel.textContent=id?"Saldo Atual (R$)":"Saldo Inicial (R$)";
+if(id){const p=appState.piggybanks.find(x=>x.id===id);if(p){document.getElementById("piggyName").value=p.name;document.getElementById("piggyInitial").value=p.amount;
+document.getElementById("piggyTarget").value=p.target||"";document.getElementById("piggyDeadline").value=p.deadline||"";document.getElementById("piggyDesc").value=
+p.desc||"";document.getElementById("piggyIcon").value=p.icon}}document.getElementById("piggyModal").classList.remove("hidden")}function closePiggyModal(){document.
+getElementById("piggyModal").classList.add("hidden")}function savePiggybank(e){e.preventDefault();if(piggyPhotoBusy)return;const id=document.getElementById("pig\
+gyId").value;const name=document.getElementById("piggyName").value;const initial=parseFloat(document.getElementById("piggyInitial").value)||0;const target=parseFloat(
+document.getElementById("piggyTarget").value)||0;const deadline=document.getElementById("piggyDeadline").value;const desc=document.getElementById("piggyDesc").value.
+trim();const icon=document.getElementById("piggyIcon").value;if(id){const p=appState.piggybanks.find(x=>x.id===id);if(p){const previousAmount=Number(p.amount)||
+0;const delta=initial-previousAmount;p.name=name;p.amount=initial;p.target=target;p.deadline=deadline;p.desc=desc;p.icon=icon;p.coverImage=piggyPhotoDraft;if(Math.
+abs(delta)>.009){appState.piggyLogs=appState.piggyLogs||[];appState.piggyLogs.push({id:"pl_"+uid(),piggyId:id,type:delta>0?"deposit":"withdraw",amount:Math.abs(
+delta),desc:"Ajuste de saldo do cofrinho",date:localToday()})}}}else{const newId="p_"+uid();appState.piggybanks.push({id:newId,name,amount:initial,target,deadline,
 desc,icon,coverImage:piggyPhotoDraft});appState.piggyLogs=appState.piggyLogs||[];appState.piggyLogs.push({id:"pl_"+uid(),piggyId:newId,type:"deposit",amount:initial,
 desc:"Aporte Inicial",date:localToday()})}saveData();closePiggyModal();updateDashboard();showToast("Cofrinho salvo com sucesso!")}function editPiggy(id){openPiggyModal(
 id)}async function deletePiggy(id){if(await ffAsk("Deseja excluir este cofrinho? O valor guardado nele será apagado e NÃO volta para o saldo.")){appState.piggybanks=
@@ -166,7 +154,7 @@ ${isPlus?"+":"-"} ${formatCurr(l.amount)}
 const select=document.getElementById(id);if(!select)return"all";const selected=requested??select.value;const options=[...new Set(values.filter(Boolean))].sort();
 if(select.length!==options.length+1||options.some((v,i)=>select.options[i+1].value!==v)){select.replaceChildren(new Option(label,"all"),...options.map(value=>new Option(
 id==="histTagFilter"?"#"+value:value,value)))}select.value=options.includes(selected)?selected:"all";return select.value}function renderHistoryTable(){const tbody=document.
-getElementById("historyTableBody");if(!tbody)return;tbody.innerHTML="";const search=normalizeSearchText(document.getElementById("histSearch").value).trim();const filterType=document.
+getElementById("historyTableBody");if(!tbody)return;const search=normalizeSearchText(document.getElementById("histSearch").value).trim();const filterType=document.
 getElementById("histTypeFilter").value;const catF=historyFilter("histCatFilter","Categorias",appState.transactions.map(t=>t.category));const tag=historyFilter("\
 histTagFilter","Etiquetas",appState.transactions.flatMap(t=>t.tags||[]),pendingHistoryTag);pendingHistoryTag=null;const inPeriod=periodFilter();let income=0,expense=0,
 count=0;let items=[];appState.transactions.forEach(t=>{if(!inPeriod(t))return;count++;if(t.type==="income")income+=Number(t.amount)||0;if(t.type==="expense")expense+=
@@ -176,50 +164,45 @@ l"&&tag==="all"&&(filterType==="all"||filterType==="piggy")){const names=new Map
 l))return;items.push({id:l.id,source:"piggy",type:"piggy",desc:`${l.desc} [${names.get(l.piggyId)??"Cofrinho"}]`,category:`Cofrinho (${piggyTypeLabel(l.type)})`,
 date:l.date,amount:l.amount})})}document.getElementById("vsHT").textContent=formatCurr(income-expense);document.getElementById("vsHI").textContent=formatCurr(income);
 document.getElementById("vsHE").textContent=formatCurr(expense);document.getElementById("vsHN").textContent=count+(count===1?" movimentação":" movimentações");
-items=items.filter(i=>{return!search||normalizeSearchText(i.desc).includes(search)||normalizeSearchText(i.category).includes(search)});items.sort((a,b)=>new Date(
-b.date)-new Date(a.date));if(items.length===0){tbody.innerHTML=`<tr><td colspan="6" class="p-4 text-center text-gray-500">Nenhum registro neste período.</td></t\
-r>`;return}items.forEach(i=>{const tr=document.createElement("tr");tr.className="hover:bg-dark-hover transition";let badge="";let amountClass="";let prefix="";if(i.
-type==="income"){badge=`<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 \
-border border-emerald-500/20"><i class="fa-solid fa-arrow-down text-[9px]"></i><span>Entrada</span></span>`;amountClass="text-emerald-400";prefix="+ "}else if(i.
-type==="expense"){badge=`<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 borde\
-r border-rose-500/20"><i class="fa-solid fa-arrow-up text-[9px]"></i><span>Gasto</span></span>`;amountClass="text-rose-400";prefix="- "}else{badge=`<span class=\
-"inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20"><i class="fa-so\
-lid fa-piggy-bank text-[9px]"></i><span>Cofrinho</span></span>`;amountClass="text-blue-400";prefix="• "}tr.innerHTML=`
+if(search)items=items.filter(i=>{return!search||normalizeSearchText(i.desc).includes(search)||normalizeSearchText(i.category).includes(search)});items.sort(newestMovementFirst);
+if(items.length===0){tbody.innerHTML=`<tr><td colspan="6" class="p-4 text-center text-gray-500">Nenhum registro neste período.</td></tr>`;return}renderTransactionRows(
+tbody,items,historyCells)}function historyCells(i){let badge="";let amountClass="";let prefix="";if(i.type==="income"){badge=`<span class="inline-flex items-cen\
+ter space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><i class="fa-solid fa-arrow-\
+down text-[9px]"></i><span>Entrada</span></span>`;amountClass="text-emerald-400";prefix="+ "}else if(i.type==="expense"){badge=`<span class="inline-flex items-c\
+enter space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20"><i class="fa-solid fa-arrow-up text\
+-[9px]"></i><span>Gasto</span></span>`;amountClass="text-rose-400";prefix="- "}else{badge=`<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded\
+-full text-[10px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20"><i class="fa-solid fa-piggy-bank text-[9px]"></i><span>Cofrinho</span></\
+span>`;amountClass="text-blue-400";prefix="• "}return`
 <td class="p-3">${badge}</td>
 <td class="p-3 font-medium text-white">${esc(i.desc)}${i.transaction?tagsHTML(i.transaction):""}</td>
 <td class="p-3 text-gray-400">${i.type==="income"||i.type==="expense"?categoryChipHTML(i.category,i.type):esc(i.category)}</td>
 <td class="p-3 text-gray-400">${formatDate(i.date)}</td>
 <td class="p-3 text-right font-semibold ${amountClass}">${prefix}${formatCurr(i.amount)}</td>
 <td class="p-3 text-center">
-${i.source==="tx"?`<button aria-label="Editar" onclick="editTransaction('${i.id}')" class="text-gray-500 hover:text-gold-500 p-1 transition"><i class="fa-solid \
-fa-pen"></i></button><button aria-label="Excluir" onclick="deleteTransaction('${i.id}')" class="text-gray-500 hover:text-rose-400 p-1"><i class="fa-solid fa-tra\
-sh"></i></button>`:'<span class="text-gray-600">-</span>'}
-</td>
-`;tbody.appendChild(tr)})}function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}function uid(){
-return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}function localToday(){const d=new Date;return`${d.getFullYear()}\
--${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};function sanitizeState(src){const id=v=>String(v??uid()).replace(/[^\w-]/g,"\
-_");const pid=v=>/^pg:[\w-]+$/.test(String(v))?String(v):id(v);const num=v=>{const n=Number(v);return isFinite(n)?n:NaN};function validDate(value){if(typeof value!==
-"string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00Z");return Number.isFinite(+d)&&d.toISOString().slice(0,10)===value}const transactions=(src.
-transactions||[]).filter(t=>t&&["income","expense"].includes(t.type)&&num(t.amount)>0&&validDate(t.date)).map(t=>({...t,id:id(t.id),desc:String(t.desc||t.description||
-"Sem descrição"),amount:num(t.amount),category:String(t.category||"Outros")}));const piggybanks=(src.piggybanks||[]).filter(p=>p&&p.name).map(p=>({...p,id:id(
-p.id),name:String(p.name),amount:num(p.amount)||0,target:num(p.target)||0,icon:/^fa-[\w-]+$/.test(p.icon||"")?p.icon:"fa-piggy-bank"}));const ids=new Set(piggybanks.
-map(p=>p.id));const piggyLogs=(src.piggyLogs||[]).filter(l=>l&&ids.has(id(l.piggyId))&&num(l.amount)>=0).map(l=>({...l,id:id(l.id),piggyId:id(l.piggyId),amount:num(
-l.amount)}));const accounts=(Array.isArray(src.accounts)?src.accounts:[]).filter(a=>a&&a.name).map(a=>({id:id(a.id),name:String(a.name),initial:num(a.initial)||
-0,color:/^#[0-9a-f]{6}$/i.test(a.color||"")?a.color:"#0A84FF",logo:typeof a.logo==="string"&&/^data:image\/(png|jpeg|webp);base64,/.test(a.logo)&&a.logo.length<
-8e4?a.logo:void 0}));const transfers=(Array.isArray(src.transfers)?src.transfers:[]).filter(f=>f&&num(f.amount)>0).map(f=>({...f,id:id(f.id),from:pid(f.from),to:pid(
-f.to),amount:num(f.amount),date:String(f.date||localToday())}));const templates=(Array.isArray(src.templates)?src.templates:[]).filter(t=>t&&t.label&&num(t.amount)>
-0).map(t=>({...t,amount:num(t.amount),label:String(t.label)}));const st=src.settings&&typeof src.settings==="object"?src.settings:{};const pick=(v,list,d)=>list.
-includes(Number(v))?Number(v):d;const settings={name:String(st.name||"").slice(0,40),hideVals:!!st.hideVals,lockMin:pick(st.lockMin,[0,1,5,15,30],5),backupDays:pick(
-st.backupDays,[0,7,14,30],7),evolStart:pick(st.evolStart,[0,1,2,3,4,5,6,7,8,9,10,11],8),fontPct:pick(st.fontPct,[90,100,110,125],100),theme:["light","dark","sys\
-tem"].includes(st.theme)?st.theme:"dark",accent:["blue","green","purple","pink","orange","mint","neon","mono","graphite","laranja"].includes(st.accent)?st.accent:
-"blue",lang:["pt","en","es"].includes(st.lang)?st.lang:"pt",currency:["BRL","USD","EUR","GBP"].includes(st.currency)?st.currency:"BRL",dateFmt:["dmy","mdy","ymd"].
-includes(st.dateFmt)?st.dateFmt:"dmy",compact:!!st.compact,noAnim:!!st.noAnim,startTab:["dashboard","incomes","expenses","piggybanks","history","accounts","anal\
-ysis"].includes(st.startTab)?st.startTab:"dashboard",startPeriod:st.startPeriod==="all"?"all":"month"};return{transactions,piggybanks,piggyLogs,accounts,transfers,
-templates,settings,skipped:(src.transactions||[]).length-transactions.length}};function closeTxEdit(){const m=document.getElementById("txEditModal");if(m)m.remove()}
-function editTransaction(id){const t=appState.transactions.find(x=>x.id===id);if(!t)return;closeTxEdit();const m=document.createElement("div");m.id="txEditModal";
-m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-bl\
-ur-sm";const c="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold-500";m.innerHTML=`<form\
- class="bg-dark-card border border-dark-border rounded-2xl p-6 w-full max-w-md space-y-3">
+${i.source==="tx"?transactionActions:'<span class="text-gray-600">-</span>'}
+</td>`};function sanitizeState(src){const id=v=>String(v??uid()).replace(/[^\w-]/g,"_");const pid=v=>/^pg:[\w-]+$/.test(String(v))?String(v):id(v);const num=v=>{
+const n=Number(v);return isFinite(n)?n:NaN};function validDate(value){if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(
+value+"T00:00:00Z");return Number.isFinite(+d)&&d.toISOString().slice(0,10)===value}const transactions=(src.transactions||[]).filter(t=>t&&["income","expense"].
+includes(t.type)&&num(t.amount)>0&&validDate(t.date)).map(t=>({...t,id:id(t.id),desc:String(t.desc||t.description||"Sem descrição"),amount:num(t.amount),category:String(
+t.category||"Outros")}));const piggybanks=(src.piggybanks||[]).filter(p=>p&&p.name).map(p=>({...p,id:id(p.id),name:String(p.name),amount:num(p.amount)||0,target:num(
+p.target)||0,icon:/^fa-[\w-]+$/.test(p.icon||"")?p.icon:"fa-piggy-bank"}));const ids=new Set(piggybanks.map(p=>p.id));const piggyLogs=(src.piggyLogs||[]).filter(
+l=>l&&ids.has(id(l.piggyId))&&num(l.amount)>=0).map(l=>({...l,id:id(l.id),piggyId:id(l.piggyId),amount:num(l.amount)}));const accounts=(Array.isArray(src.accounts)?
+src.accounts:[]).filter(a=>a&&a.name).map(a=>({id:id(a.id),name:String(a.name),initial:num(a.initial)||0,color:/^#[0-9a-f]{6}$/i.test(a.color||"")?a.color:"#0A8\
+4FF",logo:typeof a.logo==="string"&&/^data:image\/(png|jpeg|webp);base64,/.test(a.logo)&&a.logo.length<8e4?a.logo:void 0}));const transfers=(Array.isArray(src.transfers)?
+src.transfers:[]).filter(f=>f&&num(f.amount)>0).map(f=>({...f,id:id(f.id),from:pid(f.from),to:pid(f.to),amount:num(f.amount),date:String(f.date||localToday())}));
+const templates=(Array.isArray(src.templates)?src.templates:[]).filter(t=>t&&t.label&&num(t.amount)>0).map(t=>({...t,amount:num(t.amount),label:String(t.label)}));
+const st=src.settings&&typeof src.settings==="object"?src.settings:{};const pick=(v,list,d)=>list.includes(Number(v))?Number(v):d;const settings={name:String(st.
+name||"").slice(0,40),hideVals:!!st.hideVals,lockMin:pick(st.lockMin,[0,1,5,15,30],5),backupDays:pick(st.backupDays,[0,7,14,30],7),evolStart:pick(st.evolStart,[
+0,1,2,3,4,5,6,7,8,9,10,11],8),fontPct:pick(st.fontPct,[90,100,110,125],100),theme:["light","dark","system"].includes(st.theme)?st.theme:"dark",accent:["blue","g\
+reen","purple","pink","orange","mint","neon","mono","graphite","laranja"].includes(st.accent)?st.accent:"blue",lang:["pt","en","es"].includes(st.lang)?st.lang:"\
+pt",currency:["BRL","USD","EUR","GBP"].includes(st.currency)?st.currency:"BRL",dateFmt:["dmy","mdy","ymd"].includes(st.dateFmt)?st.dateFmt:"dmy",compact:!!st.compact,
+noAnim:!!st.noAnim,startTab:["dashboard","incomes","expenses","piggybanks","history","accounts","analysis"].includes(st.startTab)?st.startTab:"dashboard",startPeriod:st.
+startPeriod==="all"?"all":"month"};return{transactions,piggybanks,piggyLogs,accounts,transfers,templates,settings,skipped:(src.transactions||[]).length-transactions.
+length}};function closeTxEdit(){const m=document.getElementById("txEditModal");if(m)m.remove()}function editTransaction(id){const t=appState.transactions.find(x=>x.
+id===id);if(!t)return;closeTxEdit();const m=document.createElement("div");m.id="txEditModal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+m.className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm";const c="w-full bg-dark-bg border border-dark-border rounded-\
+xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold-500";m.innerHTML=`<form class="bg-dark-card border border-dark-border rounded-2xl p-6 w-ful\
+l max-w-md space-y-3">
 <h3 class="font-bold text-white">Editar ${t.type==="income"?"entrada":"gasto"}</h3>
 <input id="teDesc" required class="${c}" placeholder="Descrição" value="${esc(t.desc)}">
 <input id="teAmount" type="number" step="0.01" min="0.01" required class="${c}" value="${t.amount}">

@@ -9,9 +9,6 @@ function periodFilter() {
     return String(legacy.getFullYear()) === year && (month === 'all' || String(legacy.getMonth()) === month);
   };
 }
-function getFilteredTransactions() {
-  return appState.transactions.filter(periodFilter());
-}
 function movementSummary(prefix, rows) {
   let total = 0, maximum = 0;
   for (const row of rows) {
@@ -36,8 +33,8 @@ function savingsOverview(goals) {
 }
 // switchTab também chama esta função ao abrir uma tabela que estava oculta.
 function renderMovementTab(tab) {
-  if (tab === 'incomes') renderIncomesTable();
-  else if (tab === 'expenses') renderExpensesTable();
+  if (tab === 'incomes') renderMovementTable('income');
+  else if (tab === 'expenses') renderMovementTable('expense');
   else if (tab === 'history') renderHistoryTable();
 }
 function updateDashboard() {

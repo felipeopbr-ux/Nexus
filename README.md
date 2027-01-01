@@ -24,3 +24,24 @@ Use Node 24 e Chrome instalados. Execute `npm ci` e `npx playwright install webk
 O gráfico anual usa a mesma série nos dois modos. O detalhe mensal filtra a lista em memória. O manifesto e os ícones configuram o atalho. O arquivo `sw.js` apenas retira o cache legado.
 
 Consulte o [registro de auditoria](AUDITORIA.md) para medições, limitações e recuperação.
+
+
+## Guia rápido de manutenção
+
+Para alterar um lançamento, comece em `_src/core`. Os arquivos abaixo separam os dados da apresentação.
+
+| Tarefa | Arquivo |
+| --- | --- |
+| Cadastro, exclusão e vínculo com reembolso | `movements.js` |
+| Edição de uma transação existente | `editor.js` |
+| Período, resumos e atualização da aba visível | `totals.js` |
+| Tabela de entradas e gastos, botões e reaproveitamento de linhas | `transaction-tables.js` |
+| Busca, filtros e registros de cofrinhos | `history.js` |
+| Cores e ícones das categorias | `category-display.js` |
+| Escape de texto, identificador e data local | `helpers.js` |
+
+Os gestos usam `tr[data-tx-id]`. Mantenha linhas de cofrinho e mensagens vazias sem esse atributo. O gesto de deslizar fica em `_src/features/navigation.js`. A duplicação por toque longo fica em `_src/features/insights.js`.
+
+Ao criar um módulo, inclua-o uma vez em `_src/order.json`. Rode `npm run build` e `npm test`. O primeiro gera os arquivos de distribuição. O segundo verifica a lista de módulos, o código e os fluxos de uso.
+
+Use `npm run performance` para medir com dados fictícios no Chrome. Compare execuções no mesmo computador. A medição de Histórico registra o tempo de JavaScript para montar 1.500 linhas e repetir buscas com os mesmos resultados na aba oculta. Ela não inclui pintura da tela ou latência do banco.

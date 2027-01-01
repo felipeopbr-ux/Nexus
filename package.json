@@ -5,6 +5,7 @@
     "atualizar-cliente": "node -e \"require('fs').copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','supabase.js')\"",
     "build": "node version-assets.cjs",
     "check": "node version-assets.cjs --check && node _tests/static.cjs && node quick-amount.test.cjs",
+    "performance": "node _tests/performance.cjs",
     "test": "npm run check && node --test _tests/regression.cjs"
   },
   "dependencies": {

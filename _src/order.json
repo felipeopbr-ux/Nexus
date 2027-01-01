@@ -2,7 +2,10 @@
   "core.js": [
     "_src/features/startup.js",
     "_src/core/finance.js",
+    "_src/core/helpers.js",
     "_src/core/movements.js",
+    "_src/core/category-display.js",
+    "_src/core/transaction-tables.js",
     "_src/core/totals.js",
     "_src/core/savings.js",
     "_src/core/history.js",

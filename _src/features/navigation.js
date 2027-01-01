@@ -421,17 +421,12 @@
   (function () {
     var S = null,
       TH = 88;
-    function rowBtn(tr, what) {
-      return [].slice.call(tr.querySelectorAll('button[onclick]')).filter(function (b) {
-        return (b.getAttribute('onclick') || '').indexOf(what) >= 0;
-      })[0];
-    }
     document.addEventListener(
       'touchstart',
       function (e) {
         var tr =
           e.target.closest &&
-          e.target.closest('#incomeTableBody>tr,#expenseTableBody>tr,#historyTableBody>tr');
+          e.target.closest('tr[data-tx-id]');
         if (!tr || e.touches.length !== 1 || e.target.closest('button,a,input,select')) {
           S = null;
           return;
@@ -465,7 +460,7 @@
       },
       { passive: false }
     );
-    function end() {
+    function end(event) {
       if (!S) return;
       var s = S;
       S = null;
@@ -474,9 +469,9 @@
       tr.classList.remove('sw');
       tr.style.transform = '';
       tr.style.backgroundColor = '';
-      var b =
-        s.dx <= -TH ? rowBtn(tr, 'deleteTransaction') : s.dx >= TH ? rowBtn(tr, 'editTransaction') : null;
-      if (b) b.click();
+      if (event.type === 'touchcancel' || !tr.isConnected) return;
+      const action = s.dx <= -TH ? 'delete' : s.dx >= TH ? 'edit' : null;
+      if (action) tr.querySelector(`button[data-tx-action="${action}"]`)?.click();
     }
     document.addEventListener('touchend', end, { passive: true });
     document.addEventListener('touchcancel', end, { passive: true });
