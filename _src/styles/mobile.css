@@ -46,7 +46,7 @@ label,
     ) {
     min-height: 44px;
   }
-  html:root:root body :is(#monthBar button, #filterYear, #filterMonth, #monthBar + *button) {
+  html:root:root body :is(#monthBar button, #filterYear, #filterMonth) {
     min-height: 44px !important;
     min-width: 44px;
   }

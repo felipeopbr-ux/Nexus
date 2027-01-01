@@ -45,3 +45,19 @@ Os gestos usam `tr[data-tx-id]`. Mantenha linhas de cofrinho e mensagens vazias 
 Ao criar um módulo, inclua-o uma vez em `_src/order.json`. Rode `npm run build` e `npm test`. O primeiro gera os arquivos de distribuição. O segundo verifica a lista de módulos, o código e os fluxos de uso.
 
 Use `npm run performance` para medir com dados fictícios no Chrome. Compare execuções no mesmo computador. A medição de Histórico registra o tempo de JavaScript para montar 1.500 linhas e repetir buscas com os mesmos resultados na aba oculta. Ela não inclui pintura da tela ou latência do banco.
+
+### Patrimônio, gráficos e estilos
+
+Em `_src/order.json`, cada lista interna agrupa arquivos que compartilham um escopo privado. A montagem em `source-files.cjs` é a mesma para os testes estáticos e para o pacote publicado. Adicione funções internas ao grupo correspondente para evitar variáveis globais.
+
+| Área | Onde começar em `_src/features/` |
+| --- | --- |
+| Contas e transferências | `charts/accounts.js`, `charts/transfers.js` |
+| Canvas e gráficos | `charts.js`, `charts/comparison.js`, `charts/donut.js`, `charts/balance-line.js` |
+| Patrimônio e metas | `wealth/net-worth.js`, `wealth/snapshots.js`, `wealth/trend.js` |
+| Formulários e navegação | `wealth/actions.js`, `wealth/controller.js`, `wealth/navigation.js` |
+| Carteira e cotações | `wealth/portfolio.js`, `wealth/portfolio-view.js`, `wealth/price-chart.js`, `wealth/price-series.js` |
+
+Em `_src/styles/`, os arquivos de painéis definem os componentes e os de layout definem a composição das telas. Preserve a ordem da cascata ao mover regras. Edite os arquivos de origem, pois o build compacta `base.css` e `views.css`.
+
+O teste isolado `node --test _tests/series.cjs` usa uma rede simulada. Só cotações públicas ficam no mapa de séries, limitado a seis entradas por instância da página. Cada entrada vale por dois minutos e é descartada na próxima consulta após vencer.

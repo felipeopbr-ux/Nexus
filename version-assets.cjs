@@ -5,7 +5,8 @@ const acorn = require('acorn');
 const postcss = require('postcss');
 const order = require('./_src/order.json');
 const check = process.argv.includes('--check');
-const read = (file) => fs.readFileSync(path.join(__dirname, file), 'utf8').replaceAll('\r\n', '\n');
+const { read, source } = require('./source-files.cjs');
+const { transformSync } = require('esbuild');
 function emit(file, content) {
   if (fs.existsSync(path.join(__dirname, file)) && read(file) === content) return;
   if (check) throw Error(file + ' precisa ser atualizado com npm run build');
@@ -42,19 +43,20 @@ if (!read('supabase.js').includes(read('node_modules/@supabase/supabase-js/dist/
   throw Error('Versão divergente do Supabase');
 for (const [file, parts] of Object.entries(order)) {
   const script = file.endsWith('.js');
-  const out =
-    parts.map((name) => '/* ' + name + ' */\n' + read(name).trim()).join(script ? '\n;\n' : '\n') + '\n';
+  const out = parts.map((entry) => source(entry).trim()).join(script ? '\n;\n' : '\n') + '\n';
   if (script) acorn.parse(out, { ecmaVersion: 'latest' });
   else postcss.parse(out, { from: file });
-  const compact = script
-    ? require('esbuild').transformSync(out, {
-        minifyWhitespace: true,
-        legalComments: 'inline',
-        lineLimit: 160,
-        charset: 'utf8'
-      }).code
-    : out;
-  emit(file, compact);
+  const result = transformSync(out, {
+    loader: script ? 'js' : 'css',
+    minifyWhitespace: true,
+    legalComments: 'inline',
+    lineLimit: script ? 160 : 0,
+    charset: 'utf8',
+    sourcefile: file,
+    logLevel: 'silent'
+  });
+  if (result.warnings.length) throw Error(JSON.stringify(result.warnings));
+  emit(file, result.code);
 }
 let html = read('index.html');
 for (const name of [...Object.keys(order), 'nexus.css', 'nexus.js', 'supabase.js']) {

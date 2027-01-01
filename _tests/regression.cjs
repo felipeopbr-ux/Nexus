@@ -223,6 +223,18 @@ for (const engine of ['chromium', 'webkit'])
     assert.ok(await p.locator('#barChartCanvas').isVisible());
     await p.waitForFunction(() => document.querySelector('#barChartCanvas').height > 150);
     assert.equal(await p.locator('#ffD, #tab-dashboard .nx-comparison').count(), 2);
+    const canvasCheck = await p.evaluate(() => {
+      const canvas = document.getElementById('barChartCanvas');
+      const observer = new MutationObserver(() => {});
+      observer.observe(canvas, { attributeFilter: ['width', 'height'] });
+      renderBarChart();
+      renderBarChart();
+      const resets = observer.takeRecords().length;
+      observer.disconnect();
+      const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+      return { resets, painted: pixels.data.some((v, i) => i % 4 === 3 && v > 0) };
+    });
+    assert.deepEqual(canvasCheck, { resets: 0, painted: true });
     const untouched = await p.evaluate(() => {
       const observer = new MutationObserver(() => {});
       for (const id of ['incomeTableBody', 'expenseTableBody', 'historyTableBody'])

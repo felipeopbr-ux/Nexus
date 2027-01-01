@@ -832,7 +832,8 @@ html:root {
     backdrop-filter: blur(14px);
     border-top: 1px solid rgb(var(--cf-border)) !important;
     box-shadow: 0 -10px 28px -18px rgb(var(--cf-shadow) / 0.3);
-    padding-bottom:.35rem!important & .bn-btn {
+    padding-bottom: .35rem !important;
+    & .bn-btn {
       min-height: 48px;
       border-radius: var(--cf-r-md) !important;
       color: rgb(var(--cf-text-soft)) !important;
