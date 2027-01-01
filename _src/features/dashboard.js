@@ -538,9 +538,7 @@
       ${savingsPanel(goals)}
     </div>`;
     h +=
-      '<div class="r2' +
-      (ks.length <= 3 && rec.length >= 4 ? ' nx-aside' : '') +
-      '"><div class="cd"><div class="hd"><h3>Transações recentes</h3><button onclick="switchTab(\'history\')">Ver todas</button></div>' +
+      '<div class="r2"><div class="cd"><div class="hd"><h3>Transações recentes</h3><button type="button" id="ffRecBtn">Recorrências</button><button onclick="switchTab(\'history\')">Ver todas</button></div>' +
       (rec.length
         ? rec
             .map(function (t) {
@@ -586,16 +584,15 @@
                 $$(cat[k]) +
                 '</b><small>' +
                 (tot ? (cat[k] / tot) * 100 : 0).toFixed(0) +
-                '% do mês</small></div></div>'
+                '%</small></div></div>'
               );
             })
             .join('') +
           '</div>'
         : '<div class="no">Sem despesas em ' + MS[r.m].toLowerCase() + '.</div>') +
       '</div></div>';
-    const insights = $('ffIns');
     el.innerHTML = h;
-    if (insights) el.querySelector('.r2').append(insights);
+    $('ffRecBtn').onclick = () => window.openRecurringPanel();
     for (const button of el.querySelectorAll('.nx-statement')) {
       button.onclick = () => {
         const account = appState.accounts.find((a) => String(a.id) === button.dataset.account);

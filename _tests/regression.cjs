@@ -165,6 +165,16 @@ for (const engine of ['chromium', 'webkit'])
     await saved();
     assert.equal(row.conteudo.piggyLogs.length, 0);
     await tab('dashboard');
+    assert.equal(await p.locator('#ffIns').count(), 0);
+    await p.locator('#ffRecBtn').click();
+    await p.locator('#ffRecOv #ffrX').click();
+    await p.locator('#ffRecOv').waitFor({ state: 'detached' });
+    const secondary = await p.locator('#ffD .r2 > .cd').evaluateAll((cards) =>
+      cards.map((card) => [card.offsetHeight, card.scrollWidth - card.clientWidth])
+    );
+    assert.equal(secondary.length, 2);
+    assert.ok(secondary.every(([, overflow]) => overflow <= 1));
+    if (engine === 'chromium') assert.equal(secondary[0][0], secondary[1][0]);
     // Medir a grade após a entrada dos painéis, sem incluir a translação da animação.
     await p
       .locator('#ffD .r1 > .cd')

@@ -34,128 +34,6 @@
           .filter(Boolean)
       : ['Alimentação', 'Transporte', 'Lazer', 'Compras', 'Assinaturas', 'Contas', 'Outros'];
   }
-  function stats() {
-    var d = new Date(),
-      y = d.getFullYear(),
-      m = d.getMonth(),
-      day = d.getDate(),
-      dim = new Date(y, m + 1, 0).getDate(),
-      pre = y + '-' + pad(m + 1),
-      py = m ? y : y - 1,
-      pm = m ? m - 1 : 11,
-      ppre = py + '-' + pad(pm + 1),
-      tx = appState.transactions || [],
-      sp = 0,
-      inc = 0,
-      psp = 0;
-    tx.forEach(function (t) {
-      var a = N(t.amount),
-        dt = t.date || '';
-      if (dt.indexOf(pre) === 0) {
-        if (t.type === 'expense') {
-          sp += a;
-        } else if (t.type === 'income') inc += a;
-      } else if (dt.indexOf(ppre) === 0 && t.type === 'expense' && N(dt.slice(8, 10)) <= day) psp += a;
-    });
-    return {
-      sp: sp,
-      inc: inc,
-      psp: psp,
-      avg: sp / day,
-      proj: (sp / day) * dim,
-      left: dim - day,
-      perDay: Math.max(0, inc - sp) / Math.max(1, dim - day + 1)
-    };
-  }
-  function nextRec() {
-    var d = new Date(),
-      out = [],
-      today = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-    P().recurring.forEach(function (r) {
-      if (r.paused) return;
-      if (r.count && (r.done || 0) >= r.count) return;
-      var y = d.getFullYear(),
-        m = d.getMonth(),
-        dim = new Date(y, m + 1, 0).getDate(),
-        dd = Math.min(N(r.day) || 1, dim),
-        dt = y + '-' + pad(m + 1) + '-' + pad(dd);
-      if (dt < today) {
-        m++;
-        var ny = y + (m > 11 ? 1 : 0);
-        m %= 12;
-        dt = ny + '-' + pad(m + 1) + '-' + pad(Math.min(N(r.day) || 1, new Date(ny, m + 1, 0).getDate()));
-      }
-      out.push({ r: r, dt: dt });
-    });
-    return out
-      .sort(function (a, b) {
-        return a.dt < b.dt ? -1 : 1;
-      })
-      .slice(0, 3);
-  }
-  function ins() {
-    var q = document.querySelector('#ffD .r2');
-    if (!q || typeof appState === 'undefined') return;
-    var c = $('ffIns');
-    if (!c) {
-      c = document.createElement('section');
-      c.id = 'ffIns';
-      q.append(c);
-    }
-    var s = stats(),
-      f =
-        window.formatCurr ||
-        function (v) {
-          return 'R$ ' + v.toFixed(2);
-        },
-      df = s.psp > 0 ? ((s.sp - s.psp) / s.psp) * 100 : null;
-    var cmp =
-      df == null
-        ? '<em>sem base do mês anterior</em>'
-        : '<em>' + (df > 0 ? '+' : '') + df.toFixed(0) + '% vs mesmo ponto do mês passado</em>';
-    var nx = nextRec()
-      .map(function (o) {
-        var dd = o.dt.split('-');
-        return (
-          '<div><span>' +
-          E(o.r.desc) +
-          ' <small>· dia ' +
-          dd[2] +
-          '/' +
-          dd[1] +
-          '</small></span><b class="acc-val">' +
-          f(N(o.r.amount)) +
-          '</b></div>'
-        );
-      })
-      .join('');
-    var h =
-      '<h3><span>Ritmo do mês atual</span><button type="button" id="ffRecBtn">Recorrências</button></h3><div class="ffi-grid">' +
-      '<div class="ffi-c"><small>Média por dia</small><b class="acc-val">' +
-      f(s.avg) +
-      '</b><em>' +
-      s.left +
-      (s.left === 1 ? ' dia restante' : ' dias restantes') +
-      '</em></div>' +
-      '<div class="ffi-c ' +
-      (df != null && df > 0 ? 'up' : 'dn') +
-      '"><small>Projeção de gastos</small><b class="acc-val">' +
-      f(s.proj) +
-      '</b>' +
-      cmp +
-      '</div>' +
-      '<div class="ffi-c"><small>Pode gastar por dia</small><b class="acc-val">' +
-      (s.inc > 0 ? f(s.perDay) : '—') +
-      '</b><em>' +
-      (s.inc > 0 ? 'entradas − gastos do mês' : 'sem entradas no mês') +
-      '</em></div></div>' +
-      (nx ? '<div class="ffi-nx"><small>Próximas recorrências</small>' + nx + '</div>' : '');
-    if (c.dataset.h !== h) {
-      c.dataset.h = h;
-      c.innerHTML = h;
-      $('ffRecBtn').onclick = recUI;
-    }
-  }
   function recUI() {
     var o = $('ffRecOv');
     if (o) o.remove();
@@ -210,7 +88,6 @@
           r.paused = !r.paused;
           saveData();
           draw();
-          ins();
         };
       });
       [].forEach.call(o.querySelectorAll('[data-d]'), function (b) {
@@ -224,7 +101,6 @@
           L.splice(+b.dataset.d, 1);
           saveData();
           draw();
-          ins();
         };
       });
       o.querySelector('#ffrS').onclick = function () {
@@ -249,7 +125,6 @@
         buzz(15);
         showToast('Recorrência salva!');
         draw();
-        ins();
       };
     }
     o.onclick = function (e) {
@@ -258,6 +133,7 @@
     document.body.appendChild(o);
     draw();
   }
+  window.openRecurringPanel = recUI;
   function smart(m) {
     var d = $('qDesc'),
       a = $('qAmt');
@@ -384,7 +260,4 @@
       buzz(t === 'error' ? [20, 50, 20] : 10);
       return ost.apply(this, arguments);
     };
-  if (window.__registerDashboardEnhancer) window.__registerDashboardEnhancer(ins);
-  document.addEventListener('DOMContentLoaded', ins);
-  setTimeout(ins, 600);
 })();

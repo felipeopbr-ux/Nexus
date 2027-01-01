@@ -4,7 +4,7 @@ html[data-theme='light'] body {
 }
 html[data-theme='light']
   body
-  :is(.bg-dark-card, .vd-card, .cd, .ac-tile, .ac-card, .ac-panel, .pg-card, .nb-card, #ffIns, #ffSug, .vd-flow) {
+  :is(.bg-dark-card, .vd-card, .cd, .ac-tile, .ac-card, .ac-panel, .pg-card, .nb-card, #ffSug, .vd-flow) {
   background: var(--surface);
   border: 1px solid rgb(var(--c-border)) !important;
   box-shadow:

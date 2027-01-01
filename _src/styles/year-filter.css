@@ -5,7 +5,7 @@ html[data-theme='light']:root:root body input.bg-transparent {
   border-color: transparent !important;
   box-shadow: none !important;
 }
-#tab-dashboard :is(#ffSug, #ffIns, .vd-flow) {
+#tab-dashboard :is(#ffSug, .vd-flow) {
   border-radius: var(--nx-radius) !important;
   padding: var(--space-panel) !important;
   box-sizing: border-box;
@@ -15,7 +15,7 @@ html[data-theme='light']:root:root body input.bg-transparent {
     0 1px 2px rgb(15 23 42/0.05),
     0 12px 30px -22px rgb(15 23 42/0.28);
 }
-#tab-dashboard :is(#ffSug, #ffIns, .vd-flow) :is(h3, h2) {
+#tab-dashboard :is(#ffSug, .vd-flow) :is(h3, h2) {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -24,7 +24,7 @@ html[data-theme='light']:root:root body input.bg-transparent {
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
-#tab-dashboard :is(#ffIns, .vd-flow, #ffSug) :is(h3, h2)::before {
+#tab-dashboard :is(.vd-flow, #ffSug) :is(h3, h2)::before {
   font-family: 'Font Awesome 6 Free';
   font-weight: 900;
   font-size: 0.8rem;
@@ -36,9 +36,6 @@ html[data-theme='light']:root:root body input.bg-transparent {
   border-radius: 0.65rem;
   background: rgb(var(--g5) / 0.14);
   color: rgb(var(--g5));
-}
-#tab-dashboard #ffIns h3::before {
-  content: '\f0eb';
 }
 #tab-dashboard .vd-flow h3::before {
   content: '\e0e3';

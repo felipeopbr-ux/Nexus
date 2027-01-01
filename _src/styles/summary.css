@@ -10,7 +10,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-html body :is(.ac-panel, #ffIns) {
+html body .ac-panel {
   border-radius: var(--ex-r) !important;
   border: 1px solid rgb(var(--c-border)) !important;
   box-shadow: var(--ex-sh) !important;

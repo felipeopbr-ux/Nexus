@@ -34,9 +34,6 @@ html[data-theme='light'] #ffTop {
   border-bottom-color: rgb(var(--c-border));
   box-shadow: 0 4px 18px -14px rgb(15 23 42/0.35);
 }
-#ffD .r2 {
-  align-items: start;
-}
 @media (max-width: 560px) {
   #ffD .ch {
     margin-top: 4.6rem;

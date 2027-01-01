@@ -1,20 +1,3 @@
-#ffIns {
-  order: 3;
-  border-radius: 1.5rem;
-  padding: var(--space-panel);
-  background: rgb(var(--c-card));
-  border: 1px solid rgb(var(--c-border));
-  color: rgb(var(--c-text));
-}
-#ffIns h3 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.95rem;
-  font-weight: 800;
-  margin-bottom: 0.8rem;
-}
-#ffIns h3 button,
 .ffr-btn {
   font-size: 0.74rem;
   font-weight: 700;
@@ -24,62 +7,6 @@
   color: rgb(var(--g5));
   border: 0;
   cursor: pointer;
-}
-.ffi-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-.ffi-c {
-  padding: 6px 0;
-  border-top: var(--nx-edge);
-}
-.ffi-c small {
-  display: block;
-  font-size: 0.68rem;
-  opacity: 0.6;
-  font-weight: 600;
-}
-.ffi-c b {
-  display: block;
-  font-size: 1.02rem;
-  margin-top: 0.15rem;
-}
-.ffi-c em {
-  display: block;
-  font-style: normal;
-  font-size: 0.7rem;
-  margin-top: 0.1rem;
-  opacity: 0.75;
-}
-.ffi-c.up b,
-.ffi-c.up em {
-  color: var(--nx-negative);
-}
-.ffi-c.dn b,
-.ffi-c.dn em {
-  color: var(--nx-positive);
-}
-.ffi-nx {
-  margin-top: 0.8rem;
-}
-.ffi-nx small {
-  font-size: 0.68rem;
-  opacity: 0.6;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.ffi-nx div {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6rem;
-  font-size: 0.82rem;
-  padding: 0.45rem 0;
-  border-bottom: 1px solid rgb(var(--c-border) / 0.5);
-}
-.ffi-nx div:last-child {
-  border: 0;
 }
 #ffRecOv {
   position: fixed;
