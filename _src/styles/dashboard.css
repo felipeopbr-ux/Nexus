@@ -1,6 +1,4 @@
-body.ffd-on .cf-page-head,
-#tab-dashboard .vd-top,
-#tab-dashboard .ffdup {
+body.ffd-on .cf-page-head {
   display: none !important;
 }
 #tab-dashboard:not(.hidden):not([hidden]) {

@@ -163,6 +163,12 @@ for (const engine of ['chromium', 'webkit'])
     await saved();
     assert.equal(row.conteudo.piggyLogs.length, 0);
     await tab('dashboard');
+    // Medir a grade após a entrada dos painéis, sem incluir a translação da animação.
+    await p
+      .locator('#ffD .r1 > .cd')
+      .evaluateAll((cards) =>
+        Promise.allSettled(cards.flatMap((card) => card.getAnimations().map((a) => a.finished)))
+      );
     const panels = await p
       .locator('#ffD .r1 > .cd')
       .evaluateAll((cards) =>
@@ -201,6 +207,18 @@ for (const engine of ['chromium', 'webkit'])
     await tab('dashboard');
     await p.click('.nx-comparison summary');
     assert.ok(await p.locator('#barChartCanvas').isVisible());
+    await p.waitForFunction(() => document.querySelector('#barChartCanvas').height > 150);
+    assert.equal(await p.locator('#ffD, #tab-dashboard .nx-comparison').count(), 2);
+    const untouched = await p.evaluate(() => {
+      const observer = new MutationObserver(() => {});
+      for (const id of ['incomeTableBody', 'expenseTableBody', 'historyTableBody'])
+        observer.observe(document.getElementById(id), { childList: true, subtree: true });
+      updateDashboard();
+      const count = observer.takeRecords().length;
+      observer.disconnect();
+      return count;
+    });
+    assert.equal(untouched, 0);
     await p.click('.nx-comparison summary');
     await p.locator('.nx-bank').first().click();
     assert.equal(await p.locator('.nx-bank').first().getAttribute('aria-pressed'), 'true');
@@ -690,8 +708,9 @@ for (const engine of ['chromium', 'webkit']) {
     await tab('history');
     await p.fill('#histSearch', 'inexistente');
     assert.ok(!(await p.innerText('#historyTableBody')).includes('Mercado'));
-    await p.fill('#histSearch', 'Merc');
     await p.selectOption('#histTagFilter', { index: 1 });
+    assert.match(await p.innerText('#historyTableBody'), /Nenhum registro/);
+    await p.fill('#histSearch', 'Merc');
     await p.selectOption('#histCatFilter', { index: 1 });
     assert.ok((await p.innerText('#historyTableBody')).includes('Mercado'));
     await p.fill('#histSearch', '');
@@ -724,6 +743,11 @@ for (const engine of ['chromium', 'webkit']) {
     assert.equal(await p.evaluate(() => accBalance(appState.accounts[0])), 120.25);
     await tab('piggybanks');
     await p.click('.pg-new');
+    assert.equal(await p.locator('#tab-piggybanks > *').count(), 1);
+    await p.evaluate(() => document.activeElement.blur());
+    for (const key of ['2', 'Alt+3', 'n', 'Control+k']) await p.keyboard.press(key);
+    assert.ok(await p.isVisible('#tab-piggybanks'));
+    assert.equal(await p.locator('#txEditModal, #ffSearchOv').count(), 0);
     await p.fill('#piggyName', 'Fundo');
     await p.fill('#piggyInitial', '50');
     await p.click('#piggyForm button[type=submit]');
@@ -737,6 +761,8 @@ for (const engine of ['chromium', 'webkit']) {
     await p.fill('#piggyName', 'Reserva');
     await p.fill('#piggyTarget', '200');
     await p.click('#piggyForm button[type=submit]');
+    // A sessão atravessa a virada de ano sem recarregar o app.
+    await p.clock.setFixedTime(new Date(2031, 11, 31, 12));
     for (const [type, amount] of [
       ['deposit', 20],
       ['withdraw', 5]
@@ -744,7 +770,12 @@ for (const engine of ['chromium', 'webkit']) {
       await p.click('.pg-act .p');
       await p.selectOption('#piggyTxType', type);
       await p.fill('#piggyTxAmount', String(amount));
+      if (type === 'withdraw') await p.clock.setFixedTime(new Date(2032, 0, 1, 12));
       await p.click('#piggyTxForm button[type=submit]');
+      assert.equal(
+        await p.evaluate(() => appState.piggyLogs.at(-1).date),
+        type === 'deposit' ? '2031-12-31' : '2032-01-01'
+      );
     }
     await persisted();
     assert.deepEqual(

@@ -76,22 +76,6 @@
       if (t && !b.title) b.title = t.textContent.trim();
     });
   }
-  function piggy() {
-    var g = $('piggyGrid');
-    if (!g) return;
-    function run() {
-      [].forEach.call(g.children, function (c) {
-        var p = 0;
-        c.querySelectorAll('span').forEach(function (sp) {
-          var m = /^\s*(\d+)%\s*$/.exec(sp.textContent);
-          if (m) p = Math.min(100, +m[1]);
-        });
-        c.style.setProperty('--p', p);
-      });
-    }
-    run();
-    new MutationObserver(run).observe(g, { childList: true });
-  }
   function analysis() {
     var nb = $('nb-analysis');
     if (!nb || !nb.parentElement) return;
@@ -161,7 +145,6 @@
     chips('expCategory', 'exp');
     seg();
     tools();
-    piggy();
     analysis();
   }
   if (document.readyState === 'complete') setTimeout(init, 50);

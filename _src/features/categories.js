@@ -67,7 +67,7 @@
     const t = e.trash.splice(i, 1)[0].tx;
     if (!appState.transactions.some((x) => x.id === t.id)) appState.transactions.push(t);
     saveData();
-    refreshAll();
+    updateDashboard();
     renderSettings();
     showToast('Lançamento restaurado!');
   };
@@ -77,8 +77,7 @@
     saveData();
     renderSettings();
   };
-  window.tagsHTML = function (x) {
-    const t = x.tags ? x : appState.transactions.find((y) => y.id === x.id);
+  window.tagChips = function (t) {
     if (!t || !t.tags || !t.tags.length) return '';
     return (
       '<div class="mt-1 flex flex-wrap gap-1">' +
@@ -89,37 +88,15 @@
     );
   };
   window.filterTag = function (g) {
-    window._tagF = g;
+    pendingHistoryTag = g;
     switchTab('history');
-    renderHistoryTable();
-  };
-  const _rh = window.renderHistoryTable;
-  window.renderHistoryTable = function () {
-    const sel = document.getElementById('histTagFilter');
-    if (sel) {
-      const all = [...new Set(appState.transactions.flatMap((t) => t.tags || []))].sort(),
-        cur = window._tagF || sel.value;
-      sel.innerHTML =
-        '<option value="all">Etiquetas</option>' +
-        all.map((g) => `<option value="${esc(g)}">#${esc(g)}</option>`).join('');
-      sel.value = all.includes(cur) ? cur : 'all';
-      window._tagF = null;
-    }
-    _rh();
-    const v = sel && sel.value;
-    if (v && v !== 'all')
-      document.querySelectorAll('#historyTableBody tr').forEach((tr) => {
-        const m = tr.innerHTML.match(/editTransaction\('([^']+)'\)/),
-          t = m && appState.transactions.find((x) => x.id === m[1]);
-        if (!t || !(t.tags || []).includes(v)) tr.remove();
-      });
   };
   window.ffDelTag = function (g) {
     appState.transactions.forEach((t) => {
       if (t.tags) t.tags = t.tags.filter((x) => x !== g);
     });
     saveData();
-    refreshAll();
+    updateDashboard();
     renderSettings();
   };
   function initTags() {
@@ -191,24 +168,6 @@
     saveData();
     applyIdentity();
   };
-  window.ffLogoFile = function (inp) {
-    const f = inp.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      const im = new Image();
-      im.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = c.height = 96;
-        const sz = Math.min(im.width, im.height);
-        c.getContext('2d').drawImage(im, (im.width - sz) / 2, (im.height - sz) / 2, sz, sz, 0, 0, 96, 96);
-        ffSet('logo', c.toDataURL('image/jpeg', 0.82));
-        renderSettings();
-      };
-      im.src = r.result;
-    };
-    r.readAsDataURL(f);
-  };
   const VK = () => STORAGE_KEY + '_vers';
   function vers() {
     try {
@@ -261,7 +220,7 @@
     o.settings = o.settings || {};
     appState = o;
     saveData();
-    refreshAll();
+    updateDashboard();
     try {
       applySettings(false);
       __applyTheme(appState.settings);

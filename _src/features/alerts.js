@@ -231,7 +231,7 @@
     if (!window.nexusReady) return;
     var S = appState;
     if (!S || !Array.isArray(S.transactions)) return;
-    if (document.getElementById('pinLock') || document.documentElement.classList.contains('locked')) return;
+    if (document.documentElement.classList.contains('locked')) return;
     var p = prefs(),
       now = new Date(),
       tk = localToday(),

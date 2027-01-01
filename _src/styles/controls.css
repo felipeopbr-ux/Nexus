@@ -1,35 +1,5 @@
-.da-head {
-  align-items: center !important;
-  gap: 0.75rem !important;
-}
-.da-head > *:last-child {
-  flex: none;
-  white-space: nowrap;
-}
-.da-head > div:first-child {
-  min-width: 0;
-  flex: 1;
-}
-.da-card,
-.ac-panel,
-.vd-main > section,
-#ffIns {
+.ac-panel, #ffIns {
   box-sizing: border-box;
-}
-html body #tab-dashboard .vd-grid {
-  gap: 1rem;
-}
-@media (min-width: 900px) {
-  html body #tab-dashboard .vd-grid {
-    align-items: start;
-  }
-}
-html body .vd-main,
-html body .vd-side {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
 }
 canvas {
   max-width: 100%;

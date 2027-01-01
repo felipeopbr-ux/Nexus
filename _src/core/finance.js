@@ -71,23 +71,6 @@ function saveData() {
   window.queueNexusSave();
   stateEdits.dispatchEvent(new Event('edit'));
 }
-window.addEventListener(
-  'load',
-  function initializeFinanceApp() {
-    loadData();
-    initYearFilter();
-    document.getElementById('filterMonth').value = String(new Date().getMonth());
-    initPiggyMonthFilter();
-    setTodayDates();
-    updateDashboard();
-    setupMobileMenu();
-    initExtras();
-    initPlan();
-    initAccounts();
-    initSmart();
-  },
-  { once: true }
-);
 function setupMobileMenu() {
   const btn = document.getElementById('mobileMenuBtn');
   const sidebar = document.getElementById('sidebar');
@@ -184,7 +167,7 @@ function switchTab(tabId) {
     },
     piggybanks: {
       title: 'Cofrinhos e Metas',
-      subtitle: 'Organize seus objetivos e acompanhe as movimentações por mês',
+      subtitle: 'Guarde dinheiro, acompanhe metas e prazos',
       icon: '<i class="fa-solid fa-piggy-bank"></i>',
       style: 'bg-blue-500/10 text-blue-400 border-blue-500/20'
     },
@@ -204,14 +187,9 @@ function switchTab(tabId) {
     headerLogo.innerHTML = cfg.icon;
   }
   if (tabId === 'dashboard') updateDashboard();
-  if (tabId === 'incomes') renderIncomesTable();
-  if (tabId === 'expenses') renderExpensesTable();
-  if (tabId === 'piggybanks') {
-    renderPiggybanks();
-    renderPiggyMonthly();
-  }
-  if (tabId === 'history') renderHistoryTable();
-  if (tabId === 'accounts') renderAccounts();
+  else if (tabId === 'piggybanks') renderPiggybanks();
+  else if (tabId === 'accounts') renderAccounts();
+  else renderMovementTab(tabId);
   document.getElementById('sidebar').classList.add('-translate-x-full');
   document.getElementById('sidebarOverlay').classList.add('hidden');
 }

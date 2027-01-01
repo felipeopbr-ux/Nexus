@@ -45,7 +45,7 @@
   function after() {
     saveData();
     try {
-      refreshAll();
+      updateDashboard();
     } catch (e) {}
     draw();
     badge();
@@ -64,10 +64,8 @@
     s.textContent = n;
     s.style.display = n ? '' : 'none';
   }
-  var _tg = window.tagsHTML;
-  window.tagsHTML = function (x) {
-    var h = _tg ? _tg.apply(this, arguments) : '',
-      t = (x && x.id && find(x.id)) || x;
+  window.tagsHTML = function (t) {
+    let h = tagChips(t);
     if (t && t.note)
       h +=
         '<div class="mt-1 text-[11px] ' +
@@ -383,7 +381,7 @@
     };
     badge();
     try {
-      refreshAll();
+      updateDashboard();
     } catch (e) {}
     return true;
   }

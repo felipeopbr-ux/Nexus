@@ -38,7 +38,7 @@ function useTemplate(i) {
   });
   saveData();
   closeTxEdit();
-  refreshAll();
+  updateDashboard();
   showToast(`${t.label} lançado!`);
 }
 function delTemplate(i) {
@@ -129,7 +129,7 @@ function undoDelete() {
   appState.transactions.push(t);
   window._undo = null;
   saveData();
-  refreshAll();
+  updateDashboard();
   document.getElementById('toast').classList.add('hidden');
   showToast('Registro restaurado!');
 }

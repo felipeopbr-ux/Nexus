@@ -163,7 +163,7 @@
           i18nApply();
         } catch (e) {}
         try {
-          refreshAll();
+          updateDashboard();
         } catch (e) {}
         try {
           renderAccounts();
@@ -190,7 +190,7 @@
       i18nApply();
     } catch (e) {}
     try {
-      refreshAll();
+      updateDashboard();
     } catch (e) {}
     try {
       renderAccounts();

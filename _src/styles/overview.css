@@ -218,9 +218,16 @@
     grid-column: 2;
   }
 }
-.nx-comparison {
-  order: 5;
-  margin-top: var(--space-grid);
+#tab-dashboard .nx-comparison {
+  margin-top: 1.5rem;
+}
+#tab-dashboard #ffSug + .nx-comparison {
+  margin-top: 0.75rem;
+}
+@media (max-width: 1023px) {
+  #tab-dashboard #ffD + .nx-comparison {
+    margin-top: 4.5rem;
+  }
 }
 .nx-comparison summary {
   font-size: 0.9rem;

@@ -492,7 +492,6 @@
     if (C !== 'BRL' && out.indexOf('(R$)') !== -1) out = out.split('(R$)').join('(' + sym + ')');
     return out;
   }
-  window.__t = view;
   window.__locale = () => LOCALES[cfg().lang] || 'pt-BR';
   window.i18nMonthsShort = () => SHORT[cfg().lang] || SHORT.pt;
   const fmtCache = {};

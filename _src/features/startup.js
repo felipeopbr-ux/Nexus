@@ -1,10 +1,16 @@
-window.addEventListener('load', function () {
-  setTimeout(function () {
-    var t = document.getElementById('tab-piggybanks'),
-      v = t && t.querySelector('.vp-stats');
-    if (v) {
-      t.appendChild(v);
-      v.style.order = 1;
-    }
-  }, 300);
-});
+window.addEventListener(
+  'load',
+  function initializeFinanceApp() {
+    loadData();
+    initYearFilter();
+    document.getElementById('filterMonth').value = String(new Date().getMonth());
+    setTodayDates();
+    updateDashboard();
+    setupMobileMenu();
+    initExtras();
+    initPlan();
+    initAccounts();
+    initSmart();
+  },
+  { once: true }
+);

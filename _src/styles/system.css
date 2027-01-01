@@ -295,18 +295,12 @@ html:root {
     background: rgb(var(--cf-border));
     overflow: hidden;
   }
-  & :is(.cf-progress__bar, #dashGoalsProgressBar) {
+  & :is(.cf-progress__bar) {
     display: block;
     height: 100%;
     border-radius: inherit;
     background: var(--brand) !important;
     text-decoration: none;
-  }
-  & #dashGoalsProgressBar {
-    transition: width var(--cf-dur-slow) var(--cf-ease);
-  }
-  & #dashGoalsProgress {
-    color: rgb(var(--cf-text)) !important;
   }
 
   /* 10 · TÍTULO DE SEÇÃO, CABEÇALHO DE PÁGINA, ESTADO VAZIO */
@@ -367,22 +361,6 @@ html:root {
   }
 
   /* 11 · DASHBOARD */
-  & .vd-top .vd-av {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--cf-grad);
-    color: rgb(var(--cf-on-primary));
-    font-weight: 800;
-  }
-  & .vd-top small {
-    color: rgb(var(--cf-text-soft));
-  }
-  & .vd-top b {
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-  }
   & .ff-leg {
     border-radius: var(--cf-r-sm);
     padding: 0.25rem 0.4rem;
@@ -398,18 +376,6 @@ html:root {
   }
 
   /* 12 · MOVIMENTO (só transform/opacity) */
-  & #tab-dashboard:not(.hidden) :is(.vd-main > .vd-card, .vd-side > *) {
-    animation: cfIn var(--cf-dur-slow) var(--cf-ease) backwards;
-  }
-  & #tab-dashboard:not(.hidden) :is(.vd-main > .vd-card:nth-child(2), .vd-side > :nth-child(2)) {
-    animation-delay: 60ms;
-  }
-  & #tab-dashboard:not(.hidden) :is(.vd-main > .vd-card:nth-child(3), .vd-side > :nth-child(3)) {
-    animation-delay: 120ms;
-  }
-  & #tab-dashboard:not(.hidden) :is(.vd-main > .vd-card:nth-child(4), .vd-side > :nth-child(4)) {
-    animation-delay: 180ms;
-  }
   & .fixed.inset-0:not(.hidden) > .bg-dark-card {
     animation: cfPop var(--cf-dur) var(--cf-ease);
   }
@@ -520,7 +486,7 @@ html:root {
   &
     main
     :is(h2, h3, h4, td, label, p, div, span):is(.text-white, .text-gray-100, .text-gray-200):not(
-      :is(button, .cf-hero, .ac-hero, .vd-hero, #ffV .vc, #tab-piggybanks > :first-child) *
+      :is(button, .cf-hero, .ac-hero, #ffV .vc) *
     ) {
     color: rgb(var(--cf-text)) !important;
   }
@@ -961,16 +927,7 @@ html:root {
     /* ---- ETAPA 3 · CARDS, HERO, TABELAS E CAMPOS DAS DEMAIS ABAS ---- */
     &
       body
-      :is(
-        .ac-panel,
-        .ac-tile,
-        .ac-card,
-        .nb-card,
-        .da-card,
-        .vp-stats > div,
-        .ac-chart,
-        #piggyGrid .piggy-refined
-      ) {
+      :is(.ac-panel, .ac-tile, .ac-card, .nb-card, .ac-chart) {
       background: rgb(var(--cf-surface)) !important;
       border: 1px solid rgb(var(--cf-border)) !important;
       border-radius: var(--cf-r-lg) !important;
@@ -979,7 +936,7 @@ html:root {
         transform var(--cf-dur) var(--cf-ease),
         box-shadow var(--cf-dur) var(--cf-ease);
     }
-    & body :is(.ac-tile, .ac-card, .nb-card, #piggyGrid .piggy-refined):hover {
+    & body :is(.ac-tile, .ac-card, .nb-card):hover {
       transform: translateY(-2px);
       box-shadow: var(--cf-sh-md) !important;
     }
@@ -1087,22 +1044,22 @@ html:root {
       border-radius: inherit;
       background: var(--brand);
     }
-    & body :is(.nb-mut, .ac-lbl, .ac-sub, .da-s) {
+    & body :is(.nb-mut, .ac-lbl, .ac-sub) {
       color: rgb(var(--cf-text-soft)) !important;
     }
-    & body :is(.ac-big, .da-total) {
+    & body :is(.ac-big) {
       font-weight: 800;
       letter-spacing: -0.035em;
       font-variant-numeric: tabular-nums;
     }
-    & body :is(.ac-h, .da-t) {
+    & body :is(.ac-h) {
       font-weight: 800;
       letter-spacing: -0.02em;
     }
     & body .ff-row {
       border-bottom-color: rgb(var(--cf-border));
     }
-    & body :is(.ac-empty, .pg-empty, .da-empty) {
+    & body :is(.ac-empty, .pg-empty) {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1112,7 +1069,7 @@ html:root {
       color: rgb(var(--cf-text-soft));
       font-size: 0.875rem;
     }
-    & body :is(.pg-row, .da-row):hover {
+    & body :is(.pg-row):hover {
       background: rgb(var(--cf-hover));
     }
     & main td[colspan]::before {

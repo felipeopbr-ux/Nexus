@@ -324,35 +324,9 @@
       : '<div class="pg-toolbar">' + hero() + tabs + '</div>';
     el.innerHTML = toolbar + (ST.view === 'mov' ? vMov() : ST.view === 'evo' ? vEvo() : vCof());
   }
-  function install() {
-    var sec = $('tab-piggybanks');
-    if (!sec || typeof window.switchTab !== 'function' || typeof window.renderPiggybanks !== 'function')
-      return false;
-    if ($('nb-pig2')) return true;
-    sec.insertAdjacentHTML('beforeend', '<div id="nb-pig2"></div>');
-    var sw = window.switchTab;
-    window.switchTab = function (id) {
-      var r = sw.apply(this, arguments);
-      if (id === 'piggybanks') {
-        var s = $('pageSubtitle');
-        if (s) s.textContent = 'Guarde dinheiro, acompanhe metas e prazos';
-        render();
-      }
-      return r;
-    };
-    var rp = window.renderPiggybanks;
-    window.renderPiggybanks = function () {
-      var r = rp.apply(this, arguments);
-      render();
-      return r;
-    };
-    if (window.__registerDashboardEnhancer)
-      window.__registerDashboardEnhancer(function () {
-        var t = $('tab-piggybanks');
-        if (t && !t.classList.contains('hidden')) render();
-      });
-    render();
-    return true;
-  }
-  window.addEventListener('load', install, { once: true });
+  // A navegação desenha a aba ao abrir. Edições e sincronização passam por updateDashboard.
+  window.renderPiggybanks = render;
+  window.__registerDashboardEnhancer(function () {
+    if (!$('tab-piggybanks').classList.contains('hidden')) render();
+  });
 })();

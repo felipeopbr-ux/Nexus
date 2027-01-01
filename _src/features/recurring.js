@@ -67,7 +67,7 @@
     if (made) {
       saveData();
       try {
-        refreshAll();
+        updateDashboard();
       } catch (e) {}
       try {
         renderAccounts();
@@ -122,42 +122,6 @@
     setTimeout(genRec, 1500);
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') genRec();
-    });
-    var g = 0;
-    document.addEventListener('keydown', function (e) {
-      var a = document.activeElement,
-        typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
-      if (
-        typing ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.altKey ||
-        document.getElementById('pinLock') ||
-        document.getElementById('nvOv')
-      )
-        return;
-      var k = e.key.toLowerCase();
-      if (g && Date.now() - g < 1500) {
-        var map = {
-          d: 'dashboard',
-          e: 'incomes',
-          g: 'expenses',
-          c: 'piggybanks',
-          h: 'history',
-          t: 'accounts',
-          s: 'settings'
-        };
-        g = 0;
-        if (map[k]) {
-          e.preventDefault();
-          switchTab(map[k]);
-        }
-        return;
-      }
-      if (k === 'n' && !document.querySelector('#txEditModal,.ffd-ov')) {
-        e.preventDefault();
-        quickAdd();
-      } else if (k === 'g') g = Date.now();
     });
   });
 })();

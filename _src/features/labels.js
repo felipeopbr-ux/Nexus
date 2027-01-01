@@ -1,19 +1,4 @@
 (function () {
-  document.addEventListener('keydown', function (e) {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'n' && e.key !== 'N')) return;
-    var t = e.target,
-      tag = t && t.tagName;
-    if (
-      /INPUT|TEXTAREA|SELECT/.test(tag) ||
-      (t && t.isContentEditable) ||
-      document.getElementById('txEditModal')
-    )
-      return;
-    e.preventDefault();
-    try {
-      quickAdd();
-    } catch (_) {}
-  });
   var q = 0;
   function fix() {
     q = 0;

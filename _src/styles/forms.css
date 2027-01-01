@@ -40,14 +40,6 @@ html:root {
   }
 
   /* 5 · COFRINHOS — blocos de resumo no padrão */
-  & #tab-piggybanks .vp-stats > div {
-    border-radius: var(--cf-r-lg) !important;
-  }
-  & #piggyMonthlySummary > div {
-    background: rgb(var(--cf-surface-2)) !important;
-    border: 1px solid rgb(var(--cf-border)) !important;
-    border-radius: var(--cf-r-md) !important;
-  }
 
   /* 6 · CONFIGURAÇÕES — cards no mesmo raio (antes 24px) e resumo do perfil como card */
   /* 7 · ACABAMENTOS — sem barrinha decorativa nos títulos; topo de Cofrinhos igual à faixa de KPIs das outras abas */

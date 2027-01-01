@@ -42,7 +42,7 @@
       fillAccSelects();
     } catch (e) {}
     try {
-      refreshAll();
+      updateDashboard();
     } catch (e) {}
     try {
       renderAccounts();

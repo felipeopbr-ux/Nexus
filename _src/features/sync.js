@@ -248,15 +248,10 @@
     window.__applyTheme(appState.settings);
     fillAccSelects();
     initYearFilter();
-    initPiggyMonthFilter();
     updateDashboard();
     const current = document.querySelector('main > .tab-content:not(.hidden)')?.id;
     const refresh = {
       'tab-accounts': renderAccounts,
-      'tab-history': renderHistoryTable,
-      'tab-piggybanks': renderPiggybanks,
-      'tab-incomes': renderIncomesTable,
-      'tab-expenses': renderExpensesTable,
       'tab-settings': renderSettings
     };
     refresh[current]?.();

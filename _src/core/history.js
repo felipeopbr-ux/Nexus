@@ -1,20 +1,39 @@
+let pendingHistoryTag = null;
+function historyFilter(id, label, values, requested) {
+  const select = document.getElementById(id);
+  if (!select) return 'all';
+  const selected = requested ?? select.value;
+  const options = [...new Set(values.filter(Boolean))].sort();
+  select.replaceChildren(
+    new Option(label, 'all'),
+    ...options.map((value) => new Option(id === 'histTagFilter' ? '#' + value : value, value))
+  );
+  select.value = options.includes(selected) ? selected : 'all';
+  return select.value;
+}
 function renderHistoryTable() {
   const tbody = document.getElementById('historyTableBody');
   if (!tbody) return;
   tbody.innerHTML = '';
   const search = document.getElementById('histSearch').value.toLowerCase();
   const filterType = document.getElementById('histTypeFilter').value;
-  const catSel = document.getElementById('histCatFilter');
-  const cats = [...new Set(appState.transactions.map((t) => t.category).filter(Boolean))].sort();
-  const prevCat = catSel.value;
-  catSel.innerHTML =
-    '<option value="all">Categorias</option>' +
-    cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  catSel.value = cats.includes(prevCat) ? prevCat : 'all';
-  const catF = catSel.value;
+  const catF = historyFilter(
+    'histCatFilter',
+    'Categorias',
+    appState.transactions.map((t) => t.category)
+  );
+  const tag = historyFilter(
+    'histTagFilter',
+    'Etiquetas',
+    appState.transactions.flatMap((t) => t.tags || []),
+    pendingHistoryTag
+  );
+  pendingHistoryTag = null;
   let items = [];
   appState.transactions.forEach((t) => {
+    if (tag !== 'all' && !t.tags?.includes(tag)) return;
     items.push({
+      transaction: t,
       id: t.id,
       source: 'tx',
       catRaw: t.category,
@@ -25,14 +44,14 @@ function renderHistoryTable() {
       amount: t.amount
     });
   });
-  if (filterType === 'all' || filterType === 'piggy') {
+  if (tag === 'all' && (filterType === 'all' || filterType === 'piggy')) {
+    const names = new Map(appState.piggybanks.map((p) => [p.id, p.name]));
     appState.piggyLogs.forEach((l) => {
-      const piggy = appState.piggybanks.find((p) => p.id === l.piggyId);
       items.push({
         id: l.id,
         source: 'piggy',
         type: 'piggy',
-        desc: `${l.desc} [${piggy ? piggy.name : 'Cofrinho'}]`,
+        desc: `${l.desc} [${names.get(l.piggyId) ?? 'Cofrinho'}]`,
         category: `Cofrinho (${piggyTypeLabel(l.type)})`,
         date: l.date,
         amount: l.amount
@@ -77,7 +96,7 @@ function renderHistoryTable() {
     }
     tr.innerHTML = `
 <td class="p-3">${badge}</td>
-<td class="p-3 font-medium text-white">${esc(i.desc)}${tagsHTML(i)}</td>
+<td class="p-3 font-medium text-white">${esc(i.desc)}${i.transaction ? tagsHTML(i.transaction) : ''}</td>
 <td class="p-3 text-gray-400">${i.type === 'income' || i.type === 'expense' ? categoryChipHTML(i.category, i.type) : esc(i.category)}</td>
 <td class="p-3 text-gray-400">${formatDate(i.date)}</td>
 <td class="p-3 text-right font-semibold ${amountClass}">${prefix}${formatCurr(i.amount)}</td>
@@ -102,11 +121,4 @@ function uid() {
 function localToday() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-function refreshAll() {
-  renderIncomesTable();
-  renderExpensesTable();
-  renderHistoryTable();
-  renderPiggybanks();
-  updateDashboard();
 }

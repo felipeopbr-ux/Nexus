@@ -115,14 +115,7 @@
 (() => {
   const tabs = ['dashboard', 'incomes', 'expenses', 'history', 'analysis', 'accounts', 'piggybanks'];
   document.addEventListener('keydown', (event) => {
-    if (
-      !window.nexusReady ||
-      event.isComposing ||
-      event.repeat ||
-      event.target.closest('input,textarea,select,[contenteditable=true]') ||
-      document.querySelector('#txEditModal,#nvOv,.ffd-ov')
-    )
-      return;
+    if (shortcutBlocked(event)) return;
     if (event.altKey && !event.ctrlKey && !event.metaKey && /^Digit[1-7]$/.test(event.code)) {
       event.preventDefault();
       switchTab(tabs[Number(event.code.slice(-1)) - 1]);

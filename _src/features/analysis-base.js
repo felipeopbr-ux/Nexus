@@ -109,99 +109,6 @@
       '</select>'
     );
   }
-  function renderGoals(el) {
-    var P = appState.piggybanks || [],
-      L = appState.piggyLogs || [],
-      now = new Date(),
-      since = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()).toISOString().slice(0, 10);
-    if (!P.length) {
-      el.innerHTML = '<div class="nb-card nb-mut">Crie um cofrinho para acompanhar uma meta com prazo.</div>';
-      return;
-    }
-    el.innerHTML =
-      '<div class="nb-g">' +
-      P.map(function (p) {
-        var tgt = N(p.target),
-          amt = N(p.amount),
-          pct = tgt > 0 ? Math.min(100, (amt / tgt) * 100) : 0,
-          left = Math.max(0, tgt - amt);
-        var net =
-          L.filter(function (l) {
-            return l.piggyId === p.id && l.date >= since;
-          }).reduce(function (s, l) {
-            return (
-              s +
-              (/deposit|transfer_in/.test(l.type)
-                ? N(l.amount)
-                : /withdraw|transfer_out/.test(l.type)
-                  ? -N(l.amount)
-                  : 0)
-            );
-          }, 0) / 3;
-        var info = '',
-          tag = '';
-        if (!(tgt > 0)) info = 'Edite o cofrinho para definir o valor da meta.';
-        else if (left <= 0) tag = '<span class="nb-tag nb-pos">Concluída</span>';
-        else {
-          if (net > 0) {
-            var m = Math.ceil(left / net),
-              d = new Date(now.getFullYear(), now.getMonth() + m, 1);
-            info =
-              'No ritmo atual (' +
-              formatCurr(net) +
-              '/mês) você chega em ' +
-              MN[d.getMonth()].slice(0, 3).toLowerCase() +
-              '/' +
-              d.getFullYear() +
-              '.';
-          } else info = 'Sem depósitos nos últimos 3 meses para projetar.';
-          if (p.deadline) {
-            var ml = Math.max(1, Math.ceil((new Date(p.deadline + 'T00:00:00') - now) / 2629800000)),
-              need = left / ml,
-              late = new Date(p.deadline + 'T23:59:59') < now;
-            info =
-              (late
-                ? 'Prazo vencido. '
-                : 'Guarde ' + formatCurr(need) + '/mês por ' + ml + (ml > 1 ? ' meses' : ' mês') + '. ') +
-              info;
-            tag = late
-              ? '<span class="nb-tag nb-neg">Atrasada</span>'
-              : net >= need
-                ? '<span class="nb-tag nb-pos">No ritmo</span>'
-                : '<span class="nb-tag" style="color:#FF9F0A">Abaixo do ritmo</span>';
-          }
-        }
-        return (
-          '<div class="nb-card"><div class="nb-row" style="border:0;padding:0"><h3>' +
-          esc(p.name) +
-          '</h3>' +
-          tag +
-          '</div><div class="s">' +
-          R(amt) +
-          (tgt > 0 ? ' de ' + R(tgt) : '') +
-          '</div><div class="nb-bar"><i style="width:' +
-          pct.toFixed(1) +
-          '%"></i></div><div class="s" style="margin:0 0 .6rem">' +
-          info +
-          '</div><label class="s">Prazo <input type="date" class="nb-in" value="' +
-          esc(p.deadline || '') +
-          '" onchange="nbGoal(\'' +
-          esc(p.id) +
-          '\',this.value)"></label></div>'
-        );
-      }).join('') +
-      '</div>';
-  }
-  window.nbGoal = function (id, v) {
-    var p = appState.piggybanks.find(function (x) {
-      return x.id === id;
-    });
-    if (!p) return;
-    if (v) p.deadline = v;
-    else delete p.deadline;
-    saveData();
-    renderGoals($('nb-goals'));
-  };
   var an = { v: 'cmp', a: '', b: '' };
   var IGN = 'ff_anom_ignore';
   var ign = function () {
@@ -418,18 +325,6 @@
     draw('analysis');
   };
   window.addEventListener('load', function () {
-    var rp = window.renderPiggybanks;
-    if (typeof rp === 'function') {
-      window.renderPiggybanks = function () {
-        var r = rp.apply(this, arguments);
-        try {
-          renderGoals($('nb-goals'));
-        } catch (e) {
-          console.error('[Análises] Falha ao atualizar metas:', e);
-        }
-        return r;
-      };
-    }
     addTab(
       'analysis',
       'Análises',

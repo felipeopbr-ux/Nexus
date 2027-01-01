@@ -10,16 +10,13 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-html body .vd-hero {
-  display: none !important;
-}
-html body :is(.da-card, .ac-panel, #ffIns, #ffExec, .vd-main > section, .vd-side > section) {
+html body :is(.ac-panel, #ffIns) {
   border-radius: var(--ex-r) !important;
   border: 1px solid rgb(var(--c-border)) !important;
   box-shadow: var(--ex-sh) !important;
   background-image: none !important;
 }
-html body :is(.da-t, .ac-h) {
+html body :is(.ac-h) {
   font-size: 0.95rem !important;
   font-weight: 650 !important;
   letter-spacing: -0.01em;
@@ -182,16 +179,11 @@ html body :is(.da-t, .ac-h) {
     transform: none;
   }
 }
-canvas#barChartCanvas,
-canvas#donutChartCanvas {
+canvas#barChartCanvas {
   animation: ffRise 0.5s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
   canvas {
     animation: none !important;
   }
-}
-
-#tab-dashboard .vd-quick {
-  display: none !important;
 }

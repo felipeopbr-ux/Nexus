@@ -102,7 +102,7 @@
       saveData();
       applySettings();
       fillAccSelects();
-      refreshAll();
+      updateDashboard();
       renderAccounts();
       renderSettings();
       showToast('Cópia anterior restaurada!');
@@ -133,7 +133,7 @@
     };
     saveData();
     fillAccSelects();
-    refreshAll();
+    updateDashboard();
     renderAccounts();
     renderSettings();
     showToast('Todos os dados foram apagados. Use "Restaurar cópia anterior" para voltar.', 'error');
@@ -150,7 +150,6 @@
     const t = document.getElementById('tab-settings');
     if (t && !t.classList.contains('hidden')) renderSettings();
   };
-  window.onPinChange = renderSettingsIfOpen;
   window.addEventListener('load', function () {
     document
       .querySelector('nav')

@@ -36,8 +36,6 @@ function submitMovement(event, type, prefix) {
   document.getElementById(type + 'Form').reset();
   setTodayDates();
   if (account) field('Account').value = account;
-  if (type === 'income') renderIncomesTable();
-  else renderExpensesTable();
   updateDashboard();
   showToast(type === 'income' ? 'Entrada registrada com sucesso!' : 'Gasto registrado com sucesso!');
 }
@@ -47,7 +45,7 @@ function deleteTransaction(id) {
   appState.transactions = appState.transactions.filter((x) => x.id !== id);
   window._undo = t;
   saveData();
-  refreshAll();
+  updateDashboard();
   showToast(
     'Registro removido. <button onclick="undoDelete()" class="underline font-bold ml-2">Desfazer</button>',
     'error'
@@ -104,10 +102,6 @@ function catMeta(category, type) {
 }
 function catColor(category, type) {
   return window.ffCatColor?.(category) || catMeta(category, type)[2];
-}
-function _hexA(hex, a) {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
 }
 function categoryIconHTML(category, type, size) {
   const [pre, ic] = catMeta(category, type);

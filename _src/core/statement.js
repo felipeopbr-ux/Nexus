@@ -29,9 +29,6 @@
     Contas:
       /energia|cpfl|enel|[áa]gua|sabesp|internet|vivo|claro|aluguel|condom[íi]nio|boleto|fatura|seguro|iptu|ipva/i
   };
-  const ONLINE =
-    /shopee|shopp?e\b|tik ?tok ?shop|tiktok|mercado ?livre|mercadolivre|aliexpress|ali ?express|alibaba|shein|temu|amazon(?! ?prime)|magalu|magazine ?luiza|americanas|submarino|casas ?bahia|kabum|netshoes|zattini|dafiti|enjoei|olx|shopify|\bwish\b|\bmeli\b|\bnuvem ?shop|bytedance|shpp brasil|marketplace vendas|epague|ips brazil|bass pago|confipag|paguefy|cn pay|jim\.com/i;
-  window.__ONLINE_RE = ONLINE;
   const INC_KW = {
     Salário: /sal[áa]rio|folha|proventos/i,
     YouTube: /youtube|adsense/i,
@@ -40,7 +37,7 @@
   const pad = (n) => String(n).padStart(2, '0');
   let S = { rows: [], flip: false, acc: '', file: '' };
   function guessCat(desc, type) {
-    if (type !== 'income' && ONLINE.test(desc) && !/prime ?video|amazon ?prime|kindle ?unl/i.test(desc))
+    if (type !== 'income' && isOnlinePurchase(desc))
       return 'Compras Online';
     try {
       const c = suggestCat(desc, type);
@@ -588,7 +585,7 @@
     });
     saveData();
     close();
-    refreshAll();
+    updateDashboard();
     try {
       renderAccounts();
     } catch (_) {}

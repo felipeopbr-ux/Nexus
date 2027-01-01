@@ -1,6 +1,3 @@
-#tab-piggybanks > *:not(#nb-pig2) {
-  display: none !important;
-}
 #nb-pig2 {
   display: grid;
   gap: var(--space-grid);

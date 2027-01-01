@@ -310,7 +310,7 @@
       .slice(0, 3);
   }
   function sug() {
-    var q = document.querySelector('.vd-quick'),
+    var q = document.querySelector('#tab-dashboard .nx-comparison'),
       el = $('ffSug');
     if (!q || typeof appState === 'undefined') return;
     var L = detect();
@@ -368,7 +368,7 @@
         p.recurring.push(r);
         showToast('Recorrência cadastrada!');
         try {
-          navigator.vibrate && navigator.vibrate(12);
+          navigator.vibrate?.(12);
         } catch (_) {}
       } else p.recDis.push(x.key);
       saveData();
@@ -380,8 +380,6 @@
   function all() {
     try {
       sug();
-      var f = $('ffFlow');
-      if (f) f.remove();
     } catch (e) {
       console.warn(e);
     }

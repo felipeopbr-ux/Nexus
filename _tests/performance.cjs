@@ -108,7 +108,11 @@ const server = require('http')
       'refresh',
       await p.evaluate(async () => {
         const tx = appState.transactions;
-        appState.transactions = Array.from({ length: 1500 }, (_, i) => ({ ...tx[i % 2], id: String(i) }));
+        appState.transactions = Array.from({ length: 1500 }, (_, i) => ({
+          ...tx[i % 2],
+          date: localToday(),
+          id: String(i)
+        }));
         window.ffRefRender();
         await new Promise((r) => setTimeout(r, 300));
         changes.nav = changes.panel = 0;
@@ -120,6 +124,26 @@ const server = require('http')
         }
         await new Promise((r) => setTimeout(r, 200));
         return { ...changes, median: times.sort((a, b) => a - b)[2] };
+      })
+    );
+    // Mede o fluxo de atualização completo, com as tabelas de outras abas ocultas.
+    console.log(
+      'dashboard',
+      await p.evaluate(() => {
+        appState.piggybanks = Array.from({ length: 15 }, (_, i) => ({
+          id: 'g' + i,
+          name: 'Meta ' + i,
+          amount: 50,
+          target: 500
+        }));
+        window.updateDashboard();
+        const times = [];
+        for (let j = 0; j < 5; j++) {
+          const start = performance.now();
+          for (let k = 0; k < 5; k++) window.updateDashboard();
+          times.push(performance.now() - start);
+        }
+        return { medianMsPerFive: times.sort((a, b) => a - b)[2] };
       })
     );
     await b.close();

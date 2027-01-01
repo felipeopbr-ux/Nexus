@@ -39,15 +39,6 @@
       compact.addEventListener('change', sync);
       sync();
     });
-    var pg = $('tab-piggybanks');
-    if (pg && !pg.querySelector('.vp-stats')) {
-      var hero = pg.firstElementChild;
-      if (hero)
-        hero.insertAdjacentHTML(
-          'beforeend',
-          '<div class="vp-stats"><div><small>Total guardado</small><b id="vpT">—</b></div><div><small>Meta geral</small><b id="vpP">0%</b></div><div><small>Cofrinhos</small><b id="vpN">0</b></div></div>'
-        );
-    }
     update();
   }
   function set(i, v) {
@@ -91,16 +82,6 @@
       set('vsHN', L.length + (L.length === 1 ? ' movimentação' : ' movimentações'));
       set('vsHI', F(si));
       set('vsHE', F(se));
-      var P = appState.piggybanks || [],
-        a = 0,
-        t = 0;
-      P.forEach(function (p) {
-        a += +p.amount || 0;
-        t += +p.target || 0;
-      });
-      set('vpT', F(a));
-      set('vpP', (t > 0 ? Math.min(100, Math.round((a / t) * 100)) : 0) + '%');
-      set('vpN', String(P.length));
     } catch (e) {}
   }
   if (window.__registerDashboardEnhancer) window.__registerDashboardEnhancer(update);

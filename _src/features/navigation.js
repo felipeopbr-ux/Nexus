@@ -21,6 +21,47 @@
     var t = document.querySelector('.tab-content:not(.hidden)');
     return t ? t.id.replace('tab-', '') : 'dashboard';
   }
+  window.shortcutBlocked = function (event) {
+    const active = document.activeElement;
+    return (
+      !window.nexusReady ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.repeat ||
+      active?.matches('input, textarea, select') ||
+      active?.isContentEditable ||
+      overlays().length > 0
+    );
+  };
+  var g = 0;
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || shortcutBlocked(e)) {
+      g = 0;
+      return;
+    }
+    var k = e.key.toLowerCase();
+    if (g && Date.now() - g < 1500) {
+      var map = {
+        d: 'dashboard',
+        e: 'incomes',
+        g: 'expenses',
+        c: 'piggybanks',
+        h: 'history',
+        t: 'accounts',
+        s: 'settings'
+      };
+      g = 0;
+      if (map[k]) {
+        e.preventDefault();
+        switchTab(map[k]);
+      }
+      return;
+    }
+    if (k === 'n') {
+      e.preventDefault();
+      quickAdd();
+    } else if (k === 'g') g = Date.now();
+  });
   function overlays() {
     var out = [].slice
       .call(document.querySelectorAll('.ffd-ov,#txEditModal,#ffSearchOv,[class*="inset-0"].fixed'))
@@ -29,9 +70,6 @@
         var cs = getComputedStyle(e);
         return cs.display !== 'none' && cs.visibility !== 'hidden';
       });
-    out = out.filter(function (e, i) {
-      return out.indexOf(e) === i;
-    });
     var sb = $('sidebar');
     if (sb && innerWidth < 768 && !sb.classList.contains('-translate-x-full')) out.push(sb);
     return out;
@@ -315,6 +353,7 @@
       ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') ||
       (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey)
     ) {
+      if (!window.nexusReady || e.isComposing || e.repeat || overlays().length) return;
       e.preventDefault();
       openSearch();
     }

@@ -94,7 +94,7 @@
       .slice(0, 3);
   }
   function ins() {
-    var q = document.querySelector('#ffD .r2') || document.querySelector('.vd-main');
+    var q = document.querySelector('#ffD .r2');
     if (!q || typeof appState === 'undefined') return;
     var c = $('ffIns');
     if (!c) {
@@ -258,7 +258,6 @@
     document.body.appendChild(o);
     draw();
   }
-  window.ffRecorrencias = recUI;
   function smart(m) {
     var d = $('qDesc'),
       a = $('qAmt');
@@ -351,7 +350,7 @@
       delete c.recId;
       appState.transactions.push(c);
       saveData();
-      refreshAll();
+      updateDashboard();
       buzz([12, 40, 12]);
       showToast('Duplicado para hoje!');
     }, 650);
@@ -375,7 +374,7 @@
   document.addEventListener(
     'click',
     function (e) {
-      if (e.target.closest('#bottomNav button,.nav-btn,.sb-item,.mb-pill,.vd-quick button')) buzz(6);
+      if (e.target.closest('#bottomNav button,.nav-btn,.sb-item,.mb-pill')) buzz(6);
     },
     true
   );

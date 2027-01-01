@@ -41,7 +41,7 @@ ${t.type === 'expense' ? `<input id="teMethod" class="${c}" placeholder="Forma d
     t.account = document.getElementById('teAcc').value || undefined;
     saveData();
     closeTxEdit();
-    refreshAll();
+    updateDashboard();
     showToast('Registro atualizado!');
   };
   document.body.appendChild(m);
@@ -148,7 +148,7 @@ function quickAdd() {
       T.push({ label: `${desc} ${formatCurr(amount)}`, type, amount, desc, category, account });
     saveData();
     closeTxEdit();
-    refreshAll();
+    updateDashboard();
   };
 }
 function quickAmount(input) {
@@ -204,7 +204,7 @@ function initPlan() {
     'beforeend',
     `<div class="fixed bottom-5 right-5 z-40 flex flex-col gap-2"><button aria-label="Ocultar valores" onclick="document.body.classList.toggle('hide-vals')" class="w-10 h-10 rounded-full bg-dark-card border border-dark-border text-gray-300 shadow-lg"><i class="fa-solid fa-eye-slash"></i></button><button aria-label="Lançamento rápido" onclick="quickAdd()" class="w-12 h-12 rounded-full bg-gold-500 text-black text-xl shadow-lg"><i class="fa-solid fa-plus"></i></button></div>`
   );
-  refreshAll();
+  updateDashboard();
 }
 const BANKS = {
   Nubank: '#8a05be',

@@ -1,5 +1,6 @@
 {
   "core.js": [
+    "_src/features/startup.js",
     "_src/core/finance.js",
     "_src/core/movements.js",
     "_src/core/totals.js",
@@ -9,6 +10,7 @@
     "_src/core/editor.js",
     "_src/core/accounts.js",
     "_src/core/suggestions.js",
+    "_src/features/online-categories.js",
     "_src/core/statement.js",
     "_src/core/settings.js",
     "_src/core/languages.js",
@@ -33,7 +35,6 @@
     "_src/features/layout.js",
     "_src/features/shortcuts.js",
     "_src/features/segments.js",
-    "_src/features/online-categories.js",
     "_src/features/preferences.js",
     "_src/features/wealth.js",
     "_src/features/view-modes.js",
@@ -42,7 +43,6 @@
     "_src/features/reimbursements.js",
     "_src/features/history-chips.js",
     "_src/features/goal-photo.js",
-    "_src/features/startup.js",
     "_src/features/toolbar.js",
     "_src/features/year.js",
     "_src/features/goals.js",

@@ -123,23 +123,10 @@
         }
       });
     document.addEventListener('keydown', function (e) {
-      var a = document.activeElement;
-      if (
-        (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) ||
-        (a && a.isContentEditable) ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.altKey ||
-        e.shiftKey
-      )
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !/^[1-8]$/.test(e.key) || shortcutBlocked(e))
         return;
-      if (document.querySelector('#pinLock, #nvOv, #txEditModal, [role=dialog]')) return;
-      var i = '12345678'.indexOf(e.key);
-      if (e.key.length !== 1 || i < 0) return;
       e.preventDefault();
-      try {
-        switchTab(KEYS[i]);
-      } catch (x) {}
+      switchTab(KEYS[Number(e.key) - 1]);
     });
   });
 })();

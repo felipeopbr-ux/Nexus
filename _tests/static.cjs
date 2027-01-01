@@ -5,7 +5,7 @@ const { Linter } = require('eslint');
 const lint = new Linter();
 const config = require('../_src/order.json');
 const rules = Object.fromEntries(
-  'no-unreachable no-dupe-keys no-dupe-args no-dupe-else-if no-duplicate-case no-redeclare no-self-assign no-constant-condition no-fallthrough no-unsafe-finally no-async-promise-executor no-invalid-regexp no-obj-calls no-unsafe-optional-chaining no-cond-assign no-eval no-new-func'
+  'no-unreachable no-unreachable-loop no-constant-binary-expression no-self-compare no-unsafe-negation no-const-assign no-unused-expressions no-dupe-keys no-dupe-args no-dupe-else-if no-duplicate-case no-redeclare no-self-assign no-constant-condition no-fallthrough no-unsafe-finally no-async-promise-executor no-invalid-regexp no-obj-calls no-unsafe-optional-chaining no-cond-assign no-eval no-new-func'
     .split(' ')
     .map((k) => [k, 'error'])
 );

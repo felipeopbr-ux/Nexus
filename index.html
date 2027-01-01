@@ -49,7 +49,7 @@ const volatileUI=(()=>{
 <meta name="msapplication-TileColor" content="#060D18">
 <meta name="msapplication-TileImage" content="./icon-192.png">
 <meta name="application-name" content="Nexus">
-<link rel="stylesheet" href="./base.css?v=db468aee6526">
+<link rel="stylesheet" href="./base.css?v=2f947b7bfeb5">
 <script>
 (function(){
 var u='./assets/nexus-mark.svg';
@@ -69,7 +69,6 @@ if(s.compact) h.setAttribute('data-compact',''); else h.removeAttribute('data-co
 if(s.noAnim) h.setAttribute('data-noanim',''); else h.removeAttribute('data-noanim');
 h.classList.toggle('dark',t!=='light'); h.style.colorScheme=(t==='light')?'light':'dark';
 };
-window.themeCol=function(k){var v=getComputedStyle(document.documentElement).getPropertyValue('--c-'+k).trim().split(/\s+/).join(',');return 'rgb('+v+')';};
 var st={};
 window.__applyTheme(st);
 if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(typeof appState!=='undefined'&&appState.settings)||st;if(c.theme==='system'){window.__applyTheme(c);try{updateDashboard();}catch(_){}}}catch(e){}});
@@ -95,7 +94,7 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
 :where(.nx-face[aria-hidden="true"]){visibility:hidden}
 </style>
 <link rel="stylesheet" href="./nexus.css?v=528addf32b0d">
-<link rel="stylesheet" href="./views.css?v=0a17d760328d">
+<link rel="stylesheet" href="./views.css?v=6be1c6daca7f">
 </head>
 <body class="bg-dark-bg text-gray-100 min-h-screen flex flex-col md:flex-row antialiased selection:bg-gold-500 selection:text-black"><div id="waiting" role="status"><span class="nx-loader"></span>Carregando Nexus…<button onclick="location.reload()">Recarregar</button></div>
     <!-- Mobile Header -->
@@ -228,72 +227,11 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
             <div id="toastContent" class="flex items-center space-x-3 px-4 py-3 rounded-xl shadow-2xl bg-dark-card border text-sm font-medium"></div>
         </div>
         <!-- TAB 1: DASHBOARD -->
-        <section id="tab-dashboard" class="tab-content space-y-6">
-
-            <!-- Key Metrics Cards Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <!-- Saldo Total -->
-                <div class="bg-dark-card border border-dark-border rounded-2xl p-5 relative overflow-hidden group hover:border-gold-500/50 transition duration-300">
-                    <div class="flex items-center justify-between text-gray-400 mb-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider">Saldo Líquido</span>
-                        <div class="w-8 h-8 rounded-lg bg-gold-500/10 text-gold-500 flex items-center justify-center text-sm">
-                            <i class="fa-solid fa-wallet"></i>
-                        </div>
-                    </div>
-                    <div class="text-2xl font-bold text-white tracking-tight" id="dashTotalBalance">R$ 0,00</div>
-                    <p class="text-[11px] text-gray-500 mt-2">Disponível livre</p>
-                </div>
-                <!-- Entradas do Mês -->
-                <div onclick="switchTab('incomes')" class="bg-dark-card border border-dark-border rounded-2xl p-5 relative overflow-hidden group hover:border-emerald-500/50 transition duration-300 cursor-pointer">
-                    <div class="flex items-center justify-between text-gray-400 mb-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider">Entradas</span>
-                        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm font-bold shadow-sm shadow-emerald-500/20">
-                            <i class="fa-solid fa-arrow-down"></i>
-                        </div>
-                    </div>
-                    <div class="text-2xl font-bold text-emerald-400 tracking-tight" id="dashIncome">R$ 0,00</div>
-                    <p class="text-[11px] text-gray-500 mt-2" id="dashIncomeSub">Clique para gerenciar entradas &rarr;</p>
-                </div>
-                <!-- Gastos do Mês -->
-                <div onclick="switchTab('expenses')" class="bg-dark-card border border-dark-border rounded-2xl p-5 relative overflow-hidden group hover:border-rose-500/50 transition duration-300 cursor-pointer">
-                    <div class="flex items-center justify-between text-gray-400 mb-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider">Gastos</span>
-                        <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center text-sm font-bold shadow-sm shadow-rose-500/20">
-                            <i class="fa-solid fa-arrow-up"></i>
-                        </div>
-                    </div>
-                    <div class="text-2xl font-bold text-rose-400 tracking-tight" id="dashExpense">R$ 0,00</div>
-                    <p class="text-[11px] text-gray-500 mt-2" id="dashExpenseSub">Clique para gerenciar gastos &rarr;</p>
-                </div>
-                <!-- Total Cofrinhos -->
-                <div onclick="switchTab('piggybanks')" class="bg-dark-card border border-dark-border rounded-2xl p-5 relative overflow-hidden group hover:border-blue-500/50 transition duration-300 cursor-pointer">
-                    <div class="flex items-center justify-between text-gray-400 mb-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider">Em Cofrinhos</span>
-                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center text-sm">
-                            <i class="fa-solid fa-piggy-bank"></i>
-                        </div>
-                    </div>
-                    <div class="text-2xl font-bold text-blue-400 tracking-tight" id="dashPiggyTotal">R$ 0,00</div>
-                    <p class="text-[11px] text-gray-500 mt-2">Guardado / Reservado</p>
-                </div>
-                <!-- Progresso Metas -->
-                <div onclick="switchTab('piggybanks')" class="bg-dark-card border border-dark-border rounded-2xl p-5 relative overflow-hidden group hover:border-purple-500/50 transition duration-300 cursor-pointer">
-                    <div class="flex items-center justify-between text-gray-400 mb-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider">Progresso Metas</span>
-                        <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center text-sm">
-                            <i class="fa-solid fa-bullseye"></i>
-                        </div>
-                    </div>
-                    <div class="text-2xl font-bold text-purple-400 tracking-tight" id="dashGoalsProgress">0%</div>
-                    <div class="w-full bg-dark-border h-1.5 rounded-full mt-3 overflow-hidden">
-                        <div id="dashGoalsProgressBar" class="bg-purple-500 h-full transition-all duration-500" style="width: 0%"></div>
-                    </div>
-                </div>
-            </div>
-            <!-- Native Canvas Charts Row -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Bar Chart: Fluxo Mensal -->
-                <div class="lg:col-span-2 bg-dark-card border border-dark-border rounded-2xl p-6 flex flex-col justify-between">
+        <section id="tab-dashboard" class="tab-content">
+            <section id="ffD"></section>
+            <details class="nx-comparison">
+                <summary>Comparar o fluxo com a média de gastos</summary>
+                <div class="vd-card vd-flow bg-dark-card border border-dark-border rounded-2xl p-6 flex flex-col justify-between">
                     <div class="flex items-center justify-between mb-4">
                         <div>
                             <h3 class="text-base font-bold text-white">Comparativo de Fluxo de Caixa</h3>
@@ -308,43 +246,7 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
                         <canvas id="barChartCanvas" class="w-full h-full"></canvas>
                     </div>
                 </div>
-                <!-- Donut Chart: Gastos por Categoria -->
-                <div class="bg-dark-card border border-dark-border rounded-2xl p-6 flex flex-col justify-between">
-                    <div class="mb-4">
-                        <h3 class="text-base font-bold text-white">Gastos por Categoria</h3>
-                        <p class="text-xs text-gray-400">Distribuição no período</p>
-                    </div>
-                    <div class="w-full h-52 relative flex items-center justify-center">
-                        <canvas id="donutChartCanvas" class="w-full h-full"></canvas>
-                    </div>
-                    <div id="donutLegend" class="mt-4 grid grid-cols-2 gap-2 text-xs">
-                        <!-- Dynamic Legend -->
-                    </div>
-                </div>
-            </div>
-            <!-- Recent Transactions Widget -->
-            <div class="bg-dark-card border border-dark-border rounded-2xl p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-bold text-white">Últimas Movimentações</h3>
-                    <button onclick="switchTab('history')" class="text-xs text-gold-500 hover:underline font-medium">Ver tudo &rarr;</button>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead class="text-gray-400 border-b border-dark-border uppercase">
-                            <tr>
-                                <th class="pb-3 font-semibold">Tipo</th>
-                                <th class="pb-3 font-semibold">Descrição</th>
-                                <th class="pb-3 font-semibold">Categoria / Origem</th>
-                                <th class="pb-3 font-semibold">Data</th>
-                                <th class="pb-3 font-semibold text-right">Valor</th>
-                            </tr>
-                        </thead>
-                        <tbody id="dashRecentTable" class="divide-y divide-dark-border/50 text-gray-300">
-                            <!-- Populated Dynamically -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            </details>
         </section>
         <!-- TAB 2: ENTRADAS (INCOME) -->
         <section id="tab-incomes" class="tab-content hidden space-y-6">
@@ -500,39 +402,7 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
         </section>
         <!-- TAB 4: COFRINHOS (PIGGYBANKS) -->
         <section id="tab-piggybanks" class="tab-content hidden space-y-6">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-dark-card border border-dark-border p-6 rounded-2xl">
-                <div>
-                    <h3 class="text-lg font-bold text-white">Cofrinhos e metas</h3>
-                    <p class="text-xs text-gray-400 mt-1">Cada cofrinho já é uma meta: defina o valor que quer alcançar e acompanhe o progresso.</p>
-                </div>
-                <button onclick="openPiggyModal()" class="bg-gold-500 hover:bg-gold-600 text-black font-semibold px-4 py-2.5 rounded-xl text-xs transition shadow-lg shadow-gold-500/20 flex items-center space-x-2">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Criar Cofrinho</span>
-                </button>
-            </div>
-            <div class="bg-dark-card border border-dark-border rounded-2xl p-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                    <div><h3 class="text-base font-bold text-white">Organização mensal</h3><p class="text-xs text-gray-400 mt-1">Consulte as movimentações de cada mês. O histórico fica registrado e o saldo acumulado segue para os meses seguintes.</p></div>
-                    <div class="flex gap-2"><select id="piggyMonthFilter" onchange="renderPiggyMonthly()" class="bg-dark-bg border border-dark-border rounded-xl px-3 py-2 text-xs text-white"><option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option></select><select id="piggyYearFilter" onchange="renderPiggyMonthly()" class="bg-dark-bg border border-dark-border rounded-xl px-3 py-2 text-xs text-white"></select></div>
-                </div>
-                <div id="piggyMonthlySummary" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-                <div class="mt-4 overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-gray-400 border-b border-dark-border"><tr><th class="py-2">Cofrinho</th><th class="py-2">Movimentação</th><th class="py-2">Data</th><th class="py-2 text-right">Valor</th></tr></thead><tbody id="piggyMonthlyBody" class="divide-y divide-dark-border/50 text-gray-300"></tbody></table></div>
-            </div>
-            <!-- Piggybank Grid -->
-            <div id="piggyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                <!-- Populated Dynamically -->
-            </div>
-            <div class="bg-dark-card border border-dark-border rounded-2xl p-5">
-                <div class="mb-3"><h3 class="text-base font-bold text-white"><i class="fa-solid fa-bullseye text-gold-500" style="margin-right:.5rem"></i>Metas e prazos</h3><p class="text-xs text-gray-400 mt-1">Defina um prazo e veja o ritmo necessário para cada cofrinho chegar na meta.</p></div>
-                <div class="nb" id="nb-goals"></div>
-            </div>
-            <div class="bg-dark-card border border-dark-border rounded-2xl p-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                    <div><h3 class="text-base font-bold text-white">Evolução financeira por mês</h3><p class="text-xs text-gray-400 mt-1">Acompanhe os cofrinhos e o resultado mensal (entradas menos gastos). O saldo líquido zera a cada mês. O mês inicial pode ser mudado em Configurações.</p></div>
-                    <span id="piggyEvolutionYearLabel" class="text-xs text-gold-500 font-semibold"></span>
-                </div>
-                <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-gray-400 border-b border-dark-border"><tr><th class="py-2">Mês</th><th class="py-2 text-right">Entradas líquidas nos cofrinhos</th><th class="py-2 text-right">Saldo em cofrinhos</th><th class="py-2 text-right">Saldo líquido do mês</th></tr></thead><tbody id="piggyEvolutionBody" class="divide-y divide-dark-border/50 text-gray-300"></tbody></table></div>
-            </div>
+            <div id="nb-pig2"></div>
         </section>
 <!-- TAB 6: CENTRAL HISTORY -->
         <section id="tab-history" class="tab-content hidden space-y-6">
@@ -681,11 +551,11 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
         </div>
     </div>
     <!-- JAVASCRIPT LOGIC -->
-    <script src="./core.js?v=b0e81ec63ba2"></script>
+    <script src="./core.js?v=79ce5a564c21"></script>
 
 <!-- nuvem-supabase -->
 <script src="./supabase.js?v=99a354a7e380"></script>
-<script src="./features.js?v=610b0a59d292"></script>
+<script src="./features.js?v=a42e59f214da"></script>
 
 <div id="ffOffline">Sem internet. Alterações ainda não enviadas podem ser perdidas.</div>
 
@@ -697,5 +567,5 @@ if(mq&&mq.addEventListener) mq.addEventListener('change',function(){try{var c=(t
 
 <button type="button" hidden id="nxSync" aria-live="polite"></button>
 
-<script src="./nexus.js?v=30347d43a34c"></script>
+<script src="./nexus.js?v=67d568d8b293"></script>
 </body></html>

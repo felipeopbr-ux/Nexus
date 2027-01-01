@@ -458,12 +458,7 @@
     if (!tab || typeof appState === 'undefined') return;
     top();
     document.body.classList.toggle('ffd-on', cur() === 'dashboard');
-    var el = $('ffD');
-    if (!el) {
-      el = document.createElement('section');
-      el.id = 'ffD';
-      tab.insertBefore(el, tab.firstChild);
-    }
+    const el = $('ffD');
     const r = ref(),
       mk = r.y + '-' + pad(r.m + 1);
     const {
@@ -612,28 +607,6 @@
     wire(months, r.m, r.y, prior);
     lastSignature = sig;
     lastLogos = logos;
-    [].forEach.call(
-      document.querySelectorAll('#tab-dashboard .vd-side>*').length
-        ? document.querySelectorAll('#tab-dashboard .vd-side>*')
-        : [],
-      function (c) {
-        if (/^\s*Minhas contas/i.test(c.textContent)) c.classList.add('ffdup');
-      }
-    );
-    [].forEach.call(
-      document.querySelectorAll(
-        '#tab-dashboard .vd-card,#tab-dashboard .vd-grid .bg-dark-card,#tab-dashboard .vd-grid section,#tab-dashboard .vd-grid>*>*'
-      ),
-      function (c) {
-        var t = (c.querySelector('h3,h2') || {}).textContent || '';
-        if (
-          /Últimas Movimenta|Gastos por Categoria|Minhas contas/i.test(t.trim()) &&
-          c !== el &&
-          !c.querySelector('#ffD')
-        )
-          c.classList.add('ffdup');
-      }
-    );
   }
   var _sw = window.switchTab;
   window.switchTab = function (id) {

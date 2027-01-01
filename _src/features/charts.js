@@ -207,7 +207,7 @@
       }
       if (idx !== cv._hover) {
         cv._hover = idx;
-        cv._redraw && cv._redraw();
+        cv._redraw?.();
       }
     };
     cv.addEventListener('pointermove', mv);
@@ -215,7 +215,7 @@
     cv.addEventListener('pointerleave', () => {
       if (cv._hover != null) {
         cv._hover = null;
-        cv._redraw && cv._redraw();
+        cv._redraw?.();
       }
     });
   }
@@ -223,7 +223,7 @@
     const cv = $(id);
     if (cv) {
       cv._hover = i;
-      cv._redraw && cv._redraw();
+      cv._redraw?.();
     }
   };
   window.renderBarChart = function () {
@@ -305,7 +305,8 @@
           ry = Math.max(T, ya - 18);
         ctx.fillStyle = tc('card');
         ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(L + 4, ry, tw, 15, 7) : ctx.rect(L + 4, ry, tw, 15);
+        if (ctx.roundRect) ctx.roundRect(L + 4, ry, tw, 15, 7);
+        else ctx.rect(L + 4, ry, tw, 15);
         ctx.fill();
         ctx.strokeStyle = tc('out', 0.5);
         ctx.setLineDash([]);
@@ -371,52 +372,6 @@
         } catch (_) {}
       });
     }
-  };
-  window.renderDonutChart = function (filtered) {
-    const cv = $('donutChartCanvas');
-    if (!cv) return;
-    const tot = {};
-    (filtered || []).forEach((t) => {
-      if (t.type !== 'expense') return;
-      const k = t.category || 'Outros';
-      tot[k] = (tot[k] || 0) + (Number(t.amount) || 0);
-    });
-    let rows = Object.entries(tot).sort((a, b) => b[1] - a[1]);
-    if (rows.length > 7) {
-      const rest = rows.slice(6).reduce((s, r) => s + r[1], 0);
-      rows = rows.slice(0, 6).concat([['Demais', rest]]);
-    }
-    const segs = rows.map(([k, v]) => ({
-      label: k,
-      value: v,
-      key: k,
-      color: k === 'Demais' ? '#828ea6' : catColor(k, 'expense')
-    }));
-    const total = segs.reduce((s, x) => s + x.value, 0),
-      lg = $('donutLegend');
-    if (lg)
-      lg.innerHTML = segs
-        .map((s, i) => {
-          const m = s.key === 'Demais' ? ['solid', 'ellipsis'] : catMeta(s.key, 'expense');
-          return `<div class="ff-leg" onmouseenter="ffDonutHover('donutChartCanvas',${i})" onmouseleave="ffDonutHover('donutChartCanvas',null)" onclick="ffDonutHover('donutChartCanvas',${i})" title="${esc(s.label)}: ${esc(money(s.value))}"><span class="ff-sw" style="color:${s.color};background:${_hexA(s.color, 0.18)}"><i class="fa-${m[0]} fa-${m[1]}"></i></span><span class="ff-ln">${esc(s.label)}</span><b>${Math.round((s.value / total) * 100)}%</b></div>`;
-        })
-        .join('');
-    cv._hover = null;
-    cv._redraw = () =>
-      donut(cv, segs, {
-        title: 'Total gasto',
-        sub: segs.length + (segs.length === 1 ? ' categoria' : ' categorias'),
-        empty: window.__t ? __t('Sem gastos') : 'Sem gastos'
-      });
-    cv._redraw();
-    wireDonut(cv);
-    cv.setAttribute('role', 'img');
-    cv.setAttribute(
-      'aria-label',
-      total > 0
-        ? 'Gastos por categoria, total ' + money(total) + '. Maior: ' + segs[0].label
-        : 'Sem gastos no período'
-    );
   };
   function line(cv, pts) {
     const g = setup(cv);
@@ -509,7 +464,7 @@
         });
         if (best !== cv._hover) {
           cv._hover = best;
-          cv._redraw && cv._redraw();
+          cv._redraw?.();
         }
         const cur = gm.pts[best],
           prev = gm.pts[best - 1],
@@ -526,7 +481,7 @@
       cv.addEventListener('pointerleave', () => {
         cv._hover = null;
         hideTip(cv);
-        cv._redraw && cv._redraw();
+        cv._redraw?.();
       });
     }
   }
@@ -603,7 +558,7 @@
       closeTxEdit();
       fillAccSelects();
       renderAccounts();
-      refreshAll();
+      updateDashboard();
       showToast('Conta atualizada!');
     };
     document.body.appendChild(m);
@@ -838,7 +793,7 @@ ${A.length < 1 || A.length + PG.length < 2 ? '<div class="ac-empty">Cadastre ao 
     }
     appState.transfers.push(rec);
     saveData();
-    refreshAll();
+    updateDashboard();
     renderAccounts();
     showToast('Transferência registrada!');
   };
@@ -859,103 +814,10 @@ ${A.length < 1 || A.length + PG.length < 2 ? '<div class="ac-empty">Cadastre ao 
     }
     appState.transfers = appState.transfers.filter((x) => x.id !== id);
     saveData();
-    refreshAll();
+    updateDashboard();
     renderAccounts();
     showToast('Transferência desfeita.');
   };
-  function injectDash() {
-    const tab = $('tab-dashboard');
-    if (!tab || $('dashBottom')) return;
-    const rt = $('dashRecentTable');
-    if (!rt) return;
-    let recent = rt;
-    while (recent && recent.parentElement !== tab) recent = recent.parentElement;
-    if (!recent) return;
-    const wrap = document.createElement('div');
-    wrap.id = 'dashBottom';
-    tab.insertBefore(wrap, recent);
-    wrap.appendChild(recent);
-    wrap.insertAdjacentHTML(
-      'beforeend',
-      `<div class="da-card"><div class="da-head"><div><div class="da-t">Minhas contas</div><div class="da-s" id="daSub">Total nas contas</div></div><button class="da-link" onclick="switchTab('accounts')">Ver contas &rarr;</button></div><div class="da-total acc-val" id="daTotal"></div><div class="da-spark"><canvas id="daSpark"></canvas></div><div id="daList" class="da-list"></div></div>`
-    );
-  }
-  function spark(cv, pts) {
-    const g = setup(cv);
-    if (!g) return;
-    const { ctx, w, h } = g;
-    const vals = pts.map((p) => p.value);
-    let lo = Math.min(...vals),
-      hi = Math.max(...vals);
-    if (hi === lo) {
-      hi += 1;
-      lo -= 1;
-    }
-    const X = (i) => 6 + ((w - 12) * i) / (pts.length - 1),
-      Y = (v) => 6 + (h - 12) * (1 - (v - lo) / (hi - lo));
-    const gr = ctx.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, gold(0.14));
-    gr.addColorStop(1, gold(0));
-    ctx.beginPath();
-    pts.forEach((p, i) => (i ? ctx.lineTo(X(i), Y(p.value)) : ctx.moveTo(X(i), Y(p.value))));
-    ctx.lineTo(X(pts.length - 1), h);
-    ctx.lineTo(X(0), h);
-    ctx.closePath();
-    ctx.fillStyle = gr;
-    ctx.fill();
-    ctx.beginPath();
-    pts.forEach((p, i) => (i ? ctx.lineTo(X(i), Y(p.value)) : ctx.moveTo(X(i), Y(p.value))));
-    ctx.strokeStyle = gold();
-    ctx.lineWidth = 2;
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-    const l = pts.length - 1;
-    ctx.beginPath();
-    ctx.arc(X(l), Y(pts[l].value), 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = gold();
-    ctx.fill();
-  }
-  function renderDashAccounts() {
-    const list = $('daList');
-    if (!list) return;
-    const A = appState.accounts || [],
-      bal = A.map((a) => accBalance(a)),
-      total = bal.reduce((s, v) => s + v, 0);
-    if (!A.length) {
-      $('daTotal').textContent = '—';
-      $('daSub').textContent = 'Nenhuma conta cadastrada';
-      list.innerHTML = `<div class="da-empty">Cadastre seus bancos para ver o saldo de cada um aqui.<br><button class="da-link" style="margin-top:.5rem" onclick="switchTab('accounts')">Cadastrar contas &rarr;</button></div>`;
-      const c = $('daSpark');
-      if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
-      return;
-    }
-    const pts = evoPts(),
-      dl = pts[pts.length - 1].value - pts[pts.length - 2].value;
-    $('daTotal').innerHTML = `<span class="${total < 0 ? 'da-neg' : ''}">${signed(total)}</span>`;
-    $('daSub').innerHTML =
-      `Total em ${A.length} conta${A.length > 1 ? 's' : ''} · <span class="${dl >= 0 ? 'da-pos' : 'da-neg'}">${dl >= 0 ? '▲' : '▼'} ${esc(money(Math.abs(dl)))}</span> no mês`;
-    list.innerHTML = A.map(
-      (a, i) =>
-        `<div class="da-row" onclick="window._accSel='${esc(a.id)}';switchTab('accounts')">${logoHTML(a, 26)}<span class="da-n">${esc(a.name)}</span><b class="acc-val ${bal[i] < 0 ? 'da-neg' : ''}">${signed(bal[i])}</b></div>`
-    ).join('');
-    const c = $('daSpark');
-    if (c) spark(c, pts);
-  }
-  injectDash();
-  const _ud = window.updateDashboard;
-  if (typeof _ud === 'function') {
-    window.updateDashboard = function () {
-      const r = _ud.apply(this, arguments);
-      try {
-        renderDashAccounts();
-      } catch (e) {
-        console.warn('[Contas] Falha ao atualizar o resumo do dashboard:', e);
-      }
-      return r;
-    };
-  } else {
-    console.warn('[Contas] updateDashboard indisponível; resumo de contas não foi conectado.');
-  }
   let rz;
   window.addEventListener('resize', () => {
     clearTimeout(rz);
@@ -966,28 +828,5 @@ ${A.length < 1 || A.length + PG.length < 2 ? '<div class="ac-empty">Cadastre ao 
       }
     }, 200);
   });
-  function watch(id, fn) {
-    const c = $(id);
-    if (!c || !c.parentElement || !window.ResizeObserver) return;
-    let t;
-    new ResizeObserver(() => {
-      clearTimeout(t);
-      t = setTimeout(fn, 80);
-    }).observe(c.parentElement);
-  }
-  window.addEventListener('load', () => {
-    try {
-      window.renderBarChart();
-      renderAccounts();
-      renderDashAccounts();
-    } catch (e) {
-      console.warn(e);
-    }
-    watch('barChartCanvas', () => window.renderBarChart());
-    watch('donutChartCanvas', () => {
-      const c = $('donutChartCanvas');
-      if (c && c._redraw) c._redraw();
-    });
-    watch('daSpark', () => renderDashAccounts());
-  });
+  window.addEventListener('load', () => renderAccounts(), { once: true });
 })();
