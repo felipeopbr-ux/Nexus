@@ -105,17 +105,17 @@ trim(),c=clean(document.getElementById("ruC").value).trim();if(!k||!c)return sho
 getElementById("ruT").value});saveData();renderSettings();showToast("Regra criada!")};window.ffDelRule=i=>{E().rules.splice(i,1);saveData();renderSettings()};const _del=window.
 deleteTransaction;window.deleteTransaction=function(id){const t=appState.transactions.find(x=>x.id===id);if(t){E().trash.unshift({tx:t,at:Date.now()});prune()}_del(
 id)};const _und=window.undoDelete;window.undoDelete=function(){const u=window._undo;if(u)E().trash=E().trash.filter(x=>x.tx.id!==u.id);_und()};window.ffRestore=
-function(id){const e=E(),i=e.trash.findIndex(x=>x.tx.id===id);if(i<0)return;const t=e.trash.splice(i,1)[0].tx;if(!appState.transactions.some(x=>x.id===t.id))appState.
-transactions.push(t);saveData();updateDashboard();renderSettings();showToast("Lançamento restaurado!")};window.ffPurge=function(id){const e=E();e.trash=id?e.trash.
-filter(x=>x.tx.id!==id):[];saveData();renderSettings()};window.tagChips=function(t){if(!t||!t.tags||!t.tags.length)return"";return'<div class="mt-1 flex flex-wr\
-ap gap-1">'+t.tags.map(g=>`<span class="tag-chip" onclick="filterTag('${esc(g)}')">#${esc(g)}</span>`).join("")+"</div>"};window.filterTag=function(g){pendingHistoryTag=
-g;switchTab("history")};window.ffDelTag=function(g){appState.transactions.forEach(t=>{if(t.tags)t.tags=t.tags.filter(x=>x!==g)});saveData();updateDashboard();renderSettings()};
-function initTags(){[["incDesc","incTags"],["expDesc","expTags"]].forEach(([a,b])=>{const d=document.getElementById(a);if(!d||document.getElementById(b))return;
-d.parentElement.insertAdjacentHTML("afterend",`<div><label for="${b}" class="block text-xs text-gray-400 mb-1">Etiquetas <span class="text-gray-600">(opcional, \
-separe por vírgula)</span></label><input id="${b}" maxlength="60" placeholder="Ex: viagem, canal" class="${d.className}"></div>`)});const cf=document.getElementById(
-"histCatFilter");if(cf&&!document.getElementById("histTagFilter"))cf.insertAdjacentHTML("afterend",`<select id="histTagFilter" onchange="renderHistoryTable()" a\
-ria-label="Etiqueta" class="${cf.className}"><option value="all">Etiquetas</option></select>`)}let busy=false;const BRAND_SVG='<span class="app-logo-img"></span\
->';function applyIdentity(){const e=E();document.documentElement.setAttribute("data-icons",e.icons);const image=/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.
+function(id){const e=E(),i=e.trash.findIndex(x=>x.tx.id===id);if(i<0)return;const t=e.trash.splice(i,1)[0].tx;if(!appState.transactions.some(x=>x.id===t.id)){appState.
+transactions.push(t);syncImportedRefund(t,true)}saveData();updateDashboard();renderSettings();showToast("Lançamento restaurado!")};window.ffPurge=function(id){
+const e=E();e.trash=id?e.trash.filter(x=>x.tx.id!==id):[];saveData();renderSettings()};window.tagChips=function(t){if(!t||!t.tags||!t.tags.length)return"";return'\
+<div class="mt-1 flex flex-wrap gap-1">'+t.tags.map(g=>`<span class="tag-chip" onclick="filterTag('${esc(g)}')">#${esc(g)}</span>`).join("")+"</div>"};window.filterTag=
+function(g){pendingHistoryTag=g;switchTab("history")};window.ffDelTag=function(g){appState.transactions.forEach(t=>{if(t.tags)t.tags=t.tags.filter(x=>x!==g)});saveData();
+updateDashboard();renderSettings()};function initTags(){[["incDesc","incTags"],["expDesc","expTags"]].forEach(([a,b])=>{const d=document.getElementById(a);if(!d||
+document.getElementById(b))return;d.parentElement.insertAdjacentHTML("afterend",`<div><label for="${b}" class="block text-xs text-gray-400 mb-1">Etiquetas <span\
+ class="text-gray-600">(opcional, separe por vírgula)</span></label><input id="${b}" maxlength="60" placeholder="Ex: viagem, canal" class="${d.className}"></di\
+v>`)});const cf=document.getElementById("histCatFilter");if(cf&&!document.getElementById("histTagFilter"))cf.insertAdjacentHTML("afterend",`<select id="histTagF\
+ilter" onchange="renderHistoryTable()" aria-label="Etiqueta" class="${cf.className}"><option value="all">Etiquetas</option></select>`)}let busy=false;const BRAND_SVG='\
+<span class="app-logo-img"></span>';function applyIdentity(){const e=E();document.documentElement.setAttribute("data-icons",e.icons);const image=/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.
 test(e.logo);const logos=[...document.querySelectorAll(".bg-gradient-to-tr")].filter(el=>el.classList.contains("shadow-lg")&&el.classList.contains("items-center"));
 let reset=false;logos.forEach(el=>{if(el.id==="brandLogo"||el.id==="brandLogoM"){el.innerHTML=image?`<img src="${e.logo}" alt="" style="width:100%;height:100%;o\
 bject-fit:cover;border-radius:inherit">`:BRAND_SVG.replace(/__ID__/g,el.id);return}if(e.logo)el.innerHTML=image?`<img src="${e.logo}" alt="" style="width:100%;h\
@@ -1279,30 +1279,30 @@ cebi”, o app cria uma Entrada (categoria Reembolsos) com o valor recebido.</p>
 $("rbTx").value),v=t?parse($("rbVal").value,t.amount):NaN;if(!t||isNaN(v)){showToast("Escolha o gasto e informe % ou valor.","error");return}t.reimbAmt=v;t.reimbDone=
 false;after();showToast("Reembolso registrado!")};window.ffRbEdit=function(id){var t=find(id);if(!t)return;Promise.resolve(window.ffInput?ffInput("Quanto vai vo\
 ltar? (ex.: 70% ou 46,90)",String(t.reimbAmt).replace(".",",")):prompt("Quanto vai voltar?")).then(function(v){var n=v?parse(v,t.amount):NaN;if(isNaN(n))return;
-t.reimbAmt=n;after()})};window.ffRbDel=function(id){var t=find(id);if(t){delete t.reimbAmt;delete t.reimbDone;after()}};window.ffRbRecv=function(id){var t=find(
-id);if(!t)return;Promise.resolve(window.ffInput?ffInput("Valor recebido (R$)",String(t.reimbAmt).replace(".",",")):prompt("Valor recebido",t.reimbAmt)).then(function(v){
-var n=v?parse(v,t.amount):NaN;if(isNaN(n))return;var d=new Date,today=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(
-2,"0");appState.transactions.push({id:"rb_"+t.id,type:"income",desc:"Reembolso: "+t.desc,amount:n,date:today,category:"Reembolsos",method:"Pix"});t.reimbAmt=n;t.
-reimbDone=true;after();showToast("Entrada de reembolso criada!")})};function dupKey(t){return[t.date,t.type,Number(t.amount).toFixed(2),String(t.desc).slice(0,4).
-toLowerCase()].join("|")}function dups(){var seen={},out=[];appState.transactions.forEach(function(t){var k=dupKey(t);if(seen[k])out.push(t);else seen[k]=t});return out}
-window.ffDupRemove=function(){var d=dups();if(!d.length)return;Promise.resolve(window.ffAsk?ffAsk("Remover "+d.length+" lançamento(s) duplicado(s)? Fica o prime\
-iro de cada grupo."):confirm("Remover duplicados?")).then(function(ok){if(!ok)return;var ids={};d.forEach(function(t){ids[t.id]=1});appState.transactions=appState.
-transactions.filter(function(t){return!ids[t.id]});after();if(window.switchTab)switchTab("obs")})};function dupCard(){var box=$("nb-obs"),d=dups();if(!box||!d.length)
-return;box.insertAdjacentHTML("afterbegin",'<details class="nx-duplicates"><summary>'+d.length+(d.length===1?" possível duplicado":" possíveis duplicados")+'<\
-/summary><div tabindex="0" aria-label="Revisar possíveis duplicados">'+d.map(function(t){return'<div class="text-xs text-gray-300">'+dt(t.date)+" · "+E(t.desc)+
-" · "+brl(t.amount)+"</div>"}).join("")+'</div><button class="'+B+'" onclick="ffDupRemove()">Remover duplicados</button></details>')}function install(){var nav=document.
-querySelector("#sidebar nav")||document.querySelector("nav"),main=document.querySelector("main");if(!nav||!main||!$("nav-obs")||typeof window.switchTab!=="funct\
-ion")return false;if($("nav-reimb"))return true;var b=document.createElement("button");b.id="nav-reimb";b.className=$("nav-obs").className;b.setAttribute("oncli\
-ck","switchTab('reimb')");b.innerHTML='<i class="fa-solid fa-rotate-left w-5 text-center"></i><span>Reembolsos</span>';$("nav-obs").insertAdjacentElement("after\
-end",b);main.insertAdjacentHTML("beforeend",'<section id="tab-reimb" class="tab-content hidden space-y-6"><div id="nb-reimb" class="space-y-4"></div></section>');
-window.addEventListener("nexus:refresh-view",({detail})=>{if(detail==="tab-reimb")draw();if(detail==="tab-obs")dupCard()});var sw=window.switchTab;window.switchTab=
-function(id){sw.apply(this,arguments);if(id==="obs")dupCard();if(id!=="reimb")return;$("pageTitle").textContent="Reembolsos";$("pageSubtitle").textContent="Dinh\
-eiro que deve voltar para você";var h=$("pageHeaderLogo");if(h){h.className="w-12 h-12 rounded-2xl border flex items-center justify-center text-xl shadow-lg bg\
--emerald-500/10 text-emerald-400 border-emerald-500/20";h.innerHTML='<i class="fa-solid fa-rotate-left"></i>'}draw()};badge();return true}window.addEventListener(
-"load",install,{once:true})})();;(function(){"use strict";var $=function(i){return document.getElementById(i)};var SECS={history:"Histórico",obs:"Observações",
-reimb:"Reembolsos"};var GOLD="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 text-gold-500 bg-g\
-old-500/10 border border-gold-500/20";function counts(){var t=typeof appState!=="undefined"&&appState&&appState.transactions||[];return{obs:t.filter(function(x){
-return x.note&&!x.noteDone}).length,reimb:t.filter(function(x){return x.reimbAmt>0&&!x.reimbDone}).length}}function html(cur){var c=counts();function chip(id,label,n){
+t.reimbAmt=n;after()})};window.ffRbDel=function(id){var t=find(id);if(t){delete t.reimbAmt;delete t.reimbDone;delete t.reimbCredit;after()}};window.ffRbRecv=function(id){
+var t=find(id);if(!t)return;Promise.resolve(window.ffInput?ffInput("Valor recebido (R$)",String(t.reimbAmt).replace(".",",")):prompt("Valor recebido",t.reimbAmt)).
+then(function(v){var n=v?parse(v,t.amount):NaN;if(isNaN(n))return;var d=new Date,today=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).
+padStart(2,"0");appState.transactions.push({id:"rb_"+t.id,type:"income",desc:"Reembolso: "+t.desc,amount:n,date:today,category:"Reembolsos",method:"Pix"});t.reimbAmt=
+n;t.reimbDone=true;after();showToast("Entrada de reembolso criada!")})};function dupKey(t){return[t.date,t.type,Number(t.amount).toFixed(2),String(t.desc).slice(
+0,4).toLowerCase()].join("|")}function dups(){var seen={},out=[];appState.transactions.forEach(function(t){var k=dupKey(t);if(seen[k])out.push(t);else seen[k]=t});
+return out}window.ffDupRemove=function(){var d=dups();if(!d.length)return;Promise.resolve(window.ffAsk?ffAsk("Remover "+d.length+" lançamento(s) duplicado(s)? F\
+ica o primeiro de cada grupo."):confirm("Remover duplicados?")).then(function(ok){if(!ok)return;var ids={};d.forEach(function(t){ids[t.id]=1});appState.transactions=
+appState.transactions.filter(function(t){return!ids[t.id]});after();if(window.switchTab)switchTab("obs")})};function dupCard(){var box=$("nb-obs"),d=dups();if(!box||
+!d.length)return;box.insertAdjacentHTML("afterbegin",'<details class="nx-duplicates"><summary>'+d.length+(d.length===1?" possível duplicado":" possíveis duplic\
+ados")+'</summary><div tabindex="0" aria-label="Revisar possíveis duplicados">'+d.map(function(t){return'<div class="text-xs text-gray-300">'+dt(t.date)+" · "+
+E(t.desc)+" · "+brl(t.amount)+"</div>"}).join("")+'</div><button class="'+B+'" onclick="ffDupRemove()">Remover duplicados</button></details>')}function install(){
+var nav=document.querySelector("#sidebar nav")||document.querySelector("nav"),main=document.querySelector("main");if(!nav||!main||!$("nav-obs")||typeof window.switchTab!==
+"function")return false;if($("nav-reimb"))return true;var b=document.createElement("button");b.id="nav-reimb";b.className=$("nav-obs").className;b.setAttribute(
+"onclick","switchTab('reimb')");b.innerHTML='<i class="fa-solid fa-rotate-left w-5 text-center"></i><span>Reembolsos</span>';$("nav-obs").insertAdjacentElement(
+"afterend",b);main.insertAdjacentHTML("beforeend",'<section id="tab-reimb" class="tab-content hidden space-y-6"><div id="nb-reimb" class="space-y-4"></div></sec\
+tion>');window.addEventListener("nexus:refresh-view",({detail})=>{badge();if(detail==="tab-reimb")draw();if(detail==="tab-obs")dupCard()});var sw=window.switchTab;
+window.switchTab=function(id){sw.apply(this,arguments);if(id==="obs")dupCard();if(id!=="reimb")return;$("pageTitle").textContent="Reembolsos";$("pageSubtitle").
+textContent="Dinheiro que deve voltar para você";var h=$("pageHeaderLogo");if(h){h.className="w-12 h-12 rounded-2xl border flex items-center justify-center tex\
+t-xl shadow-lg bg-emerald-500/10 text-emerald-400 border-emerald-500/20";h.innerHTML='<i class="fa-solid fa-rotate-left"></i>'}draw()};badge();return true}window.
+addEventListener("load",install,{once:true})})();;(function(){"use strict";var $=function(i){return document.getElementById(i)};var SECS={history:"Histórico",obs:"\
+Observações",reimb:"Reembolsos"};var GOLD="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 tex\
+t-gold-500 bg-gold-500/10 border border-gold-500/20";function counts(){var t=typeof appState!=="undefined"&&appState&&appState.transactions||[];return{obs:t.filter(
+function(x){return x.note&&!x.noteDone}).length,reimb:t.filter(function(x){return x.reimbAmt>0&&!x.reimbDone}).length}}function html(cur){var c=counts();function chip(id,label,n){
 return'<button type="button" class="hc-chip'+(cur===id?" on":"")+'" aria-pressed="'+String(cur===id)+'" data-t="'+id+`" onclick="switchTab('`+id+`')">`+label+(n?
 '<span class="hc-n">'+n+"</span>":"")+"</button>"}return'<div class="hc-bar" data-hc="1">'+chip("history","Lançamentos",0)+chip("obs","Observações",c.obs)+chip(
 "reimb","Reembolsos",c.reimb)+"</div>"}function paint(cur){Object.keys(SECS).forEach(function(id){var s=$("tab-"+id);if(!s)return;var old=s.querySelector(":scop\

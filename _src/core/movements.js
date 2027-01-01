@@ -39,10 +39,23 @@ function submitMovement(event, type, prefix) {
   updateDashboard();
   showToast(type === 'income' ? 'Entrada registrada com sucesso!' : 'Gasto registrado com sucesso!');
 }
+function syncImportedRefund(credit, received) {
+  if (!credit.reimbFor) return;
+  const expense = appState.transactions.find((t) => t.id === credit.reimbFor);
+  if (!expense?.reimbAmt || expense.reimbAmt !== credit.amount) return;
+  if (received && !expense.reimbDone) {
+    expense.reimbDone = true;
+    expense.reimbCredit = credit.id;
+  } else if (!received && expense.reimbCredit === credit.id) {
+    expense.reimbDone = false;
+    delete expense.reimbCredit;
+  }
+}
 function deleteTransaction(id) {
   const t = appState.transactions.find((x) => x.id === id);
   if (!t) return;
   appState.transactions = appState.transactions.filter((x) => x.id !== id);
+  syncImportedRefund(t, false);
   window._undo = t;
   saveData();
   updateDashboard();

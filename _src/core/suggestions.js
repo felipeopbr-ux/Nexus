@@ -126,6 +126,7 @@ function undoDelete() {
   const t = window._undo;
   if (!t) return;
   appState.transactions.push(t);
+  syncImportedRefund(t, true);
   window._undo = null;
   saveData();
   updateDashboard();

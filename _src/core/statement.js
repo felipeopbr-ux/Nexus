@@ -31,17 +31,28 @@
   };
   const INC_KW = {
     Salário: /sal[áa]rio|folha|proventos/i,
-    YouTube: /youtube|adsense/i,
-    Reembolsos: /estorno|reembolso|devolu/i
+    YouTube: /youtube|adsense/i
   };
   const pad = (n) => String(n).padStart(2, '0');
   let S = { rows: [], flip: false, acc: '', file: '' };
-  function guessCat(desc, type) {
-    if (type !== 'income' && isOnlinePurchase(desc))
-      return 'Compras Online';
+  // Uma devolução enviada continua sendo débito. A descrição não substitui o sinal do banco.
+  const refundPattern =
+    /\b(?:estornos?|estornad[oa]s?|reembolsos?|reembolsad[oa]s?|devolucao|devolucoes|devolvid[oa]s?|ressarcimentos?|restituicao|refund(?:ed|s)?|chargeback|reversal|cancelamento (?:de |da )?compra)\b/;
+  function refundText(text) {
+    const value = normalizeSearchText(text);
+    return (
+      refundPattern.test(value) &&
+      !/\b(?:estorno (?:de |do )?(?:reembolso|estorno)|cancelamento (?:de |do )?reembolso|nao reembolsavel)\b/.test(
+        value
+      )
+    );
+  }
+  function guessCat(desc, type, hint) {
+    if (type === 'income' && refundText((hint || '') + ' ' + desc)) return 'Reembolsos';
+    if (type !== 'income' && isOnlinePurchase(desc)) return 'Compras Online';
     try {
       const c = suggestCat(desc, type);
-      if (c) return c;
+      if (c && c !== 'Reembolsos') return c;
     } catch (_) {}
     const map = type === 'income' ? INC_KW : KW;
     for (const k in map) if (map[k].test(desc)) return k;
@@ -71,7 +82,13 @@
         date = raw ? chk(raw.slice(0, 4), raw.slice(4, 6), raw.slice(6, 8)) : null;
       const a = Number(tag(b, 'TRNAMT').replace(',', '.'));
       if (!date || !isFinite(a) || a === 0) return;
-      rows.push({ date, desc: tag(b, 'MEMO') || tag(b, 'NAME') || 'Sem descrição', a, id: tag(b, 'FITID') });
+      rows.push({
+        date,
+        desc: tag(b, 'MEMO') || tag(b, 'NAME') || 'Sem descrição',
+        a,
+        id: tag(b, 'FITID'),
+        hint: [tag(b, 'TRNTYPE'), tag(b, 'NAME')].join(' ')
+      });
     });
     return rows;
   }
@@ -116,13 +133,18 @@
       const m = { desc: [] };
       T[i].forEach((c, j) => {
         const h = c.trim().toLowerCase();
-        if (/^data/.test(h) && m.date === undefined) m.date = j;
-        else if (h === 'tipo') m.kind = j;
+        if (/^(data|date)/.test(h) && m.date === undefined) m.date = j;
+        else if (/^(?:tipo|type|natureza|d\/c|c\/d|tipo de movimento|tipo de transa[çc][ãa]o)$/.test(h))
+          m.kind = j;
         else if (/saldo/.test(h)) {
         } else if (/d[ée]bito|sa[ií]da/.test(h)) m.debit = j;
         else if (/cr[ée]dito|entrada/.test(h)) m.credit = j;
         else if (/^(valor|amount|montante)/.test(h)) m.amount = j;
-        else if (/descri|hist[óo]rico|lan[çc]amento|estabelecimento|t[íi]tulo|detalhe|memo|nome/.test(h))
+        else if (
+          /descri|hist[óo]rico|lan[çc]amento|estabelecimento|t[íi]tulo|detalhe|memo|nome|title|merchant/.test(
+            h
+          )
+        )
           m.desc.push(j);
       });
       if (
@@ -155,20 +177,24 @@
       const date = pDate(r[map.date]);
       if (!date) return;
       let a;
-      if (map.amount !== undefined && map.amount >= 0) a = parseBR(r[map.amount]);
-      else {
+      if (map.amount !== undefined && map.amount >= 0) {
+        const raw = (r[map.amount] || '').trim();
+        a = parseBR(raw.replace(/\s*[CD]$/i, ''));
+        if (/D$/i.test(raw)) a = -Math.abs(a);
+        if (/C$/i.test(raw)) a = Math.abs(a);
+      } else {
         const cr = map.credit !== undefined ? Math.abs(parseBR(r[map.credit])) || 0 : 0,
           db = map.debit !== undefined ? Math.abs(parseBR(r[map.debit])) || 0 : 0;
         a = cr - db;
       }
       if (!isFinite(a) || a === 0) return;
-      const direction = r[map.kind]?.trim().toLowerCase();
-      if (direction === 'gasto' || direction === 'saída') a = -Math.abs(a);
-      if (direction === 'entrada') a = Math.abs(a);
+      const direction = normalizeSearchText(r[map.kind]).trim();
+      if (/^(gasto|saida|despesa|d|debito|debit)$/.test(direction)) a = -Math.abs(a);
+      if (/^(entrada|receita|c|credito|credit)$/.test(direction)) a = Math.abs(a);
       const desc =
         [...new Set(map.desc.map((j) => (r[j] || '').trim()).filter(Boolean))].join(' - ') || 'Sem descrição';
       if (/^saldo\b/i.test(desc)) return;
-      rows.push({ date, desc: desc.slice(0, 80), a, id: '' });
+      rows.push({ date, desc: desc.slice(0, 80), a, id: '', hint: direction + ' ' + desc });
     });
     return rows;
   }
@@ -276,19 +302,17 @@
         .slice(0, 80);
       if (!desc || /saldo|total d|limite|vencimento|\brdb\b/i.test(desc)) return;
       let a;
-      if (!/[CD]$/.test(tok) && /recebid[ao]|\breceb\./i.test(desc)) a = Math.abs(num);
-      else if (
-        !/[CD]$/.test(tok) &&
-        /enviad[ao]|compra no (d[ée]bito|cr[ée]dito)|pagamento de boleto|saque/i.test(desc)
-      )
+      if (/D$/.test(tok)) a = -Math.abs(num);
+      else if (/C$/.test(tok)) a = Math.abs(num);
+      else if (/-/.test(tok)) a = -Math.abs(num);
+      else if (/devolu[cç][aã]o.*enviad|pix devolvido (?:por mim|ao pagador)/i.test(desc)) a = -Math.abs(num);
+      else if (refundText(desc) || /recebid[ao]|\breceb\./i.test(desc)) a = Math.abs(num);
+      else if (/enviad[ao]|compra no (d[ée]bito|cr[ée]dito)|pagamento de boleto|saque/i.test(desc))
         a = -Math.abs(num);
-      else if (/-/.test(tok.replace(/^R\$\s*/, '')) || /\sD$|\dD$/.test(tok)) a = -Math.abs(num);
-      else if (/\sC$|\dC$/.test(tok)) a = Math.abs(num);
-      else if (
-        /recebid|receb\.|dep[óo]sito|cr[ée]dito|sal[áa]rio|estorno|rendimento|reembolso|devolu/i.test(desc)
-      )
-        a = Math.abs(num);
-      else a = -Math.abs(num);
+      else
+        a = /recebid|dep[óo]sito|cr[ée]dito|sal[áa]rio|rendimento/i.test(desc)
+          ? Math.abs(num)
+          : -Math.abs(num);
       rows.push({ date, desc, a, id: '', guess: !/-/.test(tok) && !/[CD]$/.test(tok) });
     });
     return rows;
@@ -374,7 +398,43 @@
   };
   // Indexa por dia, valor e tipo. A comparação de descrições e a
   // tolerância de três dias permanecem as mesmas.
+  function refundCandidates(row) {
+    const amount = Math.round(Math.abs(row.a) * 100);
+    return (S.pending.get(amount) || []).filter((t) => t.date <= row.date && !t.reimbDone);
+  }
+  function refundControl(row, i) {
+    if (typeOf(row) !== 'income') return '';
+    const matches = refundCandidates(row);
+    if (row.cat !== 'Reembolsos' && !matches.length) return '';
+    if (!matches.length) return '<small class="st-refund">Crédito de reembolso</small>';
+    const label = document.createElement('label');
+    label.className = 'st-refund';
+    label.append(
+      row.cat === 'Reembolsos'
+        ? 'Vincular e marcar como recebido'
+        : 'Mesmo valor de reembolso pendente. Vincular?'
+    );
+    const select = document.createElement('select');
+    select.dataset.link = String(i);
+    select.setAttribute('aria-label', 'Reembolso da linha ' + (i + 1));
+    select.add(new Option('Só importar a entrada', ''));
+    for (const t of matches) {
+      const option = new Option(formatDate(t.date) + ' · ' + t.desc, t.id);
+      option.defaultSelected = row.link === t.id;
+      select.add(option);
+    }
+    label.append(select);
+    return label.outerHTML;
+  }
   function classify() {
+    S.pending = new Map();
+    for (const t of appState.transactions) {
+      if (t.type !== 'expense' || !t.id || t.reimbDone || !(t.reimbAmt > 0) || !compatibleAccount(t.account))
+        continue;
+      const key = Math.round(t.reimbAmt * 100);
+      if (!S.pending.has(key)) S.pending.set(key, []);
+      S.pending.get(key).push(t);
+    }
     const buckets = new Map(),
       ids = new Set();
     function key(t) {
@@ -388,13 +448,28 @@
     }
     for (const t of appState.transactions) if (compatibleAccount(t.account)) add(t, t.bankId);
     for (const row of S.rows) {
+      const type = typeOf(row);
+      if (row.lastType !== type) {
+        row.cat = null;
+        row.link = null;
+        row.lastType = type;
+      }
+      if (row.link && !refundCandidates(row).some((t) => t.id === row.link)) row.link = null;
       const prefix = key(row),
         day = dayNumber(row.date);
       const duplicate =
         (row.id && ids.has(String(row.id))) || buckets.get(prefix + day)?.some((t) => sameMovement(t, row));
       let similar = false;
       for (let delta = -3; !duplicate && !similar && delta <= 3; delta++) {
-        similar = buckets.get(prefix + (day + delta))?.some((t) => similarMovement(t, row, S.acc));
+        similar = buckets
+          .get(prefix + (day + delta))
+          ?.some(
+            (t) =>
+              similarMovement(t, row, S.acc) ||
+              (t.type === 'income' &&
+                t.category === 'Reembolsos' &&
+                refundText((row.hint || '') + ' ' + row.desc))
+          );
       }
       row.kind = duplicate ? 'dup' : similar ? 'sim' : 'new';
       row.sel = row.kind === 'new';
@@ -461,7 +536,7 @@
  <label><input type="checkbox" id="stFlip"> Inverter sinais</label></div>
  <div class="grid grid-cols-3 gap-2" id="stSum" aria-live="polite"></div>
  <div class="statement-list"><table><thead><tr><th><input id="stAll" aria-label="Marcar todos os registros exibidos" type="checkbox"></th><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th></tr></thead><tbody id="stBody"></tbody></table></div>
- <footer><button id="stSave">Importar selecionados</button></footer>`;
+ <footer><small id="stNotice" role="status"></small><button id="stSave">Importar selecionados</button></footer>`;
     modal.querySelector('small').textContent = S.file;
     modal.querySelector('header button').onclick = close;
     modal.oncancel = close;
@@ -469,16 +544,29 @@
     modal.onchange = (e) => {
       const el = e.target,
         r = S.rows[el.dataset.i];
+      document.getElementById('stNotice').textContent = '';
       if (el.id === 'stAcc' || el.id === 'stFlip') {
         S.acc = modal.querySelector('#stAcc').value;
+        S.view = 'all';
         S.flip = modal.querySelector('#stFlip').checked;
         classify();
         draw();
       } else if (el.id === 'stAll') {
         for (const item of S.rows) if (visible(item)) item.sel = el.checked;
         draw();
-      } else if (r && el.tagName === 'SELECT') r.cat = el.value;
-      else if (r) {
+      } else if (el.dataset.link !== undefined) {
+        const item = S.rows[el.dataset.link];
+        item.link = el.value || null;
+        if (item.link) {
+          item.sel = true;
+          item.cat = 'Reembolsos';
+        }
+        draw();
+      } else if (r && el.tagName === 'SELECT') {
+        r.cat = el.value;
+        r.link = null;
+        draw();
+      } else if (r) {
         r.sel = el.checked;
         el.closest('tr').classList.toggle('opacity-50', !r.sel);
         sum();
@@ -502,6 +590,7 @@
     modal.showModal();
   }
   function visible(r) {
+    if (S.view === 'refund') return r.cat === 'Reembolsos';
     return !S.view || S.view === 'all' || S.view === r.kind;
   }
   function syncAllSelection() {
@@ -529,6 +618,11 @@
       box('Selecionados', n + ' de ' + S.rows.length, 'text-white') +
       box('Entradas', formatCurr(inc), 'text-emerald-400') +
       box('Gastos', formatCurr(exp), 'text-rose-400');
+    const refunds = S.rows.filter((r) => r.cat === 'Reembolsos').length;
+    const linked = S.rows.filter((r) => r.sel && r.link).length;
+    document.getElementById('stSave').textContent = linked
+      ? 'Importar e confirmar ' + linked + (linked === 1 ? ' reembolso' : ' reembolsos')
+      : 'Importar selecionados';
     const cnt = { new: 0, sim: 0, dup: 0 };
     S.rows.forEach((r, i) => cnt[kind(r, i)]++);
     const fb = (k, l, c) =>
@@ -537,12 +631,15 @@
       .getElementById('stSum')
       .insertAdjacentHTML(
         'beforeend',
-        `<div class="col-span-3 flex flex-wrap items-center gap-2" id="stConc">${fb('all', 'Todos', S.rows.length)}${fb('new', 'Novos', cnt.new)}${fb('sim', 'Parecidos', cnt.sim)}${fb('dup', 'Já existem', cnt.dup)}<button type="button" data-only="1" class="px-2.5 py-1 rounded-lg bg-dark-border text-gray-300 ml-auto">Marcar só novos</button></div>`
+        `<div class="col-span-3 flex flex-wrap items-center gap-2" id="stConc">${fb('all', 'Todos', S.rows.length)}${fb('new', 'Novos', cnt.new)}${fb('sim', 'Parecidos', cnt.sim)}${fb('dup', 'Já existem', cnt.dup)}${refunds ? fb('refund', 'Reembolsos', refunds) : ''}<button type="button" data-only="1" class="px-2.5 py-1 rounded-lg bg-dark-border text-gray-300 ml-auto">Marcar só novos</button></div>`
       );
     document.getElementById('stConc').onclick = (e) => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.dataset.only) S.classify();
+      if (b.dataset.only)
+        S.rows.forEach((row) => {
+          row.sel = row.kind === 'new';
+        });
       else S.view = b.dataset.v;
       draw();
     };
@@ -550,17 +647,19 @@
   }
   function draw() {
     const body = document.getElementById('stBody');
+    document.getElementById('stNotice').textContent = '';
+    if (S.view === 'refund' && !S.rows.some(visible)) S.view = 'all';
     body.innerHTML = S.rows
       .map((r, i) => {
         const t = typeOf(r),
           inc = t === 'income',
           cats = inc ? INC_CATS : EXP_CATS,
-          cat = r.cat && cats.includes(r.cat) ? r.cat : guessCat(r.desc, t);
+          cat = r.cat && cats.includes(r.cat) ? r.cat : guessCat(r.desc, t, r.hint);
         r.cat = cats.includes(cat) ? cat : 'Outros';
         const dupe = r.kind === 'dup';
         const kd = kind(r, i);
-        if ((S.view || 'all') !== 'all' && S.view !== kd) return '';
-        return `<tr class="${r.sel ? '' : 'opacity-50'}"><td class="p-2"><input type="checkbox" aria-label="Selecionar linha ${i + 1}" data-i="${i}" ${r.sel ? 'checked' : ''}></td><td class="p-2 text-gray-400 whitespace-nowrap">${formatDate(r.date)}</td><td class="p-2 text-white">${esc(r.desc)}${dupe ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 text-[10px]">já existe</span>' : kd === 'sim' ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 text-[10px]">parecido (±3 dias)</span>' : ' <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px]">novo</span>'}</td><td class="p-2"><select aria-label="Categoria da linha ${i + 1}" data-i="${i}" class="bg-dark-bg border border-dark-border rounded-lg px-1.5 py-1 text-white">${cats.map((c) => `<option ${c === r.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></td><td class="p-2 text-right font-semibold whitespace-nowrap ${inc ? 'text-emerald-400' : 'text-rose-400'}">${inc ? '+' : '-'} ${formatCurr(Math.abs(r.a))} <button type="button" data-t="${i}" title="Trocar entre entrada e gasto" aria-label="Trocar tipo" class="ml-1 text-gray-500 hover:text-gold-500"><i class="fa-solid fa-right-left"></i></button></td></tr>`;
+        if (!visible(r)) return '';
+        return `<tr class="${r.sel ? '' : 'opacity-50'}"><td class="p-2"><input type="checkbox" aria-label="Selecionar linha ${i + 1}" data-i="${i}" ${r.sel ? 'checked' : ''}></td><td class="p-2 text-gray-400 whitespace-nowrap">${formatDate(r.date)}</td><td class="p-2 text-white">${esc(r.desc)}${dupe ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 text-[10px]">já existe</span>' : kd === 'sim' ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 text-[10px]">parecido (±3 dias)</span>' : ' <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px]">novo</span>'}</td><td class="p-2"><select aria-label="Categoria da linha ${i + 1}" data-i="${i}" class="bg-dark-bg border border-dark-border rounded-lg px-1.5 py-1 text-white">${cats.map((c) => `<option ${c === r.cat ? 'selected' : ''}>${c}</option>`).join('')}</select>${refundControl(r, i)}</td><td class="p-2 text-right font-semibold whitespace-nowrap ${inc ? 'text-emerald-400' : 'text-rose-400'}">${inc ? '+' : '-'} ${formatCurr(Math.abs(r.a))} <button type="button" data-t="${i}" title="Trocar entre entrada e gasto" aria-label="Trocar tipo" class="ml-1 text-gray-500 hover:text-gold-500"><i class="fa-solid fa-right-left"></i></button></td></tr>`;
       })
       .join('');
     sum();
@@ -568,6 +667,24 @@
   function save() {
     const picked = S.rows.filter((r) => r.sel);
     if (!picked.length) return;
+    const links = new Map();
+    for (const r of picked) {
+      if (!r.link) continue;
+      const expense = refundCandidates(r).find((t) => t.id === r.link);
+      if (
+        !expense ||
+        links.has(r.link) ||
+        r.cat !== 'Reembolsos' ||
+        typeOf(r) !== 'income' ||
+        !appState.transactions.includes(expense) ||
+        !sameCents(Math.abs(r.a), expense.reimbAmt)
+      ) {
+        document.getElementById('stNotice').textContent =
+          'Revise os vínculos. Cada pendência pode receber apenas uma entrada do mesmo valor.';
+        return;
+      }
+      links.set(r.link, expense);
+    }
     picked.forEach((r) => {
       const type = typeOf(r),
         t = {
@@ -581,14 +698,20 @@
       if (type === 'expense') t.method = 'Extrato';
       if (S.acc) t.account = S.acc;
       if (r.id) t.bankId = r.id;
+      if (r.link) {
+        const expense = links.get(r.link);
+        expense.reimbDone = true;
+        expense.reimbCredit = t.id;
+        t.reimbFor = r.link;
+      }
       appState.transactions.push(t);
     });
     saveData();
     close();
     updateDashboard();
-    try {
-      renderAccounts();
-    } catch (_) {}
+    const current = document.querySelector('main > .tab-content:not(.hidden)')?.id;
+    if (current === 'tab-accounts') renderAccounts();
+    window.dispatchEvent(new CustomEvent('nexus:refresh-view', { detail: current }));
     showToast(`${picked.length} lançamentos importados!`);
   }
 })();

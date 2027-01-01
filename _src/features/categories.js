@@ -65,7 +65,10 @@
       i = e.trash.findIndex((x) => x.tx.id === id);
     if (i < 0) return;
     const t = e.trash.splice(i, 1)[0].tx;
-    if (!appState.transactions.some((x) => x.id === t.id)) appState.transactions.push(t);
+    if (!appState.transactions.some((x) => x.id === t.id)) {
+      appState.transactions.push(t);
+      syncImportedRefund(t, true);
+    }
     saveData();
     updateDashboard();
     renderSettings();

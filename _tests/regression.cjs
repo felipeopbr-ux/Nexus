@@ -298,6 +298,56 @@ for (const engine of ['chromium', 'webkit'])
     assert.equal(row.conteudo.transactions.at(-1).type, 'expense');
     assert.equal(row.conteudo.transactions.at(-1).amount, 19.9);
     assert.deepEqual(await balances(), [165, 0.1, 50]);
+    await p.evaluate(() => {
+      const expense = appState.transactions.at(-1);
+      expense.reimbAmt = expense.amount;
+      expense.reimbDone = false;
+    });
+    await statement(
+      'estornos.csv',
+      'text/csv',
+      Buffer.from(
+        'Data;Tipo;Descrição;Valor\n02/02/2025;Crédito;Estorno Café;19,90\n03/02/2025;D;Devolução enviada;19,90\n04/02/2025;C;PIX recebido;19,90'
+      )
+    );
+    await p.selectOption('#stAcc', 'b');
+    assert.equal(await p.inputValue('#stBody select[data-i="0"]'), 'Reembolsos');
+    assert.notEqual(await p.inputValue('#stBody select[data-i="1"]'), 'Reembolsos');
+    assert.notEqual(await p.inputValue('#stBody select[data-i="2"]'), 'Reembolsos');
+    await p.check('#stFlip');
+    assert.notEqual(await p.inputValue('#stBody select[data-i="0"]'), 'Reembolsos');
+    await p.uncheck('#stFlip');
+    await p.selectOption('#stAcc', 'a');
+    assert.equal(await p.locator('#stBody [data-link]').count(), 0);
+    await p.selectOption('#stAcc', 'b');
+    await p.click('#stConc [data-v=refund]');
+    assert.equal(await p.locator('#stBody tr').count(), 1);
+    await p.click('#stConc [data-only]');
+    await p.click('#stConc [data-v=all]');
+    await p.selectOption('#stBody [data-link="0"]', { index: 1 });
+    await p.selectOption('#stBody [data-link="2"]', { index: 1 });
+    await p.click('#stSave');
+    assert.match(await p.innerText('#stNotice'), /apenas uma/);
+    assert.equal(await p.evaluate(() => appState.transactions.at(-1).reimbDone), false);
+    await p.uncheck('#stBody input[data-i="1"]');
+    await p.uncheck('#stBody input[data-i="2"]');
+    await p.click('#stSave');
+    await saved();
+    assert.equal(row.conteudo.transactions.at(-2).reimbDone, true);
+    assert.equal(row.conteudo.transactions.at(-1).reimbFor, row.conteudo.transactions.at(-2).id);
+    assert.deepEqual(await balances(), [165, 20, 50]);
+    await p.evaluate(() => deleteTransaction(appState.transactions.at(-1).id));
+    assert.equal(await p.evaluate(() => appState.transactions.at(-1).reimbDone), false);
+    await p.evaluate(() => undoDelete());
+    assert.equal(await p.evaluate(() => appState.transactions.at(-2).reimbDone), true);
+    await statement(
+      'credito.ofx',
+      'application/octet-stream',
+      Buffer.from('<OFX><STMTTRN><DTPOSTED>20250202<TRNAMT>19.90<NAME>Refund<MEMO>Cafeteria</STMTTRN></OFX>')
+    );
+    assert.equal(await p.inputValue('#stBody select'), 'Reembolsos');
+    assert.equal(await p.locator('#stBody input:checked').count(), 0);
+    await p.click('#stmtModal header button');
     await statement(
       'teste.ofx',
       'application/octet-stream',
@@ -315,11 +365,14 @@ for (const engine of ['chromium', 'webkit'])
     }
     const printer = await pw.chromium.launch({ channel: 'chrome' });
     const doc = await printer.newPage();
-    await doc.setContent('<p>03/02/2025 Padaria -1234,50</p>');
+    await doc.setContent(
+      '<p>03/02/2025 Padaria -1234,50</p><p>04/02/2025 Estorno de compra no debito 19,90</p>'
+    );
     const pdf = await doc.pdf();
     await printer.close();
     await statement('teste.pdf', 'application/pdf', pdf);
-    assert.equal(await p.locator('#stBody tr').count(), 1);
+    assert.equal(await p.locator('#stBody tr').count(), 2);
+    assert.equal(await p.inputValue('#stBody tr:nth-child(2) select'), 'Reembolsos');
     assert.match(await p.locator('#stBody').innerText(), /1\.234,50/);
     await p.click('#stmtModal header button');
     await tab('settings');
@@ -415,7 +468,10 @@ for (const engine of ['chromium', 'webkit'])
     assert.deepEqual(await p.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
     await p.reload();
     await p.waitForFunction(() => window.nexusReady);
-    assert.deepEqual(await balances(), [165, 0.1, 50]);
+    // A conta B recebeu o estorno de 19,90 após a compra.
+    assert.deepEqual(await balances(), [165, 20, 50]);
+    assert.equal(await p.evaluate(() => appState.transactions.filter((t) => t.reimbFor).length), 1);
+    assert.equal(await p.evaluate(() => appState.transactions.find((t) => t.reimbAmt)?.reimbDone), true);
     for (const id of [
       'dashboard',
       'incomes',

@@ -249,6 +249,7 @@
     if (t) {
       delete t.reimbAmt;
       delete t.reimbDone;
+      delete t.reimbCredit;
       after();
     }
   };
@@ -361,6 +362,7 @@
       '<section id="tab-reimb" class="tab-content hidden space-y-6"><div id="nb-reimb" class="space-y-4"></div></section>'
     );
     window.addEventListener('nexus:refresh-view', ({ detail }) => {
+      badge();
       if (detail === 'tab-reimb') draw();
       if (detail === 'tab-obs') dupCard();
     });

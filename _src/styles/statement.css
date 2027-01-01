@@ -2,6 +2,19 @@
   width: min(940px, 96vw);
   font-size: 14px;
 }
+#stmtModal > :not(.statement-list) {
+  flex: none;
+}
+#stmtModal > header {
+  align-items: center;
+}
+#stmtModal > footer {
+  background: var(--surface);
+}
+#stmtModal #stNotice:not(:empty) {
+  display: block;
+  margin-bottom: 8px;
+}
 #stmtModal small {
   overflow-wrap: anywhere;
 }
@@ -67,10 +80,31 @@
   }
   #stmtModal #stConc {
     grid-column: 1/-1;
+    gap: 5px;
+  }
+  #stmtModal #stConc button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  #stmtModal .statement-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #stmtModal .statement-options label {
+    gap: 6px;
+    font-size: 13px;
+  }
+  #stmtModal .statement-options label:first-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  #stmtModal #stAcc {
+    width: 100%;
+    min-width: 0;
   }
   #stmtModal tbody tr {
     display: grid;
-    grid-template-columns: 44px 1fr auto;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
     border-top: var(--nx-edge);
     align-items: center;
   }
@@ -84,6 +118,10 @@
     content: ' Marcar linhas visíveis';
     font-weight: 500;
   }
+  #stmtModal td:nth-child(2) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   #stmtModal td:nth-child(3),
   #stmtModal td:nth-child(4) {
     grid-column: 1/-1;
@@ -91,5 +129,56 @@
   }
   #stmtModal td:last-child {
     grid-area: 1/3;
+  }
+}
+
+#stmtModal .st-refund {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  color: var(--brand);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+#stmtModal .st-refund select {
+  width: min(230px, 70vw);
+}
+#stmtModal #stNotice {
+  color: var(--nx-negative);
+}
+
+@media (max-height: 670px), (max-width: 600px) {
+  #stmtModal .statement-list {
+    flex: none;
+    overflow: visible;
+  }
+  #stmtModal > footer {
+    position: sticky;
+    bottom: 0;
+    padding-block: 6px;
+    box-shadow: 0 12px var(--surface);
+    z-index: 2;
+  }
+  #stmtModal {
+    scroll-padding-bottom: 78px;
+  }
+}
+
+@media (max-width: 360px) {
+  #stmtModal .statement-options {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  #stmtModal .statement-options label:last-child {
+    min-height: 44px;
+  }
+  #stmtModal tbody tr {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  #stmtModal td:last-child {
+    grid-area: 2 / 1 / 3 / -1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-block: 0;
   }
 }

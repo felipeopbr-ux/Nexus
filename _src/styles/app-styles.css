@@ -4145,7 +4145,7 @@ html body .nb-row {
 }
 html body :is(#piggyModal, #piggyTxModal, #piggyHistModal) > div,
 html body #txEditModal > :is(div, form),
-html body :is(#ffSelModal, #ffDadosModal, #stmtModal) > div {
+html body :is(#ffSelModal, #ffDadosModal) > div {
   border-radius: 1.6rem !important;
   box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.7);
 }
@@ -4218,7 +4218,7 @@ html body .tab-content :is(input, select, textarea) {
 }
 html
   body
-  :is(#piggyModal, #piggyTxModal, #piggyHistModal, #txEditModal, #ffSelModal, #ffDadosModal, #stmtModal)
+  :is(#piggyModal, #piggyTxModal, #piggyHistModal, #txEditModal, #ffSelModal, #ffDadosModal)
   > div {
   max-height: 92vh;
   overflow-y: auto;
