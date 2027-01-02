@@ -13,7 +13,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.4rem 0.85rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   font-size: 12px;
   font-weight: 600;
   border: 1px solid rgb(var(--c-border));
@@ -37,7 +37,7 @@
   font-size: 10px;
   font-weight: 700;
   padding: 0.05rem 0.4rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   background: rgba(255, 255, 255, 0.12);
 }
 .hc-chip[data-t='reimb'] .hc-n {
@@ -93,7 +93,7 @@
 }
 .hx-editor label {
   display: grid;
-  gap: 8px;
+  gap: 4px;
   font-size: 0.85rem;
   font-weight: 650;
   color: var(--subtle);
@@ -112,6 +112,8 @@
 }
 .hx-editor button {
   grid-column: 1/-1;
+  background: var(--brand);
+  color: var(--mint-ink);
   justify-self: end;
   min-height: 44px;
   display: inline-flex;
@@ -164,4 +166,46 @@
     grid-column: auto;
     min-height: 44px;
   }
+}
+/* A linha móvel tem display:grid importante. */
+html body main table.ledger-preview > tbody > tr:nth-child(n+6),
+html body main table.ac-tbl.ledger-preview > tbody > tr:nth-child(n+4) {
+  display: none !important;
+}
+.ledger-toggle, .ledger-tools > summary {
+  min-height: 44px;
+  padding: 12px;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--brand);
+  cursor: pointer;
+}
+.ledger-toggle { width: 100%; }
+.ledger-tools > summary { background: var(--surface); border: var(--nx-edge); border-radius: var(--nx-radius); }
+.ledger-tools[open] > summary { margin-bottom: 8px; }
+.hx-entry {
+  display: grid;
+  gap: 4px 16px;
+  align-items: center;
+  background: var(--surface);
+  border: var(--nx-edge);
+  border-radius: var(--nx-control);
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+.hx-amount { text-align: right; font-variant-numeric: tabular-nums; }
+.hx-status {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--brand);
+  background: var(--brand-soft);
+  font-size: .75rem;
+}
+.hx-done .hx-status { color: var(--subtle); background: var(--nx-soft); }
+.hx-actions { display: flex; justify-content: end; gap: 8px; flex-wrap: wrap; }
+@media (min-width: 1024px) {
+  .hx-entry { grid-template-columns: minmax(0,1fr) auto; }
+  .hx-actions { grid-column: 2; grid-row: 1 / span 2; }
 }

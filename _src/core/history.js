@@ -89,6 +89,7 @@ function renderHistoryTable() {
     });
   items.sort(newestMovementFirst);
   if (items.length === 0) {
+    configurePreview(tbody, 0);
     tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-gray-500">Nenhum registro neste período.</td></tr>`;
     return;
   }

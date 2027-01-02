@@ -35,13 +35,13 @@
     p: SV('<path d="M12 5v14M5 12h14"/>')
   };
   var NAV = [
-    ['dashboard', 'Dashboard'],
-    ['incomes', 'Entradas'],
-    ['expenses', 'Gastos'],
-    ['history', 'Histórico'],
-    ['analysis', 'Análises'],
-    ['accounts', 'Contas'],
-    ['piggybanks', 'Cofrinhos']
+    ['dashboard', 'Dashboard', 'fa-house'],
+    ['incomes', 'Entradas', 'fa-download'],
+    ['expenses', 'Gastos', 'fa-upload'],
+    ['history', 'Histórico', 'fa-clock-rotate-left'],
+    ['analysis', 'Análises', 'fa-chart-column'],
+    ['accounts', 'Contas', 'fa-building-columns'],
+    ['piggybanks', 'Cofrinhos', 'fa-piggy-bank']
   ];
   var MORE = [
     ['fxnw', 'Patrimônio', 'tab'],
@@ -85,7 +85,9 @@
           (n[0] === c ? 'page' : 'false') +
           '" class="' +
           (n[0] === c ? 'on' : '') +
-          '">' +
+          '"><i class="fa-solid ' +
+          n[2] +
+          '" aria-hidden="true"></i>' +
           n[1] +
           '</button>'
         );
@@ -237,12 +239,11 @@
    <output>${MS[selected]}</output>
    <button type="button" aria-label="Próximo mês do gráfico" data-step="1">›</button>
   </div></div>
-  <div class="nx-totals" aria-live="polite">${['Entradas', 'Gastos'].map((name, i) => `<div><span><i class="nx-series-${i}"></i>${name}</span><b class="acc-val"></b><small class="nx-change acc-val"></small></div>`).join('')}</div>
   ${
     max
       ? `<div class="nx-plot" style="margin-inline-start:${gutter}px" tabindex="0" role="slider" aria-label="Mês do fluxo" aria-valuemin="1" aria-valuemax="12" aria-valuenow="${selected + 1}" aria-valuetext="${MS[selected]}">
    <svg class="nx-lines" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
-    ${[0, 1].map((i) => `<polyline points="${months.map((pair, m) => [(m + 0.5) * 100, 200 - (200 * pair[i]) / limit].join(',')).join(' ')}" vector-effect="non-scaling-stroke" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="${i ? 'var(--flow-out)' : 'var(--flow-in)'}"/>`).join('')}
+    ${[0, 1].map((i) => `<polyline points="${months.map((pair, m) => [(m + 0.5) * 100, 200 - (200 * pair[i]) / limit].join(',')).join(' ')}" vector-effect="non-scaling-stroke" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="${i ? 'var(--flow-out)' : 'var(--flow-in)'}"/>`).join('')}
    </svg>
    ${[0, 1, 2, 3, 4].map((k) => `<div class="nx-tick" aria-hidden="true" style="bottom:${k * 25}%"><span>${labels[k]}</span></div>`).join('')}
    ${bars}</div>`
@@ -254,16 +255,19 @@
     const root = document.querySelector('#ffD .nx-annual');
     if (!root) return;
     const nodes = [...root.querySelectorAll('.nx-month')];
-    const values = root.querySelectorAll('.nx-totals b');
+    const home = $('ffD');
+    const values = home.querySelectorAll('.kpi-flow b');
     const output = root.querySelector('output');
     function updateSummary(m) {
       const [income, expense] = months[m];
       const previous = m ? months[m - 1] : december;
       const net = income - expense;
       const rate = income > 0 ? (net / income) * 100 : null;
-      const panel = root.closest('.nx-balance');
-      panel.querySelector('.nx-net').textContent = $$(net);
-      panel.querySelector('.nx-rate').textContent = rate == null ? '' : 'Poupança ' + rate.toFixed(0) + '%';
+      home.querySelector('.nx-net').textContent = $$(net);
+      home.querySelector('.nx-rate').textContent = rate == null ? '' : 'Poupança ' + rate.toFixed(0) + '%';
+      home.querySelector('.kpi-bar').hidden = rate == null;
+      home.querySelector('.kpi-bar i').style.width = Math.max(0, Math.min(100, rate || 0)) + '%';
+      home.querySelectorAll('.kpi-spark i').forEach((bar) => bar.classList.toggle('on', +bar.dataset.m === m));
       values.forEach((node, i) => {
         const value = months[m][i];
         node.textContent = $$(value);
@@ -292,7 +296,7 @@
         !document.documentElement.hasAttribute('data-noanim') &&
         !matchMedia('(prefers-reduced-motion: reduce)').matches
       )
-        transition = root.querySelector('.nx-totals').animate?.(
+        transition = home.querySelector('.r0').animate?.(
           [
             { opacity: 0.5, transform: 'translateY(3px)' },
             { opacity: 1, transform: 'none' }
@@ -529,10 +533,17 @@
       pc == null
         ? ''
         : `<small class="nx-change acc-val">${pc >= 0 ? '+' : '−'}${Math.abs(pc).toFixed(2).replace('.', ',')}% no mês</small>`;
-    var h = `<div class="r1">
-      <section class="cd or nx-balance">
-        <div class="tl"><h3 class="tt">Resultado mensal</h3></div>
-        <div class="bal"><b class="nx-net acc-val"></b><span class="nx-rate acc-val"></span></div>
+    const spark = (i) => {
+      const max = Math.max(0, ...months.map((pair) => pair[i]));
+      if (!max) return '';
+      return `<div class="kpi-spark s${i} acc-val" aria-hidden="true">${months.map((pair, m) => `<i data-m="${m}" style="height:${(100 * pair[i]) / max}%"></i>`).join('')}</div>`;
+    };
+    var h = `<div class="r0">
+      <section class="cd kpi kpi-net"><h3>Resultado mensal</h3><b class="nx-net acc-val"></b><span class="nx-rate acc-val"></span><div class="kpi-bar acc-val" aria-hidden="true"><i></i></div></section>
+      ${['Entradas', 'Gastos'].map((name, i) => `<section class="cd kpi kpi-flow"><h3>${name}</h3><b class="acc-val"></b><small class="nx-change acc-val"></small>${spark(i)}</section>`).join('')}
+    </div><div class="r1">
+      <section class="cd nx-balance">
+        <div class="tl"><h3 class="tt">Fluxo do ano</h3></div>
         ${chart(months, r.m)}
       </section>
       <section class="cd nx-accounts">
@@ -548,9 +559,10 @@
       ${savingsPanel(goals)}
     </div>`;
     h +=
-      '<div class="r2"><div class="cd"><div class="hd"><h3>Transações recentes</h3><button type="button" id="ffRecBtn">Recorrências</button><button onclick="switchTab(\'history\')">Ver todas</button></div>' +
+      '<div class="r2"><div class="cd"><div class="tl"><h3 class="tt">Transações recentes</h3><button type="button" id="ffRecBtn">Recorrências</button><button onclick="switchTab(\'history\')">Ver todas</button></div>' +
       (rec.length
         ? rec
+            .slice(0, 2)
             .map(function (t) {
               var c = t.category || 'Outros',
                 inc = t.type === 'income';
@@ -575,7 +587,7 @@
         : '<div class="no">Nenhum lançamento neste período.</div>') +
       '</div>';
     h +=
-      '<div class="cd"><div class="hd"><h3>Despesas por categoria</h3><button onclick="switchTab(\'analysis\')">Ver análises</button></div>' +
+      '<div class="cd"><div class="tl"><h3 class="tt">Despesas por categoria</h3><button onclick="switchTab(\'analysis\')">Ver análises</button></div>' +
       (ks.length
         ? '<div class="cg">' +
           ks

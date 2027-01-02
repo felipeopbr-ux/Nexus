@@ -19,6 +19,7 @@ function onTransactionAction(event) {
 const renderedCells = new WeakMap();
 function renderTransactionRows(tbody, items, cells) {
   tbody.addEventListener('click', onTransactionAction);
+  configurePreview(tbody, items.length);
   const rows = Array.from(tbody.rows);
   const batch = document.createDocumentFragment();
   for (let index = 0; index < items.length; index++) {
@@ -78,8 +79,35 @@ function renderMovementTable(type) {
     `${rows.length} ${rows.length === 1 ? 'Registro' : 'Registros'}`;
   if (!rows.length) {
     const message = income ? 'Nenhuma entrada' : 'Nenhum gasto';
+    configurePreview(tbody, 0);
     tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-500">${message} neste período.</td></tr>`;
     return;
   }
   renderTransactionRows(tbody, rows, movementCells);
+}
+// A prévia mantém as linhas no DOM para pesquisa, edição e exportação.
+function configurePreview(tbody, count) {
+  if (!tbody) return;
+  const table = tbody.closest('table');
+  let toggle = table.parentElement.querySelector('.ledger-toggle');
+  const statement = table.classList.contains('ac-tbl');
+  if (count <= (statement ? 3 : 5)) {
+    table.classList.remove('ledger-preview');
+    toggle?.remove();
+    return;
+  }
+  if (!toggle) {
+    toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'ledger-toggle';
+    toggle.dataset.cfNo = 'true';
+    table.after(toggle);
+  }
+  function expand(open) {
+    table.classList.toggle('ledger-preview', !open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Mostrar menos' : 'Ver todos (' + count + ')';
+  }
+  toggle.onclick = () => expand(toggle.getAttribute('aria-expanded') !== 'true');
+  expand(toggle.getAttribute('aria-expanded') === 'true');
 }

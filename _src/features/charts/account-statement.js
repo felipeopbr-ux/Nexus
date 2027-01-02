@@ -61,6 +61,8 @@ function bindAccountSelection(el, statement) {
       const { header, body } = statementParts(statement, index);
       panel.querySelector('.ac-head').outerHTML = header;
       panel.querySelector('.ac-statement-body').innerHTML = body;
+      const tableBody = panel.querySelector('tbody');
+      if (tableBody) configurePreview(tableBody, tableBody.rows.length);
       const previous = statement.A.findIndex((item) => item.id === window._accSel);
       if (previous >= 0) mark(previous, false);
       mark(index, true);

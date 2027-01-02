@@ -11,9 +11,9 @@ html:root {
     height: 44px;
     flex-shrink: 0;
     border-radius: var(--cf-r-md) !important;
-    background: rgb(var(--cf-primary) / 0.12) !important;
-    border: 1px solid rgb(var(--cf-primary) / 0.22) !important;
-    color: rgb(var(--cf-link)) !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: rgb(var(--cf-text-soft)) !important;
     box-shadow: none !important;
     font-size: 1.05rem !important;
   }
@@ -152,7 +152,7 @@ html:root {
   max-height: calc(100dvh - 16px);
   background: var(--surface);
   border: var(--nx-edge);
-  border-radius: 16px;
+  border-radius: var(--nx-radius);
   box-shadow: 0 16px 36px #060f2429;
 }
 #monthBar .mb-pill:first-child {

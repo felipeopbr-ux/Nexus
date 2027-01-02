@@ -1,0 +1,195 @@
+/* Lucide Static 1.98.0. Mantém os seletores de ações e seus rótulos acessíveis. */
+@font-face {
+  font-family: 'Nexus Lucide';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/lucide-198.woff2') format('woff2');
+}
+i.fa-align-left::before,
+i.fa-arrow-down::before,
+i.fa-arrow-left::before,
+i.fa-arrow-trend-down::before,
+i.fa-arrow-trend-up::before,
+i.fa-arrow-up::before,
+i.fa-arrow-up-right-from-square::before,
+i.fa-bars::before,
+i.fa-bell::before,
+i.fa-bell-slash::before,
+i.fa-bitcoin-sign::before,
+i.fa-brazilian-real-sign::before,
+i.fa-building-columns::before,
+i.fa-bullseye::before,
+i.fa-calendar::before,
+i.fa-calendar-days::before,
+i.fa-camera::before,
+i.fa-car::before,
+i.fa-chart-column::before,
+i.fa-chart-line::before,
+i.fa-check::before,
+i.fa-check-circle::before, i.fa-circle-check::before,
+i.fa-chevron-down::before,
+i.fa-chevron-left::before,
+i.fa-chevron-right::before,
+i.fa-circle-info::before,
+i.fa-clock::before,
+i.fa-clock-rotate-left::before,
+i.fa-cloud::before,
+i.fa-cloud-arrow-up::before,
+i.fa-copy::before,
+i.fa-credit-card::before,
+i.fa-database::before,
+i.fa-desktop::before,
+i.fa-dollar-sign::before,
+i.fa-download::before,
+i.fa-ellipsis::before,
+i.fa-envelope::before,
+i.fa-eraser::before,
+i.fa-exclamation-circle::before,
+i.fa-eye::before,
+i.fa-eye-slash::before,
+i.fa-file-csv::before,
+i.fa-file-export::before,
+i.fa-file-import::before,
+i.fa-file-invoice-dollar::before,
+i.fa-file-pdf::before,
+i.fa-filter::before,
+i.fa-floppy-disk::before,
+i.fa-gear::before,
+i.fa-globe::before,
+i.fa-hand-holding-dollar::before,
+i.fa-house::before,
+i.fa-image::before,
+i.fa-laptop::before,
+i.fa-layer-group::before,
+i.fa-list-check::before,
+i.fa-lock::before,
+i.fa-magnifying-glass::before,
+i.fa-minus::before,
+i.fa-minus-circle::before,
+i.fa-moon::before,
+i.fa-motorcycle::before,
+i.fa-note-sticky::before,
+i.fa-palette::before,
+i.fa-paper-plane::before,
+i.fa-pen::before,
+i.fa-piggy-bank::before,
+i.fa-plane::before,
+i.fa-plus::before,
+i.fa-plus-circle::before,
+i.fa-print::before,
+i.fa-right-from-bracket::before,
+i.fa-right-left::before,
+i.fa-right-to-bracket::before,
+i.fa-rotate::before,
+i.fa-rotate-left::before,
+i.fa-scale-balanced::before,
+i.fa-shield-halved::before,
+i.fa-sliders::before,
+i.fa-sun::before,
+i.fa-table-cells-large::before,
+i.fa-tag::before,
+i.fa-tags::before,
+i.fa-trash::before,
+i.fa-trash-can::before,
+i.fa-triangle-exclamation::before,
+i.fa-upload::before,
+i.fa-user::before,
+i.fa-vault::before,
+i.fa-wallet::before,
+i.fa-xmark::before {
+  font-family: 'Nexus Lucide';
+  font-weight: 400;
+}
+i.fa-align-left::before { content: "\e185"; }
+i.fa-arrow-down::before { content: "\e042"; }
+i.fa-arrow-left::before { content: "\e048"; }
+i.fa-arrow-trend-down::before { content: "\e190"; }
+i.fa-arrow-trend-up::before { content: "\e191"; }
+i.fa-arrow-up::before { content: "\e04a"; }
+i.fa-arrow-up-right-from-square::before { content: "\e0b9"; }
+i.fa-bars::before { content: "\e115"; }
+i.fa-bell::before { content: "\e059"; }
+i.fa-bell-slash::before { content: "\e05a"; }
+i.fa-bitcoin-sign::before { content: "\e05b"; }
+i.fa-brazilian-real-sign::before { content: "\e052"; }
+i.fa-building-columns::before { content: "\e23a"; }
+i.fa-bullseye::before { content: "\e180"; }
+i.fa-calendar::before { content: "\e063"; }
+i.fa-calendar-days::before { content: "\e2b9"; }
+i.fa-camera::before { content: "\e064"; }
+i.fa-car::before { content: "\e1d5"; }
+i.fa-chart-column::before { content: "\e2a3"; }
+i.fa-chart-line::before { content: "\e2a5"; }
+i.fa-check::before { content: "\e06c"; }
+i.fa-check-circle::before, i.fa-circle-check::before { content: "\e226"; }
+i.fa-chevron-down::before { content: "\e06d"; }
+i.fa-chevron-left::before { content: "\e06e"; }
+i.fa-chevron-right::before { content: "\e06f"; }
+i.fa-circle-info::before { content: "\e0f9"; }
+i.fa-clock::before { content: "\e087"; }
+i.fa-clock-rotate-left::before { content: "\e1f5"; }
+i.fa-cloud::before { content: "\e088"; }
+i.fa-cloud-arrow-up::before { content: "\e091"; }
+i.fa-copy::before { content: "\e09e"; }
+i.fa-credit-card::before { content: "\e0aa"; }
+i.fa-database::before { content: "\e0ad"; }
+i.fa-desktop::before { content: "\e11d"; }
+i.fa-dollar-sign::before { content: "\e0b1"; }
+i.fa-download::before { content: "\e0b2"; }
+i.fa-ellipsis::before { content: "\e0b6"; }
+i.fa-envelope::before { content: "\e10f"; }
+i.fa-eraser::before { content: "\e28f"; }
+i.fa-exclamation-circle::before { content: "\e077"; }
+i.fa-eye::before { content: "\e0ba"; }
+i.fa-eye-slash::before { content: "\e0bb"; }
+i.fa-file-csv::before { content: "\e326"; }
+i.fa-file-export::before { content: "\e0c8"; }
+i.fa-file-import::before { content: "\e0c5"; }
+i.fa-file-invoice-dollar::before { content: "\e5ac"; }
+i.fa-file-pdf::before { content: "\e0cc"; }
+i.fa-filter::before { content: "\e0dc"; }
+i.fa-floppy-disk::before { content: "\e14d"; }
+i.fa-gear::before { content: "\e154"; }
+i.fa-globe::before { content: "\e0e8"; }
+i.fa-hand-holding-dollar::before { content: "\e5b8"; }
+i.fa-house::before { content: "\e0f5"; }
+i.fa-image::before { content: "\e0f6"; }
+i.fa-laptop::before { content: "\e1cd"; }
+i.fa-layer-group::before { content: "\e529"; }
+i.fa-list-check::before { content: "\e1d0"; }
+i.fa-lock::before { content: "\e10b"; }
+i.fa-magnifying-glass::before { content: "\e151"; }
+i.fa-minus::before { content: "\e11c"; }
+i.fa-minus-circle::before { content: "\e07e"; }
+i.fa-moon::before { content: "\e11e"; }
+i.fa-motorcycle::before { content: "\e1d2"; }
+i.fa-note-sticky::before { content: "\e303"; }
+i.fa-palette::before { content: "\e1dd"; }
+i.fa-paper-plane::before { content: "\e152"; }
+i.fa-pen::before { content: "\e12f"; }
+i.fa-piggy-bank::before { content: "\e13a"; }
+i.fa-plane::before { content: "\e1de"; }
+i.fa-plus::before { content: "\e13d"; }
+i.fa-plus-circle::before { content: "\e081"; }
+i.fa-print::before { content: "\e141"; }
+i.fa-right-from-bracket::before { content: "\e10e"; }
+i.fa-right-left::before { content: "\e24a"; }
+i.fa-right-to-bracket::before { content: "\e10d"; }
+i.fa-rotate::before { content: "\e145"; }
+i.fa-rotate-left::before { content: "\e148"; }
+i.fa-scale-balanced::before { content: "\e212"; }
+i.fa-shield-halved::before { content: "\e1ff"; }
+i.fa-sliders::before { content: "\e29a"; }
+i.fa-sun::before { content: "\e178"; }
+i.fa-table-cells-large::before { content: "\e1c1"; }
+i.fa-tag::before { content: "\e17f"; }
+i.fa-tags::before { content: "\e35c"; }
+i.fa-trash::before { content: "\e18d"; }
+i.fa-trash-can::before { content: "\e18e"; }
+i.fa-triangle-exclamation::before { content: "\e193"; }
+i.fa-upload::before { content: "\e19e"; }
+i.fa-user::before { content: "\e19f"; }
+i.fa-vault::before { content: "\e58f"; }
+i.fa-wallet::before { content: "\e204"; }
+i.fa-xmark::before { content: "\e1b2"; }

@@ -52,18 +52,19 @@
   function row(t) {
     var inc = t.type === 'income';
     return (
-      '<div class="rounded-xl border border-dark-border p-3 ' +
-      (t.noteDone ? 'opacity-60' : '') +
+      '<div class="hx-entry ' +
+      (t.noteDone ? 'hx-done' : '') +
       '">' +
       '<div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-white">' +
       E(t.desc) +
+      '<span class="hx-status">' + (t.noteDone ? 'Resolvida' : 'Pendente') + '</span>' +
       '</div>' +
       '<div class="text-[11px] text-gray-500">' +
       dt(t.date) +
       ' · ' +
       E(t.category) +
       '</div></div>' +
-      '<div class="text-sm font-bold whitespace-nowrap ' +
+      '<div class="text-sm font-bold hx-amount ' +
       (inc ? 'text-emerald-400' : 'text-rose-400') +
       '">' +
       (inc ? '+' : '-') +
@@ -75,7 +76,7 @@
       '"><i class="fa-regular fa-note-sticky text-amber-400 mr-1"></i>' +
       E(t.note) +
       '</div>' +
-      '<div class="mt-2 flex gap-2 flex-wrap"><button class="' +
+      '<div class="hx-actions"><button class="' +
       B +
       '" onclick="ffNoteDone(\'' +
       E(t.id) +

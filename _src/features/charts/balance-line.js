@@ -43,7 +43,7 @@ function line(cv, pts) {
   ctx.beginPath();
   pts.forEach((p, i) => (i ? ctx.lineTo(X(i), Y(p.value)) : ctx.moveTo(X(i), Y(p.value))));
   ctx.strokeStyle = gold();
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2;
   ctx.lineJoin = 'round';
   ctx.stroke();
   if (hov >= 0) {
@@ -63,7 +63,7 @@ function line(cv, pts) {
     ctx.arc(X(i), Y(p.value), big ? 5 : 3.5, 0, Math.PI * 2);
     ctx.fillStyle = tc('card');
     ctx.fill();
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2;
     ctx.strokeStyle = gold();
     ctx.stroke();
     ctx.textAlign = 'center';

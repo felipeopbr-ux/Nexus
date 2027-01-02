@@ -6,7 +6,7 @@
 .nb-card {
   background: rgb(var(--c-card));
   border: 1px solid rgb(var(--c-border));
-  border-radius: 1rem;
+  border-radius: var(--nx-radius);
   padding: 1.25rem;
 }
 .nb h3 {
@@ -91,8 +91,6 @@
 .nb-tbl th {
   text-align: left;
   font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: rgb(var(--c-text) / 0.45);
   padding: 0.4rem;
 }
@@ -123,7 +121,7 @@ html[data-theme='light'] :is(.nb-neg, #accBody .ac-neg) {
   font-size: 0.6875rem;
   font-weight: 700;
   padding: 0.1rem 0.5rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   background: rgb(var(--c-hover));
 }
 .nb-g {

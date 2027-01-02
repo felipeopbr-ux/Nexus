@@ -39,7 +39,7 @@ header.vs-strip.vs-single .vs-hero b {margin-left:auto}
 }
 .vs-hero,
 .vs-s {
-  border-radius: 1.5rem;
+  border-radius: var(--nx-radius);
   padding: 12px var(--space-panel);
   min-width: 0;
 }
@@ -50,15 +50,13 @@ header.vs-strip.vs-single .vs-hero b {margin-left:auto}
 .vs-strip small {
   display: block;
   font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.75;
+  font-weight: 600;
+  color: var(--subtle);
 }
 .vs-strip b {
   display: block;
   font-size: 1.2rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
   margin-top: 0.2rem;
   color: rgb(var(--c-text));
@@ -87,13 +85,13 @@ header.vs-strip.vs-single .vs-hero b {margin-left:auto}
   margin-top: 0.15rem;
 }
 .vs-strip.i .vs-hero {
-  background: linear-gradient(135deg, rgb(var(--g6)), rgb(var(--g6)));
+  background: rgb(var(--g6));
 }
 .vs-strip.e .vs-hero {
-  background: linear-gradient(135deg, #e11d48, #f97316);
+  background: #be123c;
 }
 .vs-strip.a .vs-hero {
-  background: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6)));
+  background: rgb(var(--g5));
 }
 .vs-pos {
   color: #10b981 !important;
@@ -307,10 +305,10 @@ header.vs-strip.vs-single .vs-hero b {margin-left:auto}
 html body .ac-panel,
 html body .ac-tile,
 html body .ac-card {
-  border-radius: 1.5rem !important;
+  border-radius: var(--nx-radius) !important;
 }
 html body .ac-tile.gold {
-  background: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6)) 60%, rgb(var(--g6))) !important;
+  background: rgb(var(--g5)) !important;
   border-color: transparent !important;
   color: #fff;
 }
@@ -336,7 +334,7 @@ html body .nb-tabs {
   display: inline-flex;
   gap: 0.25rem;
   padding: 0.25rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   background: rgb(var(--c-card));
   border: 1px solid rgb(var(--c-border));
   max-width: 100%;
@@ -345,7 +343,7 @@ html body .nb-tabs {
 html body .nb-tabs button {
   flex-shrink: 0;
   border: 0 !important;
-  border-radius: 9999px !important;
+  border-radius: var(--cf-r-pill) !important;
   padding: 0.5rem 1rem !important;
   font-weight: 700;
   white-space: nowrap;
@@ -356,7 +354,7 @@ html body .nb-tabs button.on {
   color: var(--mint-ink) !important;
 }
 html body .nb-card {
-  border-radius: 1.5rem !important;
+  border-radius: var(--nx-radius) !important;
 }
 #tab-history :is(select, input) {
   min-width: 0 !important;
@@ -421,7 +419,7 @@ html body .nav-group + .nav-group {
 }
 html body #sidebar .nav-btn {
   color: rgba(255, 255, 255, 0.82) !important;
-  border-radius: 1.1rem;
+  border-radius: var(--nx-radius);
 }
 html body #sidebar .nav-btn > i {
   background: rgba(255, 255, 255, 0.12) !important;
@@ -438,7 +436,7 @@ html body #sidebar .nav-btn.border {
   box-shadow: 0 14px 26px -14px rgba(0, 0, 0, 0.6) !important;
 }
 html body #sidebar .nav-btn.border > i {
-  background: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6))) !important;
+  background: rgb(var(--g5)) !important;
   color: #fff !important;
 }
 html body #backupBox {
@@ -477,7 +475,7 @@ html body #backupBox .sb-item > i {
 html body #backupBox #nvBtn {
   order: -1;
   aspect-ratio: auto;
-  border-radius: 1.1rem;
+  border-radius: var(--nx-radius);
   padding: 0.55rem 0.8rem !important;
   justify-content: flex-start;
   gap: 0.7rem;
@@ -511,14 +509,12 @@ html body #backupBox .sb-ver {
 }
 :is(#incomeForm, #expenseForm) > div:has(:is(#incAmount, #expAmount)) label {
   font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   font-weight: 700;
 }
 html body :is(#incAmount, #expAmount) {
   font-size: var(--value-primary) !important;
   line-height: 1.25;
-  font-weight: 800;
+  font-weight: 700;
   text-align: center;
   background: transparent !important;
   border: 0 !important;
@@ -557,15 +553,13 @@ html body :is(#incAmount, #expAmount) {
 }
 :is(#incomeForm, #expenseForm) label {
   font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  opacity: 0.75;
+  font-weight: 600;
+  color: var(--subtle);
 }
 :is(#incomeForm, #expenseForm) button[type='submit'] {
-  padding: 0.95rem 1rem !important;
+  padding: 12px 16px !important;
   font-size: 0.95rem !important;
-  margin-top: 0.2rem !important;
+  margin-top: 4px !important;
 }
 .vc-sel {
   display: none !important;
@@ -577,7 +571,7 @@ html body :is(#incAmount, #expAmount) {
 }
 .vc-chips button {
   padding: 0.42rem 0.85rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   border: 1px solid rgb(var(--c-border));
   background: rgb(var(--c-bg) / 0.5);
   color: rgb(var(--c-text));
@@ -590,12 +584,12 @@ html body :is(#incAmount, #expAmount) {
   border-color: rgb(var(--g5) / 0.6);
 }
 .vc-chips.inc button.on {
-  background: linear-gradient(135deg, rgb(var(--g6)), #34d399);
+  background: rgb(var(--g6));
   border-color: transparent;
   color: #fff;
 }
 .vc-chips.exp button.on {
-  background: linear-gradient(135deg, #e11d48, #f97316);
+  background: #be123c;
   border-color: transparent;
   color: #fff;
 }
@@ -603,13 +597,13 @@ html body :is(#incAmount, #expAmount) {
   display: inline-flex;
   gap: 0.2rem;
   padding: 0.25rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   background: rgb(var(--c-bg) / 0.55);
   border: 1px solid rgb(var(--c-border));
 }
 .vc-seg button {
   padding: 0.4rem 0.9rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   border: 0;
   background: none;
   color: rgb(var(--c-text) / 0.7);
@@ -618,12 +612,12 @@ html body :is(#incAmount, #expAmount) {
   cursor: pointer;
 }
 .vc-seg button.on {
-  background: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6)) 60%, rgb(var(--g6)));
+  background: rgb(var(--g5));
   color: #fff;
 }
 :is(#tab-incomes, #tab-expenses, #tab-history) table {
   border-collapse: separate !important;
-  border-spacing: 0 0.5rem;
+  border-spacing: 0 4px;
 }
 :is(#tab-incomes, #tab-expenses, #tab-history) thead th {
   background: none !important;
@@ -639,8 +633,7 @@ html body :is(#incAmount, #expAmount) {
 }
 :is(#incomeTableBody, #expenseTableBody, #historyTableBody) > tr > td {
   border: 0 !important;
-  padding-top: 9px !important;
-  padding-bottom: 9px !important;
+  padding-block: 6px !important;
 }
 :is(#incomeTableBody, #expenseTableBody, #historyTableBody) > tr > td:first-child {
   border-radius: 1.1rem 0 0 1.1rem;
@@ -687,16 +680,16 @@ html body :is(#incAmount, #expAmount) {
   width: auto !important;
 }
 #tab-history #histSearch {
-  border-radius: 9999px !important;
+  border-radius: var(--cf-r-pill) !important;
   padding-top: 0.65rem;
   padding-bottom: 0.65rem;
 }
 #tab-history select {
-  border-radius: 9999px !important;
+  border-radius: var(--cf-r-pill) !important;
 }
 @media (max-width: 767px) {
   html body :is(#incomeTableBody, #expenseTableBody, #historyTableBody) > tr {
-    padding: 11px 12px;
+    padding: 8px 12px;
     margin-bottom: 8px;
     border-radius: var(--nx-control);
     border-top: 0 !important;
@@ -721,37 +714,35 @@ html body :is(#incAmount, #expAmount) {
   }
 }
 html body .nb-g .nb-card {
-  border-radius: 1.3rem !important;
+  border-radius: var(--nx-radius) !important;
   padding: 1rem 1.1rem !important;
 }
 html body .nb-bar {
   height: 0.6rem !important;
-  border-radius: 9999px !important;
+  border-radius: var(--cf-r-pill) !important;
 }
 .va-hero {
   position: relative;
   overflow: hidden;
-  border-radius: 1.75rem;
+  border-radius: var(--nx-radius);
   padding: 1.4rem 1.6rem;
   color: #fff;
   margin-bottom: 1rem;
   background:
     radial-gradient(120% 140% at 105% -20%, rgba(190, 242, 100, 0.28), transparent 55%),
-    linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6)) 55%, rgb(var(--g6)));
+    rgb(var(--g5));
   box-shadow: 0 22px 40px -24px rgba(20, 85, 245, 0.85);
 }
 .va-hero small {
   display: block;
   font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   opacity: 0.8;
   color: #fff;
 }
 .va-hero > b {
   display: block;
   font-size: 2.4rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   color: #fff;
   line-height: 1.15;
@@ -760,9 +751,9 @@ html body .nb-bar {
   display: inline-block;
   margin-top: 0.4rem;
   padding: 0.3rem 0.8rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
   background: rgba(255, 255, 255, 0.2);
   color: #fff;
 }
@@ -781,14 +772,14 @@ html body .nb-bar {
 }
 .va-mini > div {
   padding: 0.7rem 0.9rem;
-  border-radius: 1.1rem;
+  border-radius: var(--nx-radius);
   background: rgba(255, 255, 255, 0.15);
 }
 .va-mini b {
   display: block;
   font-size: 1.1rem;
   color: #fff;
-  font-weight: 800;
+  font-weight: 700;
 }
 .va-mini em {
   font-style: normal;
@@ -822,16 +813,6 @@ html body .ac-head {
   position: relative;
   padding-left: 0.9rem;
 }
-html body .ac-head::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.15rem;
-  bottom: 0.15rem;
-  width: 0.28rem;
-  border-radius: 9px;
-  background: linear-gradient(180deg, rgb(var(--g5)), rgb(var(--g6)));
-}
 html body .ac-card {
   position: relative;
   overflow: hidden;
@@ -846,12 +827,12 @@ html body .ac-card::before {
   background: linear-gradient(180deg, rgb(var(--g5)), rgb(var(--g6)));
 }
 html body .ac-btn {
-  border-radius: 9999px !important;
-  background-image: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6)) 60%, rgb(var(--g6))) !important;
+  border-radius: var(--cf-r-pill) !important;
+  background-image: rgb(var(--g5)) !important;
   color: #fff !important;
 }
 html body .ac-in {
-  border-radius: 9999px !important;
+  border-radius: var(--cf-r-pill) !important;
 }
 html body .ac-tile .ac-big {
   font-size:clamp(.925rem,12cqi,1.4rem);
@@ -879,7 +860,7 @@ html body #brandLogoM:has(.app-logo-img) {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6)));
+  background: rgb(var(--g5));
   box-shadow:
     0 8px 18px -8px rgba(20, 85, 245, 0.9),
     0 0 0 2px rgba(255, 255, 255, 0.22);

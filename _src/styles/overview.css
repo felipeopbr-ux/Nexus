@@ -6,12 +6,8 @@
   gap: 8px;
   color: var(--on);
 }
-#ffD .r1 .tl {
-  min-height: 32px;
-  flex-wrap: wrap;
-}
-#ffD .r1 .tt {
-  font-weight: 680;
+#ffD .tt {
+  font-weight: 650;
   font-size: 0.96rem;
 }
 #ffD :is(.nx-accounts, .nx-savings) .pill {
@@ -57,10 +53,6 @@
 .nx-funds small {
   color: var(--subtle);
 }
-.nx-rate,
-.nx-totals .nx-change {
-  color: #ffffffde;
-}
 #ffD .nx-savings {
   container-type: inline-size;
 }
@@ -98,7 +90,7 @@
   letter-spacing: -0.035em;
   font-size: clamp(1.1rem, 6cqi, 1.35rem);
   line-height: 1.35;
-  font-weight: 720;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
 .nx-savings small {
@@ -117,7 +109,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .nx-goal-icon {
   display: grid;
@@ -166,7 +158,7 @@
 }
 .nx-goal-empty {
   margin-block: auto;
-  padding-block: 14px;
+  padding-block: 12px;
   font-size: 0.9rem;
   color: rgb(var(--c-text) / 0.78);
 }
@@ -178,17 +170,6 @@
 }
 
 /* Leitura secundária */
-#tab-dashboard .nx-comparison {
-  margin-top: 1.5rem;
-}
-#tab-dashboard #ffSug + .nx-comparison {
-  margin-top: 0.75rem;
-}
-@media (max-width: 1023px) {
-  #tab-dashboard #ffD + .nx-comparison {
-    margin-top: 4.5rem;
-  }
-}
 .nx-comparison summary {
   font-size: 0.9rem;
   font-weight: 650;
@@ -208,7 +189,7 @@
   }
   #ffD .nx-accounts,
   #ffD .nx-savings {
-    gap: 10px;
+    gap: 8px;
   }
   #ffD .nx-wallet .nx-logo > * {
     width: 28px !important;

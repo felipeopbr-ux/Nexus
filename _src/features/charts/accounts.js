@@ -188,7 +188,10 @@ ${A.length < 1 || A.length + PG.length < 2 ? '<div class="ac-empty">Cadastre ao 
     (A.length ? charts : '') +
     detail +
     orphanCard +
-    forms;
+    '<details class="ledger-tools"' + (A.length ? '' : ' open') +
+    '><summary>Nova conta ou transferência</summary>' + forms + '</details>';
+  const body = el.querySelector('#accountStatement tbody');
+  if (body) configurePreview(body, body.rows.length);
   bindAccountSelection(el, statement);
   const pts = evoPts(ledgers);
   const lc = $('acLine');

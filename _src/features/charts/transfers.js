@@ -2,6 +2,8 @@ window.acGo = function (transfer = false) {
   if ($('tab-accounts').classList.contains('hidden')) switchTab('accounts');
   const field = (transfer && $('tfFrom')) || $('acName');
   if (!field) return;
+  const tools = field.closest('details');
+  if (tools) tools.open = true;
   field.focus({ preventScroll: true });
   field.closest('.ac-panel').scrollIntoView({ block: 'center', behavior: 'instant' });
   if (transfer && !$('tfFrom')) showToast('Cadastre dois destinos antes de transferir.', 'error');

@@ -7,13 +7,13 @@ html:root[data-theme='light'] body {
 html:root[data-theme='light'] body :is(main .bg-dark-card, .vd-card, .vs-s) {
   background: var(--surface) !important;
   border: var(--nx-edge) !important;
-  border-radius: 16px !important;
+  border-radius: var(--nx-radius) !important;
   box-shadow: 0 1px 3px rgb(15 23 42/0.06) !important;
 }
 html:root[data-theme='light'] body :is(.vs-hero.vs-hero) {
-  background: linear-gradient(135deg, rgb(var(--g5)), rgb(var(--g6)) 60%, rgb(var(--g6))) !important;
+  background: rgb(var(--g5)) !important;
   border: 0 !important;
-  border-radius: 16px !important;
+  border-radius: var(--nx-radius) !important;
   box-shadow: 0 10px 24px -14px rgb(20 85 245/0.7) !important;
 }
 html:root[data-theme='light']
@@ -28,7 +28,7 @@ html:root[data-theme='light']
   display: none !important;
 }
 html:root[data-theme='light'] body #accBody :is(.ac-tile, .ac-hero, .ac-card, .ac-empty) {
-  border-radius: 16px !important;
+  border-radius: var(--nx-radius) !important;
   box-shadow: 0 1px 3px rgb(15 23 42/0.06) !important;
 }
 html:root[data-theme='light']

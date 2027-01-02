@@ -132,6 +132,7 @@
     "_src/styles/responsive.css",
     "_src/styles/compact.css",
     "_src/styles/brand.css",
+    "_src/styles/line-icons.css",
     "_src/styles/statement.css"
   ]
 }

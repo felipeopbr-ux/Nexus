@@ -116,7 +116,7 @@ function drawChart() {
     '<div id="fxChBody">' +
     (fresh
       ? ''
-      : '<div class="nb-mut" style="padding:2.5rem 0;text-align:center;font-size:.8rem">Carregando gráfico…</div>') +
+      : '<div class="nb-mut" style="padding:12px 0;text-align:center;font-size:.8rem">Carregando gráfico…</div>') +
     '</div>';
   ohlc(CH.id, CH.days)
     .then(function (d) {
@@ -125,7 +125,7 @@ function drawChart() {
     .catch(function () {
       if (key === chn && CUR === 'fxcr' && $('fxChBody'))
         $('fxChBody').innerHTML =
-          '<div class="nb-mut" style="padding:1.5rem 0;text-align:center;font-size:.8rem">Não consegui carregar o gráfico (sem internet ou limite da API).<br><br>' +
+          '<div class="nb-mut" style="padding:12px 0;text-align:center;font-size:.8rem">Não consegui carregar o gráfico (sem internet ou limite da API).<br><br>' +
           btn('Tentar de novo', 'FX.chart({})') +
           '</div>';
     });
@@ -133,12 +133,12 @@ function drawChart() {
 function paint(body, d) {
   if (!d || d.length < 2) {
     body.innerHTML =
-      '<div class="nb-mut" style="padding:1.5rem 0;text-align:center;font-size:.8rem">Sem dados para este período.</div>';
+      '<div class="nb-mut" style="padding:12px 0;text-align:center;font-size:.8rem">Sem dados para este período.</div>';
     return;
   }
   var n = d.length,
     W = Math.max(300, Math.floor(body.clientWidth) || 600),
-    H = W < 520 ? 270 : 380,
+    H = window.innerWidth < 768 ? 168 : 208,
     L = 6,
     R = 64,
     T = 10,

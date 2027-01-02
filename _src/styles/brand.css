@@ -26,7 +26,7 @@ html body #nxSync {
   color: white;
   background: var(--nx-ink);
   border: 1px solid rgb(var(--night) / 0.28);
-  border-radius: 24px;
+  border-radius: var(--nx-radius);
   font-weight: 600;
   font-size: 13px;
   box-shadow: 0 6px 24px #041c3426;
@@ -58,17 +58,17 @@ html body #nvOv.nv-gate {
 html body #nvOv.nv-gate .nv-card {
   max-width: 410px;
   border: var(--nx-edge);
-  border-radius: 18px;
-  padding: clamp(19px, 5vw, 32px);
+  border-radius: var(--nx-radius);
+  padding: 24px;
   box-shadow: 0 16px 40px #07172126;
 }
 html body #nvOv.nv-gate h3 {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   font-size: 26px;
   letter-spacing: -0.8px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 html body #nvOv.nv-gate h3 img {
   margin: 0;

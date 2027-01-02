@@ -78,12 +78,12 @@ on>
 /button>`;function newestMovementFirst(a,b){if(!a.date||!b.date||a.date===b.date)return 0;return a.date>b.date?-1:1}function onTransactionAction(event){const button=event.
 target.closest("button[data-tx-action]");const row=button?.closest("tr[data-tx-id]");if(!row||row.parentElement!==event.currentTarget)return;if(button.dataset.txAction===
 "edit")editTransaction(row.dataset.txId);if(button.dataset.txAction==="delete")deleteTransaction(row.dataset.txId)}const renderedCells=new WeakMap;function renderTransactionRows(tbody,items,cells){
-tbody.addEventListener("click",onTransactionAction);const rows=Array.from(tbody.rows);const batch=document.createDocumentFragment();for(let index=0;index<items.
-length;index++){const item=items[index];const html=cells(item);const id=item.type==="piggy"?void 0:String(item.id);const old=rows[index];if(old&&old.dataset.txId===
-id&&renderedCells.get(old)===html)continue;const row=document.createElement("tr");row.className="hover:bg-dark-hover transition";if(id!==void 0)row.dataset.txId=
-id;row.innerHTML=html;renderedCells.set(row,html);if(old)old.replaceWith(row);else batch.append(row)}for(let i=items.length;i<rows.length;i++)rows[i].remove();if(batch.
-childElementCount)tbody.append(batch)}function movementCells(t){const income=t.type==="income";const method=income?"":` <span class="text-[10px] text-gray-500 f\
-ont-normal">(${esc(t.method||"Geral")})</span>`;return`
+tbody.addEventListener("click",onTransactionAction);configurePreview(tbody,items.length);const rows=Array.from(tbody.rows);const batch=document.createDocumentFragment();
+for(let index=0;index<items.length;index++){const item=items[index];const html=cells(item);const id=item.type==="piggy"?void 0:String(item.id);const old=rows[index];
+if(old&&old.dataset.txId===id&&renderedCells.get(old)===html)continue;const row=document.createElement("tr");row.className="hover:bg-dark-hover transition";if(id!==
+void 0)row.dataset.txId=id;row.innerHTML=html;renderedCells.set(row,html);if(old)old.replaceWith(row);else batch.append(row)}for(let i=items.length;i<rows.length;i++)
+rows[i].remove();if(batch.childElementCount)tbody.append(batch)}function movementCells(t){const income=t.type==="income";const method=income?"":` <span class="t\
+ext-[10px] text-gray-500 font-normal">(${esc(t.method||"Geral")})</span>`;return`
     <td class="p-3"><div class="flex items-center space-x-2">
       ${categoryIconHTML(t.category,t.type)}
       <span class="font-medium text-gray-300">${esc(t.category)}</span>
@@ -96,45 +96,50 @@ ont-normal">(${esc(t.method||"Geral")})</span>`;return`
 replaceChildren()}}function renderMovementTable(type){const tbody=document.getElementById(type+"TableBody");if(!tbody)return;const income=type==="income";const inPeriod=periodFilter();
 const rows=appState.transactions.filter(t=>t.type===type&&inPeriod(t)).sort(newestMovementFirst);movementSummary(income?"vsI":"vsE",rows);document.getElementById(
 type+"CountBadge").textContent=`${rows.length} ${rows.length===1?"Registro":"Registros"}`;if(!rows.length){const message=income?"Nenhuma entrada":"Nenhum gasto";
-tbody.innerHTML=`<tr><td colspan="5" class="py-6 text-center text-gray-500">${message} neste período.</td></tr>`;return}renderTransactionRows(tbody,rows,movementCells)}
-;function periodFilter(){const month=document.getElementById("filterMonth").value;const year=document.getElementById("filterYear").value;const prefix=month==="a\
-ll"?year+"-":year+"-"+String(Number(month)+1).padStart(2,"0")+"-";return({date})=>{if(!date)return true;if(typeof date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(date))
-return date.startsWith(prefix);const legacy=new Date(date+"T00:00:00");return String(legacy.getFullYear())===year&&(month==="all"||String(legacy.getMonth())===month)}}
-function movementSummary(prefix,rows){let total=0,maximum=0;for(const row of rows){const amount=Number(row.amount)||0;total+=amount;maximum=Math.max(maximum,amount)}
-const value=document.getElementById(prefix+"T");value.textContent=formatCurr(total);value.closest(".vs-strip").classList.toggle("vs-single",rows.length<2);document.
-getElementById(prefix+"A").textContent=formatCurr(rows.length?total/rows.length:0);document.getElementById(prefix+"M").textContent=formatCurr(maximum)}function savingsOverview(goals){
-const totalPiggy=goals.reduce((sum,p)=>sum+(Number(p.amount)||0),0);const withTarget=goals.filter(p=>Number(p.target)>0);const target=withTarget.reduce((sum,p)=>sum+
-Number(p.target),0);const funded=withTarget.reduce((sum,p)=>sum+Math.min(Number(p.amount)||0,Number(p.target)),0);const progress=target>0?funded/target*100:0;return{
-totalPiggy,target,funded,progress,goalsPct:Math.round(progress)}}function renderMovementTab(tab){if(tab==="incomes")renderMovementTable("income");else if(tab===
-"expenses")renderMovementTable("expense");else if(tab==="history")renderHistoryTable()}function updateDashboard(){const active=document.querySelector("main > .t\
-ab-content:not(.hidden)");if(active)renderMovementTab(active.id.slice(4))};function openPiggyModal(id=null){document.getElementById("piggyForm").reset();resetPiggyPhoto(
-id);document.getElementById("piggyId").value=id||"";document.getElementById("piggyModalTitle").textContent=id?"Editar Cofrinho / Meta":"Novo Cofrinho / Meta";const initialLabel=document.
-getElementById("piggyInitialLabel");if(initialLabel)initialLabel.textContent=id?"Saldo Atual (R$)":"Saldo Inicial (R$)";if(id){const p=appState.piggybanks.find(
-x=>x.id===id);if(p){document.getElementById("piggyName").value=p.name;document.getElementById("piggyInitial").value=p.amount;document.getElementById("piggyTarge\
-t").value=p.target||"";document.getElementById("piggyDeadline").value=p.deadline||"";document.getElementById("piggyDesc").value=p.desc||"";document.getElementById(
-"piggyIcon").value=p.icon}}document.getElementById("piggyModal").classList.remove("hidden")}function closePiggyModal(){document.getElementById("piggyModal").classList.
-add("hidden")}function savePiggybank(e){e.preventDefault();if(piggyPhotoBusy)return;const id=document.getElementById("piggyId").value;const name=document.getElementById(
-"piggyName").value;const initial=parseFloat(document.getElementById("piggyInitial").value)||0;const target=parseFloat(document.getElementById("piggyTarget").value)||
-0;const deadline=document.getElementById("piggyDeadline").value;const desc=document.getElementById("piggyDesc").value.trim();const icon=document.getElementById(
-"piggyIcon").value;if(id){const p=appState.piggybanks.find(x=>x.id===id);if(p){const previousAmount=Number(p.amount)||0;const delta=initial-previousAmount;p.name=
-name;p.amount=initial;p.target=target;p.deadline=deadline;p.desc=desc;p.icon=icon;p.coverImage=piggyPhotoDraft;if(Math.abs(delta)>.009){appState.piggyLogs=appState.
-piggyLogs||[];appState.piggyLogs.push({id:"pl_"+uid(),piggyId:id,type:delta>0?"deposit":"withdraw",amount:Math.abs(delta),desc:"Ajuste de saldo do cofrinho",date:localToday()})}}}else{
-const newId="p_"+uid();appState.piggybanks.push({id:newId,name,amount:initial,target,deadline,desc,icon,coverImage:piggyPhotoDraft});appState.piggyLogs=appState.
-piggyLogs||[];appState.piggyLogs.push({id:"pl_"+uid(),piggyId:newId,type:"deposit",amount:initial,desc:"Aporte Inicial",date:localToday()})}saveData();closePiggyModal();
-updateDashboard();showToast("Cofrinho salvo com sucesso!")}function editPiggy(id){openPiggyModal(id)}async function deletePiggy(id){if(await ffAsk("Deseja exclu\
-ir este cofrinho? O valor guardado nele será apagado e NÃO volta para o saldo.")){appState.piggybanks=appState.piggybanks.filter(p=>p.id!==id);appState.piggyLogs=
-appState.piggyLogs.filter(l=>l.piggyId!==id);saveData();updateDashboard();showToast("Cofrinho excluído.","error")}}function openPiggyTxModal(piggyId){document.
-getElementById("piggyTxForm").reset();document.getElementById("piggyTxSourceId").value=piggyId;const targetSelect=document.getElementById("piggyTxTargetId");targetSelect.
-innerHTML="";appState.piggybanks.filter(p=>p.id!==piggyId).forEach(p=>{targetSelect.innerHTML+=`<option value="${p.id}">${esc(p.name)} (${formatCurr(p.amount)})\
-</option>`});togglePiggyTxFields();document.getElementById("piggyTxModal").classList.remove("hidden")}function closePiggyTxModal(){document.getElementById("pigg\
-yTxModal").classList.add("hidden")}function togglePiggyTxFields(){const type=document.getElementById("piggyTxType").value;const targetGroup=document.getElementById(
-"targetPiggyGroup");if(type==="transfer"){targetGroup.classList.remove("hidden")}else{targetGroup.classList.add("hidden")}}function savePiggyTransaction(e){e.preventDefault();
-const sourceId=document.getElementById("piggyTxSourceId").value;const type=document.getElementById("piggyTxType").value;const amount=r2(parseFloat(document.getElementById(
-"piggyTxAmount").value));if(!(amount>0)){showToast("Informe um valor maior que zero.","error");return}const desc=document.getElementById("piggyTxDesc").value||"\
-Movimentação";const today=localToday();const source=appState.piggybanks.find(p=>p.id===sourceId);if(!source)return;if(type==="deposit"){source.amount=r2(source.
-amount+amount);appState.piggyLogs.push({id:uid(),piggyId:sourceId,type:"deposit",amount,desc,date:today})}else if(type==="withdraw"){if(source.amount<amount){showToast(
-"Saldo insuficiente neste cofrinho!","error");return}source.amount=r2(source.amount-amount);appState.piggyLogs.push({id:uid(),piggyId:sourceId,type:"withdraw",amount,
-desc,date:today})}else if(type==="transfer"){const targetId=document.getElementById("piggyTxTargetId").value;const target=appState.piggybanks.find(p=>p.id===targetId);
+configurePreview(tbody,0);tbody.innerHTML=`<tr><td colspan="5" class="py-6 text-center text-gray-500">${message} neste período.</td></tr>`;return}renderTransactionRows(
+tbody,rows,movementCells)}function configurePreview(tbody,count){if(!tbody)return;const table=tbody.closest("table");let toggle=table.parentElement.querySelector(
+".ledger-toggle");const statement=table.classList.contains("ac-tbl");if(count<=(statement?3:5)){table.classList.remove("ledger-preview");toggle?.remove();return}
+if(!toggle){toggle=document.createElement("button");toggle.type="button";toggle.className="ledger-toggle";toggle.dataset.cfNo="true";table.after(toggle)}function expand(open){
+table.classList.toggle("ledger-preview",!open);toggle.setAttribute("aria-expanded",String(open));toggle.textContent=open?"Mostrar menos":"Ver todos ("+count+")"}
+toggle.onclick=()=>expand(toggle.getAttribute("aria-expanded")!=="true");expand(toggle.getAttribute("aria-expanded")==="true")};function periodFilter(){const month=document.
+getElementById("filterMonth").value;const year=document.getElementById("filterYear").value;const prefix=month==="all"?year+"-":year+"-"+String(Number(month)+1).
+padStart(2,"0")+"-";return({date})=>{if(!date)return true;if(typeof date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(date))return date.startsWith(prefix);const legacy=new Date(
+date+"T00:00:00");return String(legacy.getFullYear())===year&&(month==="all"||String(legacy.getMonth())===month)}}function movementSummary(prefix,rows){let total=0,
+maximum=0;for(const row of rows){const amount=Number(row.amount)||0;total+=amount;maximum=Math.max(maximum,amount)}const value=document.getElementById(prefix+"T");
+value.textContent=formatCurr(total);value.closest(".vs-strip").classList.toggle("vs-single",rows.length<2);document.getElementById(prefix+"A").textContent=formatCurr(
+rows.length?total/rows.length:0);document.getElementById(prefix+"M").textContent=formatCurr(maximum)}function savingsOverview(goals){const totalPiggy=goals.reduce(
+(sum,p)=>sum+(Number(p.amount)||0),0);const withTarget=goals.filter(p=>Number(p.target)>0);const target=withTarget.reduce((sum,p)=>sum+Number(p.target),0);const funded=withTarget.
+reduce((sum,p)=>sum+Math.min(Number(p.amount)||0,Number(p.target)),0);const progress=target>0?funded/target*100:0;return{totalPiggy,target,funded,progress,goalsPct:Math.
+round(progress)}}function renderMovementTab(tab){if(tab==="incomes")renderMovementTable("income");else if(tab==="expenses")renderMovementTable("expense");else if(tab===
+"history")renderHistoryTable()}function updateDashboard(){const active=document.querySelector("main > .tab-content:not(.hidden)");if(active)renderMovementTab(active.
+id.slice(4))};function openPiggyModal(id=null){document.getElementById("piggyForm").reset();resetPiggyPhoto(id);document.getElementById("piggyId").value=id||"";
+document.getElementById("piggyModalTitle").textContent=id?"Editar Cofrinho / Meta":"Novo Cofrinho / Meta";const initialLabel=document.getElementById("piggyIniti\
+alLabel");if(initialLabel)initialLabel.textContent=id?"Saldo Atual (R$)":"Saldo Inicial (R$)";if(id){const p=appState.piggybanks.find(x=>x.id===id);if(p){document.
+getElementById("piggyName").value=p.name;document.getElementById("piggyInitial").value=p.amount;document.getElementById("piggyTarget").value=p.target||"";document.
+getElementById("piggyDeadline").value=p.deadline||"";document.getElementById("piggyDesc").value=p.desc||"";document.getElementById("piggyIcon").value=p.icon}}document.
+getElementById("piggyModal").classList.remove("hidden")}function closePiggyModal(){document.getElementById("piggyModal").classList.add("hidden")}function savePiggybank(e){
+e.preventDefault();if(piggyPhotoBusy)return;const id=document.getElementById("piggyId").value;const name=document.getElementById("piggyName").value;const initial=parseFloat(
+document.getElementById("piggyInitial").value)||0;const target=parseFloat(document.getElementById("piggyTarget").value)||0;const deadline=document.getElementById(
+"piggyDeadline").value;const desc=document.getElementById("piggyDesc").value.trim();const icon=document.getElementById("piggyIcon").value;if(id){const p=appState.
+piggybanks.find(x=>x.id===id);if(p){const previousAmount=Number(p.amount)||0;const delta=initial-previousAmount;p.name=name;p.amount=initial;p.target=target;p.deadline=
+deadline;p.desc=desc;p.icon=icon;p.coverImage=piggyPhotoDraft;if(Math.abs(delta)>.009){appState.piggyLogs=appState.piggyLogs||[];appState.piggyLogs.push({id:"pl\
+_"+uid(),piggyId:id,type:delta>0?"deposit":"withdraw",amount:Math.abs(delta),desc:"Ajuste de saldo do cofrinho",date:localToday()})}}}else{const newId="p_"+uid();
+appState.piggybanks.push({id:newId,name,amount:initial,target,deadline,desc,icon,coverImage:piggyPhotoDraft});appState.piggyLogs=appState.piggyLogs||[];appState.
+piggyLogs.push({id:"pl_"+uid(),piggyId:newId,type:"deposit",amount:initial,desc:"Aporte Inicial",date:localToday()})}saveData();closePiggyModal();updateDashboard();
+showToast("Cofrinho salvo com sucesso!")}function editPiggy(id){openPiggyModal(id)}async function deletePiggy(id){if(await ffAsk("Deseja excluir este cofrinho? \
+O valor guardado nele será apagado e NÃO volta para o saldo.")){appState.piggybanks=appState.piggybanks.filter(p=>p.id!==id);appState.piggyLogs=appState.piggyLogs.
+filter(l=>l.piggyId!==id);saveData();updateDashboard();showToast("Cofrinho excluído.","error")}}function openPiggyTxModal(piggyId){document.getElementById("pig\
+gyTxForm").reset();document.getElementById("piggyTxSourceId").value=piggyId;const targetSelect=document.getElementById("piggyTxTargetId");targetSelect.innerHTML=
+"";appState.piggybanks.filter(p=>p.id!==piggyId).forEach(p=>{targetSelect.innerHTML+=`<option value="${p.id}">${esc(p.name)} (${formatCurr(p.amount)})</option>`});
+togglePiggyTxFields();document.getElementById("piggyTxModal").classList.remove("hidden")}function closePiggyTxModal(){document.getElementById("piggyTxModal").classList.
+add("hidden")}function togglePiggyTxFields(){const type=document.getElementById("piggyTxType").value;const targetGroup=document.getElementById("targetPiggyGroup");
+if(type==="transfer"){targetGroup.classList.remove("hidden")}else{targetGroup.classList.add("hidden")}}function savePiggyTransaction(e){e.preventDefault();const sourceId=document.
+getElementById("piggyTxSourceId").value;const type=document.getElementById("piggyTxType").value;const amount=r2(parseFloat(document.getElementById("piggyTxAmoun\
+t").value));if(!(amount>0)){showToast("Informe um valor maior que zero.","error");return}const desc=document.getElementById("piggyTxDesc").value||"Movimentação";
+const today=localToday();const source=appState.piggybanks.find(p=>p.id===sourceId);if(!source)return;if(type==="deposit"){source.amount=r2(source.amount+amount);
+appState.piggyLogs.push({id:uid(),piggyId:sourceId,type:"deposit",amount,desc,date:today})}else if(type==="withdraw"){if(source.amount<amount){showToast("Saldo \
+insuficiente neste cofrinho!","error");return}source.amount=r2(source.amount-amount);appState.piggyLogs.push({id:uid(),piggyId:sourceId,type:"withdraw",amount,desc,
+date:today})}else if(type==="transfer"){const targetId=document.getElementById("piggyTxTargetId").value;const target=appState.piggybanks.find(p=>p.id===targetId);
 if(!target||target.id===source.id){showToast(target?"Escolha um cofrinho de destino diferente.":"Selecione um cofrinho de destino.","error");return}if(source.amount<
 amount){showToast("Saldo insuficiente para transferir!","error");return}source.amount=r2(source.amount-amount);target.amount=r2(target.amount+amount);appState.piggyLogs.
 push({id:uid(),piggyId:sourceId,type:"transfer_out",amount,desc:`Transf. para ${target.name}`,date:today});appState.piggyLogs.push({id:uid(),piggyId:targetId,type:"\
@@ -167,14 +172,14 @@ l))return;items.push({id:l.id,source:"piggy",type:"piggy",desc:`${l.desc} [${nam
 date:l.date,amount:l.amount})})}document.getElementById("vsHT").textContent=formatCurr(income-expense);document.getElementById("vsHI").textContent=formatCurr(income);
 document.getElementById("vsHE").textContent=formatCurr(expense);document.getElementById("vsHN").textContent=count+(count===1?" movimentação":" movimentações");
 if(search)items=items.filter(i=>{return!search||normalizeSearchText(i.desc).includes(search)||normalizeSearchText(i.category).includes(search)});items.sort(newestMovementFirst);
-if(items.length===0){tbody.innerHTML=`<tr><td colspan="6" class="p-4 text-center text-gray-500">Nenhum registro neste período.</td></tr>`;return}renderTransactionRows(
-tbody,items,historyCells)}function historyCells(i){let badge="";let amountClass="";let prefix="";if(i.type==="income"){badge=`<span class="inline-flex items-cen\
-ter space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><i class="fa-solid fa-arrow-\
-down text-[9px]"></i><span>Entrada</span></span>`;amountClass="text-emerald-400";prefix="+ "}else if(i.type==="expense"){badge=`<span class="inline-flex items-c\
-enter space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20"><i class="fa-solid fa-arrow-up text\
--[9px]"></i><span>Gasto</span></span>`;amountClass="text-rose-400";prefix="- "}else{badge=`<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded\
--full text-[10px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20"><i class="fa-solid fa-piggy-bank text-[9px]"></i><span>Cofrinho</span></\
-span>`;amountClass="text-blue-400";prefix="• "}return`
+if(items.length===0){configurePreview(tbody,0);tbody.innerHTML=`<tr><td colspan="6" class="p-4 text-center text-gray-500">Nenhum registro neste período.</td></t\
+r>`;return}renderTransactionRows(tbody,items,historyCells)}function historyCells(i){let badge="";let amountClass="";let prefix="";if(i.type==="income"){badge=`<\
+span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500\
+/20"><i class="fa-solid fa-arrow-down text-[9px]"></i><span>Entrada</span></span>`;amountClass="text-emerald-400";prefix="+ "}else if(i.type==="expense"){badge=
+`<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20"><i\
+ class="fa-solid fa-arrow-up text-[9px]"></i><span>Gasto</span></span>`;amountClass="text-rose-400";prefix="- "}else{badge=`<span class="inline-flex items-cente\
+r space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20"><i class="fa-solid fa-piggy-bank text-[\
+9px]"></i><span>Cofrinho</span></span>`;amountClass="text-blue-400";prefix="• "}return`
 <td class="p-3">${badge}</td>
 <td class="p-3 font-medium text-white">${esc(i.desc)}${i.transaction?tagsHTML(i.transaction):""}</td>
 <td class="p-3 text-gray-400">${i.type==="income"||i.type==="expense"?categoryChipHTML(i.category,i.type):esc(i.category)}</td>

@@ -23,10 +23,10 @@ html:root[data-theme='dark'] {
 html:root {
   --cf-grad: var(--brand);
   --cf-r-sm: 8px;
-  --cf-r-md: 10px;
+  --cf-r-md: 8px;
   --cf-r-lg: var(--nx-radius);
   --cf-r-xl: 16px;
-  --cf-r-pill: 999px;
+  --cf-r-pill: 6px;
   --cf-s1: 4px;
   --cf-s2: 8px;
   --cf-s3: 12px;
@@ -80,10 +80,6 @@ html:root {
       transform var(--cf-dur) var(--cf-ease),
       box-shadow var(--cf-dur) var(--cf-ease),
       border-color var(--cf-dur);
-  }
-  & body :is(.cf-card, .vd-card, #ffV .vk > div):hover {
-    transform: translateY(-2px);
-    box-shadow: var(--cf-sh-md) !important;
   }
   & body .fixed .bg-dark-card {
     box-shadow: var(--cf-sh-lg) !important;
@@ -309,7 +305,7 @@ html:root {
     align-items: center;
     gap: 0.6rem;
     font-size: 1rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.02em;
   }
   & .cf-section-title > i {
@@ -332,7 +328,7 @@ html:root {
   }
   & .cf-page-head h2 {
     font-size: clamp(1.4rem, 2vw, 1.75rem);
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.035em;
   }
   & .cf-page-head p {
@@ -509,7 +505,7 @@ html:root {
   }
   & :is(#brand h1, #mobileHeader h1) {
     color: rgb(var(--cf-text)) !important;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.025em;
   }
   & :is(#brand p, #mobileHeader p) {
@@ -588,8 +584,6 @@ html:root {
     padding: 0.25rem 0.8rem 0.2rem;
     font-size: 0.65rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: rgba(255, 255, 255, 0.62) !important;
   }
   & #sidebar .nav-group + .nav-group {
@@ -618,7 +612,7 @@ html:root {
     background: #fff !important;
     border: 0 !important;
     outline: 0 !important;
-    border-radius: 1rem !important;
+    border-radius: var(--nx-radius) !important;
     color: rgb(var(--cf-primary-deep)) !important;
     box-shadow: 0 12px 24px -16px rgba(35, 12, 0, 0.75) !important;
     font-weight: 700;
@@ -649,8 +643,6 @@ html:root {
     order: -3;
     padding: 0.15rem 0.7rem 0.2rem !important;
     font-size: 0.65rem !important;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: rgba(255, 255, 255, 0.62) !important;
   }
   & #backupBox .sb-item {
@@ -700,7 +692,7 @@ html:root {
     grid-column: 1/-1;
     min-height: 2.8rem;
     padding: 0.4rem 0.55rem !important;
-    border-radius: 0.95rem !important;
+    border-radius: var(--nx-radius) !important;
   }
   & #backupBox #nvBtn > span.sb-two {
     display: flex;
@@ -736,17 +728,10 @@ html:root {
     padding-bottom: 0 !important;
     margin-bottom: var(--cf-s5) !important;
   }
-  & #pageHeaderLogo {
-    background: var(--cf-grad) !important;
-    color: rgb(var(--cf-on-primary)) !important;
-    border: 0 !important;
-    border-radius: var(--cf-r-md) !important;
-    box-shadow: 0 10px 20px -10px rgb(var(--cf-primary) / 0.8) !important;
-  }
   & #pageTitle {
     color: rgb(var(--cf-text)) !important;
     font-size: clamp(1.4rem, 2vw, 1.75rem) !important;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.035em;
   }
   & #pageSubtitle {
@@ -852,7 +837,7 @@ html:root {
     & .bn-btn.on {
       color: rgb(var(--cf-link)) !important;
       background: rgb(var(--cf-primary) / 0.12) !important;
-      font-weight: 800;
+      font-weight: 700;
     }
     & .bn-add {
       background: var(--cf-grad) !important;
@@ -921,7 +906,7 @@ html:root {
       font-weight: 700;
     }
     & main .tab-content h3 {
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -0.02em;
     }
 
@@ -1049,12 +1034,12 @@ html:root {
       color: rgb(var(--cf-text-soft)) !important;
     }
     & body :is(.ac-big) {
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -0.035em;
       font-variant-numeric: tabular-nums;
     }
     & body :is(.ac-h) {
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -0.02em;
     }
     & body .ff-row {
@@ -1065,7 +1050,7 @@ html:root {
       flex-direction: column;
       align-items: center;
       gap: 0.5rem;
-      padding: var(--cf-s6) var(--cf-s4);
+      padding: 12px;
       text-align: center;
       color: rgb(var(--cf-text-soft));
       font-size: 0.875rem;

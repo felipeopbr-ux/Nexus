@@ -195,7 +195,9 @@ for (const engine of ['chromium', 'webkit'])
       .evaluateAll((cards) => cards.map((card) => [card.offsetHeight, card.scrollWidth - card.clientWidth]));
     assert.equal(secondary.length, 2);
     assert.ok(secondary.every(([, overflow]) => overflow <= 1));
-    if (engine === 'chromium') assert.equal(secondary[0][0], secondary[1][0]);
+    // Os painéis agora terminam com o conteúdo, sem esticar o vizinho.
+    assert.equal(await p.locator('#ffD .r2').evaluate(e => getComputedStyle(e).alignItems), 'start');
+    assert.ok(secondary.every(([height]) => height > 0));
     // Medir a grade após a entrada dos painéis, sem incluir a translação da animação.
     await p
       .locator('#ffD .r1 > .cd')

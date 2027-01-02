@@ -40,9 +40,9 @@ html[data-theme='light'] body :is(input, select, textarea).bg-transparent {
 .pg-chip {
   flex: none;
   font-size: 0.64rem;
-  font-weight: 800;
+  font-weight: 700;
   padding: 0.22rem 0.55rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   background: rgb(var(--g5) / 0.13);
   color: rgb(var(--g5));
   white-space: nowrap;
@@ -56,22 +56,11 @@ html[data-theme='light'] body :is(input, select, textarea).bg-transparent {
 }
 .pg-card .nb-bar {
   height: 8px !important;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
 }
 .pg-card .nb-bar i {
   border-radius: inherit;
   transition: width 0.5s;
-}
-.pg-act {
-  gap: 0.4rem;
-}
-.pg-act .nb-b.p {
-  min-width: 0;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-}
-.pg-act .pg-i {
-  width: 2.1rem;
 }
 html:root #nb-pig2 .pg-hero .bar {
   background: rgb(255 255 255 / 0.2) !important;

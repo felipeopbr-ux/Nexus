@@ -1,5 +1,5 @@
 #anFlow, #ffSug {
-  border-radius: 1.25rem;
+  border-radius: var(--nx-radius);
   padding: 1.15rem 1.25rem;
   background: rgb(var(--c-card));
   border: 1px solid rgb(var(--c-border));
@@ -72,7 +72,7 @@
 }
 .sg-it button {
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   padding: 0.4rem 0.8rem;
   font-size: 0.72rem;
   font-weight: 700;

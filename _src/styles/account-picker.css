@@ -11,7 +11,7 @@
 .prefs-modes {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   background: rgb(var(--c-hover));
-  border-radius: 15px;
+  border-radius: var(--nx-radius);
   padding: 5px;
 }
 .prefs-modes button,
@@ -88,7 +88,7 @@
   position: absolute;
   right: 6px;
   top: 5px;
-  font-weight: 800;
+  font-weight: 700;
   color: white;
   background: rgb(var(--ink));
   width: 18px;

@@ -49,7 +49,7 @@ function line(pts, zero) {
     W +
     ' ' +
     H +
-    '" preserveAspectRatio="none" style="width:100%;height:170px;display:block">';
+    '" preserveAspectRatio="none" style="width:100%;height:var(--plot-height);display:block">';
   if (zero && mn < 0)
     s +=
       '<line x1="0" x2="' +

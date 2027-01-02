@@ -86,24 +86,25 @@
   function row(t) {
     var pc = Math.round((t.reimbAmt / t.amount) * 100);
     return (
-      '<div class="rounded-xl border border-dark-border p-3 ' +
-      (t.reimbDone ? 'opacity-60' : '') +
+      '<div class="hx-entry ' +
+      (t.reimbDone ? 'hx-done' : '') +
       '"><div class="flex items-start justify-between gap-3"><div class="min-w-0">' +
       '<div class="text-sm font-semibold text-white">' +
       E(t.desc) +
+      '<span class="hx-status">' + (t.reimbDone ? 'Recebido' : 'A receber') + '</span>' +
       '</div><div class="text-[11px] text-gray-500">' +
       dt(t.date) +
       ' · gasto de ' +
       brl(t.amount) +
       '</div></div>' +
-      '<div class="text-right whitespace-nowrap"><div class="text-sm font-bold text-emerald-400">' +
+      '<div class="text-right hx-amount"><div class="text-sm font-bold text-emerald-400">' +
       brl(t.reimbAmt) +
       '</div><div class="text-[11px] text-gray-500">' +
       pc +
       '% · custo líquido ' +
       brl(t.amount - t.reimbAmt) +
       '</div></div></div>' +
-      '<div class="mt-2 flex gap-2 flex-wrap">' +
+      '<div class="hx-actions">' +
       (t.reimbDone
         ? ''
         : '<button class="' + B + '" onclick="ffRbRecv(\'' + E(t.id) + '\')">✔ Recebi</button>') +

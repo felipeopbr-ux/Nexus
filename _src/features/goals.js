@@ -136,7 +136,7 @@
       money(amt) +
       '</div>' +
       lines +
-      '<div class="pg-act"><button class="nb-b p" onclick="openPiggyTxModal(\'' +
+      '<div class="pg-act"><button type="button" class="p" onclick="openPiggyTxModal(\'' +
       X(p.id) +
       '\')">Movimentar</button>' +
       '<button class="nb-b pg-i" title="Histórico" aria-label="Histórico" onclick="openPiggyHistModal(\'' +

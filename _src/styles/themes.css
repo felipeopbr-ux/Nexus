@@ -5,7 +5,7 @@ html:root[data-accent][data-theme] body {
 html:root[data-accent][data-theme]
   body
   :is(.bg-dark-card, .ac-panel, .ac-tile, .ac-card, .nb-card, .vd-card) {
-  border-radius: 1.5rem !important;
+  border-radius: var(--nx-radius) !important;
   box-shadow: none !important;
   border-color: rgb(var(--c-border)) !important;
   background-color: rgb(var(--c-card));
@@ -14,17 +14,16 @@ html:root[data-accent][data-theme] body :is(.bg-dark-bg) {
   background-color: rgb(var(--c-bg));
 }
 html:root[data-accent][data-theme] body :is(.rounded-2xl) {
-  border-radius: 1.5rem;
+  border-radius: var(--nx-radius);
 }
 html:root[data-accent][data-theme] body :is(.rounded-xl) {
-  border-radius: 1rem;
+  border-radius: var(--nx-radius);
 }
 html:root[data-accent][data-theme] body :is(.ac-hero, .vs-hero, .va-hero) {
-  border: 1px solid rgb(var(--g5) / 0.22) !important;
-  border-radius: 1.75rem !important;
+  border: 1px solid rgb(var(--c-border)) !important;
+  border-radius: var(--nx-radius) !important;
   color: rgb(var(--c-text)) !important;
-  background:
-    radial-gradient(90% 120% at 100% 0, rgb(var(--g5) / 0.2), transparent 60%), rgb(var(--c-card)) !important;
+  background: rgb(var(--c-card)) !important;
   box-shadow: none !important;
 }
 html:root[data-accent][data-theme] body :is(.ac-hero, .vs-hero, .va-hero) * {
@@ -42,7 +41,7 @@ html:root[data-accent][data-theme] body .ac-hero-v {
   line-height: 1.15;
   overflow-wrap: anywhere;
   letter-spacing: -0.045em !important;
-  font-weight: 800;
+  font-weight: 700;
 }
 html:root[data-accent][data-theme] body .ac-hero-chips span {
   background: rgb(var(--c-text) / 0.08) !important;
@@ -50,14 +49,14 @@ html:root[data-accent][data-theme] body .ac-hero-chips span {
 }
 html:root[data-accent][data-theme] body :is(.ac-tiles) :is(.text-2xl, .text-3xl, .ac-big) {
   letter-spacing: -0.035em;
-  font-weight: 800;
+  font-weight: 700;
 }
 html:root[data-accent][data-theme] body :is(.bg-gold-500, .ac-btn, .nb-b.p, .pg-new) {
   background: rgb(var(--g5)) !important;
   color: var(--mint-ink) !important;
   border-color: transparent !important;
   box-shadow: none !important;
-  border-radius: 1rem;
+  border-radius: var(--nx-radius);
   font-weight: 700;
 }
 html:root[data-accent][data-theme] body :is(.bg-gold-500, .ac-btn, .nb-b.p) * {
@@ -93,10 +92,10 @@ html:root[data-accent][data-theme] body :is(.nb-bar i, .pg-hero .bar i) {
 html:root[data-accent][data-theme] body .nb-bar {
   background: rgb(var(--c-text) / 0.08);
   height: 8px;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
 }
 html:root[data-accent][data-theme] body .nb-bar i {
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
 }
 @media (max-width: 767px) {
   html:root[data-accent][data-theme] body #bottomNav {
@@ -155,7 +154,7 @@ html:root[data-accent][data-theme] body #sidebar .nav-btn i {
 }
 .sk-bud .t {
   height: 8px;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   background: rgb(var(--c-text) / 0.12);
   overflow: hidden;
 }
@@ -251,7 +250,7 @@ html:root[data-accent][data-theme] body :is(.mt-4.grid.grid-cols-2) {
 .vd-card h3,
 .bg-dark-card > div > h3.text-base {
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 @media (max-width: 767px) {
   #mobileHeader {
@@ -298,7 +297,7 @@ html:root[data-accent][data-theme] body :is(.mt-4.grid.grid-cols-2) {
 .sk-card {
   background: rgb(var(--c-card));
   border: 1px solid rgb(var(--c-border));
-  border-radius: 1.5rem;
+  border-radius: var(--nx-radius);
   padding: 1.15rem 1.2rem;
 }
 .sk-h {
@@ -310,7 +309,7 @@ html:root[data-accent][data-theme] body :is(.mt-4.grid.grid-cols-2) {
 }
 .sk-h b {
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
   color: rgb(var(--c-text));
 }
@@ -371,7 +370,7 @@ html:root[data-accent][data-theme] body :is(.mt-4.grid.grid-cols-2) {
   border-radius: 0.85rem;
   display: grid;
   place-items: center;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.85rem;
   flex: none;
 }
@@ -394,7 +393,7 @@ html:root[data-accent][data-theme] body :is(.mt-4.grid.grid-cols-2) {
 }
 .sk-bar {
   height: 6px;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   background: rgb(var(--c-text) / 0.08);
   margin-top: 0.4rem;
   overflow: hidden;

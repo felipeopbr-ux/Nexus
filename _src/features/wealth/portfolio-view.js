@@ -169,7 +169,7 @@ function renderCR(el, fromCloud = false) {
       )
     : '';
   var focus =
-    "var e=document.getElementById('fxCq');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.focus();}";
+    "var e=document.getElementById('fxCq');if(e){e.closest('details').open=true;e.scrollIntoView({behavior:'smooth',block:'center'});e.focus();}";
   var head =
     '<div class="fx-stack">' +
     hero(
@@ -235,8 +235,9 @@ function renderCR(el, fromCloud = false) {
     pnl('Evolução', 'Histórico de preço das moedas da carteira', '<div id="fxChart"></div>') +
     pnl('Carteira', st, bar + '<div style="margin-top:.8rem">' + table + '</div>') +
     '</div>' +
-    form +
-    pnl('Últimas operações', 'As 15 mais recentes', opsT);
+    '<div class="fx-actions"><details class="ledger-tools"><summary>Registrar operação</summary>' +
+    form + '</details>' +
+    pnl('Últimas operações', 'As 15 mais recentes', opsT) + '</div>';
   drawChart();
   if (!fromCloud) fixRates();
 }

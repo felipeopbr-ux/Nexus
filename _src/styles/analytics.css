@@ -7,6 +7,7 @@
 }
 #ffAnBody,
 .an-overview {
+  align-items: start;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-grid);
@@ -18,7 +19,7 @@
   gap: 12px;
   flex-wrap: wrap;
   padding: var(--space-panel);
-  border-radius: 1.5rem;
+  border-radius: var(--nx-radius);
   background: linear-gradient(135deg, rgb(var(--g5) / 0.16), rgb(var(--c-card)) 65%);
   border: 1px solid rgb(var(--c-border));
 }
@@ -26,8 +27,6 @@
   display: block;
   font-size: 0.75rem;
   font-weight: 650;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
   color: var(--caption);
 }
 .an-h .l b {
@@ -50,7 +49,7 @@
   font-size: 0.72rem;
   font-weight: 650;
   padding: 0.28rem 0.65rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   background: rgb(var(--c-text) / 0.07);
 }
 .an-h .cp .up {
@@ -139,15 +138,15 @@
 .an-bar {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 8px;
 }
 .an-seg {
   display: flex;
-  gap: 0.3rem;
+  gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 0.3rem;
-  border-radius: 9999px;
+  padding: 4px;
+  border-radius: var(--cf-r-pill);
   background: rgb(var(--c-card));
   border: 1px solid rgb(var(--c-border));
 }
@@ -159,8 +158,8 @@
   border: 0;
   background: none;
   color: inherit;
-  padding: 0.55rem 0.95rem;
-  border-radius: 9999px;
+  padding: 8px 12px;
+  border-radius: var(--cf-r-pill);
   font-size: 0.8rem;
   font-weight: 650;
   cursor: pointer;
@@ -181,8 +180,8 @@
   border: 1px solid rgb(var(--c-border));
   background: none;
   color: inherit;
-  border-radius: 9999px;
-  padding: 0.35rem 0.8rem;
+  border-radius: var(--cf-r-pill);
+  padding: 6px 12px;
   font-size: 0.74rem;
   font-weight: 650;
   cursor: pointer;
@@ -204,7 +203,7 @@
 }
 .an-c h3 {
   font-size: 1rem;
-  font-weight: 720;
+  font-weight: 650;
   letter-spacing: -0.01em;
 }
 .an-c .sb {
@@ -215,7 +214,7 @@
 .an-g {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.6rem;
+  gap: 8px;
 }
 @media (max-width: 700px) {
   .an-g {
@@ -223,6 +222,7 @@
   }
 }
 .an-2 {
+  align-items: start;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-grid);
@@ -236,7 +236,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.2rem 0.8rem;
-  padding: 0.6rem 0;
+  padding: 8px 0;
   border-top: 1px solid rgb(var(--c-border) / 0.55);
   font-size: 0.84rem;
   cursor: default;
@@ -280,7 +280,7 @@
   padding: 0.2rem 0 0;
 }
 .an-legend {
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   color: var(--subtle);
   font-size: 0.815rem;
   font-weight: 600;
@@ -318,11 +318,11 @@
 .an-st {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
+  gap: 8px;
 }
 .an-st div {
   padding: 0.75rem 0.85rem;
-  border-radius: 1rem;
+  border-radius: var(--nx-radius);
   background: rgb(var(--c-text) / 0.045);
 }
 .an-st small {
@@ -330,8 +330,6 @@
   font-size: 0.75rem;
   font-weight: 650;
   opacity: 0.6;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 .an-st b {
   display: block;
@@ -353,13 +351,13 @@
   }
   .an-per button {
     min-height: 44px;
-    padding: 6px 3px;
+    padding: 6px 4px;
   }
   .an-seg {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     border-radius: var(--nx-radius);
-    gap: 3px;
+    gap: 4px;
   }
   .an-seg button {
     min-height: 44px;
@@ -367,7 +365,7 @@
     white-space: normal;
     line-height: 1.3;
     font-size: 12px;
-    padding: 6px 2px;
+    padding: 6px 4px;
     border-radius: var(--nx-control);
   }
   .an-seg button:nth-child(n + 4) {

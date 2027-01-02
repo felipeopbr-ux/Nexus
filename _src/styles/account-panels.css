@@ -10,7 +10,7 @@
 }
 .ac-tiles {
   display: grid;
-  gap: 0.75rem;
+  gap: 8px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (min-width: 1024px) {
@@ -23,7 +23,7 @@
 .ac-card {
   background: rgb(var(--c-card));
   border: 1px solid rgb(var(--c-border));
-  border-radius: 1rem;
+  border-radius: var(--nx-radius);
   box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.7);
 }
 .ac-tile {
@@ -44,8 +44,6 @@
   gap: 0.5rem;
   font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--subtle);
 }
 .ac-ico {
@@ -62,7 +60,7 @@
 }
 .ac-big {
   font-size:clamp(1rem,12cqi,1.4rem);
-  font-weight: 800;
+  font-weight: 700;
   margin-top: 0.4rem;
   letter-spacing:-.035em;
   overflow-wrap:anywhere;
@@ -74,8 +72,9 @@
   margin-top: 0.25rem;
 }
 .ac-row2 {
+  align-items: start;
   display: grid;
-  gap: 1rem;
+  gap: 12px;
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 1024px) {
@@ -101,8 +100,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
+  gap: 8px;
+  margin-bottom: 8px;
   flex-wrap: wrap;
 }
 .ac-chart {
@@ -141,7 +140,7 @@
 }
 .ac-donut {
   position: relative;
-  height: clamp(150px, 20vh, 180px);
+  height: var(--plot-height);
 }
 .ac-donut canvas {
   position: absolute;
@@ -269,7 +268,7 @@
 }
 .ac-bal {
   font-size: 1.55rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   margin-top: 0.7rem;
   color: rgb(var(--c-text));
@@ -279,7 +278,7 @@
 }
 .ac-share {
   height: 6px;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   background: rgb(var(--c-border));
   overflow: hidden;
   margin-top: 0.65rem;
@@ -311,8 +310,6 @@
 .ac-io small {
   display: block;
   font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--caption);
 }
 .ac-io b {
@@ -327,7 +324,7 @@
   font-size: 0.6875rem;
   font-weight: 700;
   padding: 0.15rem 0.5rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   background: rgb(var(--neg) / 0.12);
   color: rgb(var(--neg));
   border: 1px solid rgb(var(--neg) / 0.3);
@@ -340,8 +337,6 @@
 .ac-tbl th {
   text-align: left;
   font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: rgb(var(--c-text) / 0.45);
   padding: 0.4rem 0.5rem;
   border-bottom: 1px solid rgb(var(--c-border));
@@ -372,14 +367,14 @@
   z-index: 1;
 }
 .ac-empty {
-  padding: 1.5rem;
+  padding: 12px;
   text-align: center;
   font-size: 0.75rem;
   color: rgb(var(--c-text) / 0.45);
 }
 .ac-forms {
   display: grid;
-  gap: 1rem;
+  gap: 12px;
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 1024px) {
@@ -443,7 +438,7 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.2rem 0.6rem;
-  border-radius: 9999px;
+  border-radius: var(--cf-r-pill);
   font-size: 0.6875rem;
   font-weight: 600;
   color: rgb(var(--c-text) / 0.75);

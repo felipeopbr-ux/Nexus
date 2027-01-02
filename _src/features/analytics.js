@@ -154,7 +154,7 @@
       .join('');
   }
   function bars(W, mon, s, e, mode) {
-    var H = W < 440 ? 190 : 238,
+    var H = W < 440 ? 160 : 200,
       L = 48,
       R = 6,
       T = 10,
@@ -304,7 +304,7 @@
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '">' + g + '</svg>';
   }
   function wdChart(W, o) {
-    var H = 150,
+    var H = W < 440 ? 150 : 180,
       L = 8,
       R = 8,
       T = 8,
