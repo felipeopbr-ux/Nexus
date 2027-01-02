@@ -64,3 +64,9 @@ Em `_src/styles/`, os arquivos de painéis definem os componentes e os de layout
 O teste isolado `node --test _tests/series.cjs` usa uma rede simulada. Só cotações públicas ficam no mapa de séries, limitado a seis entradas por instância da página. Cada entrada vale por dois minutos e é descartada na próxima consulta após vencer.
 
 O cenário de Contas em `npm run performance` usa 30 contas, 10 mil lançamentos e mil transferências. O teste mede separadamente a montagem da aba e a troca de extrato, com a mediana de nove operações locais. Para testar o fechamento mensal isoladamente, execute `node --test _tests/accounts.cjs`.
+
+### Teste de uso prolongado
+
+Execute `npm run performance -- --stress` no Chrome local. O cenário usa dados fictícios, testa a restauração da busca do Histórico, mede a visão geral de Análises e a evolução dos Cofrinhos e alterna as duas abas em 30 ciclos. A cada 10 ciclos registra a memória JavaScript após coleta de lixo, os nós do DOM e os ouvintes de eventos. Os números são locais e não representam a memória total do navegador.
+
+O importador lê identificadores bancários dos CSVs como texto para preservar zeros iniciais. Repetições de um identificador no mesmo lote ou na conta selecionada bloqueiam a confirmação até que a linha repetida seja desmarcada. Os vínculos de reembolso continuam dependendo de seleção explícita.

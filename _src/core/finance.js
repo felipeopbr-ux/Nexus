@@ -121,6 +121,7 @@ function setTodayDates() {
 }
 function switchTab(tabId) {
   window.nxSyncPeriod?.(tabId);
+  releaseHiddenRows(tabId);
   document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
   document.getElementById(`tab-${tabId}`).classList.remove('hidden');
   document.querySelectorAll('.nav-btn').forEach((btn) => {

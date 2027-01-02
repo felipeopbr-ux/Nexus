@@ -161,6 +161,11 @@ const server = require('http')
             throw Error('Quantidade de linhas inesperada: ' + table.rows.length);
         }
         const sorted = samples.slice(1).sort((a, b) => a - b);
+        switchTab('accounts');
+        if (table.rows.length) throw Error('Tabela oculta não foi liberada');
+        switchTab('history');
+        if (table.rows.length !== 1500 || search.value !== 'EXEMPLO')
+          throw Error('Falha ao restaurar histórico');
         return { firstRenderMs: samples[0], repeatMedianMs: (sorted[1] + sorted[2]) / 2 };
       })
     );
@@ -216,6 +221,61 @@ const server = require('http')
         };
       })
     );
+    if (process.argv.includes('--stress')) {
+      const session = await p.context().newCDPSession(p);
+      await session.send('Runtime.enable');
+      await p.evaluate(() => {
+        appState.accounts = appState.accounts.slice(0, 3);
+        appState.transfers = [];
+        appState.transactions.forEach((t, i) => {
+          t.type = i % 3 === 0 ? 'income' : 'expense';
+          t.amount = ((i * 53) % 401) + 1;
+          t.category = 'Teste ' + (i % 8);
+        });
+        appState.piggyLogs = appState.transactions.slice(0, 3000).map((t, i) => ({
+          date: t.date,
+          type: i % 3 ? 'deposit' : 'withdraw',
+          amount: t.amount,
+          piggyId: 'g' + (i % 15),
+          id: 'l' + i
+        }));
+        switchTab('analysis');
+      });
+      await p.waitForSelector('#ffAnBody');
+      console.log(
+        'analysis',
+        await p.evaluate(() => {
+          function time(fn) {
+            const samples = [];
+            for (let i = 0; i < 9; i++) {
+              const start = performance.now();
+              fn();
+              samples.push(performance.now() - start);
+            }
+            return samples.sort((a, b) => a - b)[4];
+          }
+          const overview = time(() => document.querySelector('#ffAn [data-v=ov]').click());
+          switchTab('piggybanks');
+          const savings = time(() => ffPg('view', 'evo'));
+          return { overview, savings };
+        })
+      );
+      for (let cycle = 0; cycle < 3; cycle++) {
+        for (let i = 0; i < 10; i++) {
+          await p.evaluate(() => switchTab('analysis'));
+          await p.evaluate(() => {
+            switchTab('piggybanks');
+            ffPg('view', 'evo');
+          });
+        }
+        await p.waitForTimeout(400);
+        await session.send('HeapProfiler.collectGarbage');
+        const heap = await session.send('Runtime.getHeapUsage');
+        const dom = await session.send('Memory.getDOMCounters');
+        console.log((cycle + 1) * 10, { heapMB: +(heap.usedSize / 1048576).toFixed(2), ...dom });
+      }
+      await session.detach();
+    }
     await b.close();
   }
   server.close();

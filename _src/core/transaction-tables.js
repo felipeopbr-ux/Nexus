@@ -54,6 +54,19 @@ function movementCells(t) {
     <td class="p-3 text-right font-bold ${income ? 'text-emerald-400' : 'text-rose-400'}">${income ? '+' : '-'} ${formatCurr(t.amount)}</td>
     <td class="p-3 text-center">${transactionActions}</td>`;
 }
+// Linhas grandes retêm ícones e botões. Os filtros ficam fora do tbody e sobrevivem à troca.
+function releaseHiddenRows(activeTab) {
+  for (const [tab, id] of [
+    ['history', 'historyTableBody'],
+    ['incomes', 'incomeTableBody'],
+    ['expenses', 'expenseTableBody']
+  ]) {
+    if (tab === activeTab) continue;
+    const body = document.getElementById(id);
+    if (body && body.childElementCount > 250) body.replaceChildren();
+  }
+}
+
 function renderMovementTable(type) {
   const tbody = document.getElementById(type + 'TableBody');
   if (!tbody) return;

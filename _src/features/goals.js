@@ -191,11 +191,10 @@
       dout = logs.filter(isOut).reduce(function (s, l) {
         return s + N(l.amount);
       }, 0);
+    const goalsById = new Map(P().map((goal) => [goal.id, goal]));
     var rows = logs
       .map(function (l) {
-        var p = P().filter(function (x) {
-            return x.id === l.piggyId;
-          })[0],
+        const p = goalsById.get(l.piggyId),
           plus = isIn(l);
         return (
           '<div class="pg-li"><div class="pg-ic" style="width:2rem;height:2rem;font-size:.8rem;' +
@@ -236,43 +235,52 @@
       '</div>'
     );
   }
-  function balAt(y, m) {
-    var cut = y + '-' + pad(m + 1) + '-' + pad(new Date(y, m + 1, 0).getDate());
-    return L().reduce(function (s, l) {
-      if (!l.date || l.date > cut) return s;
-      return isIn(l) ? s + N(l.amount) : isOut(l) ? s - N(l.amount) : s;
-    }, 0);
+  function savingsYear(year) {
+    const months = Array.from({ length: 12 }, () => ({
+      din: 0,
+      dout: 0,
+      balance: 0,
+      logs: 0,
+      tx: 0,
+      result: 0
+    }));
+    let first = 12;
+    function monthIndex(date) {
+      if (!date) return 12;
+      const y = Number(date.slice(0, 4));
+      const index = y < year ? -1 : y > year ? 12 : Number(date.slice(5, 7)) - 1;
+      first = Math.min(first, Math.max(0, index));
+      return index;
+    }
+    for (const log of L()) {
+      const index = monthIndex(log.date);
+      const value = N(log.amount);
+      const month = months[index];
+      if (month) {
+        month.logs++;
+        if (isIn(log)) month.din += value;
+        else if (isOut(log)) month.dout += value;
+      }
+      // Mantém a ordem de soma do extrato em cada fechamento.
+      const delta = isIn(log) ? value : isOut(log) ? -value : 0;
+      for (let m = Math.max(index, 0); m < 12; m++) months[m].balance += delta;
+    }
+    for (const tx of appState.transactions || []) {
+      const month = months[monthIndex(tx.date)];
+      if (!month) continue;
+      month.tx++;
+      if (tx.type === 'income') month.result += N(tx.amount);
+      else if (tx.type === 'expense') month.result -= N(tx.amount);
+    }
+    return { months, first: first < 12 ? first : 0 };
   }
   function vEvo() {
     var y = ST.ey,
       cm = now.getFullYear() === y ? now.getMonth() : y < now.getFullYear() ? 11 : -1,
       rows = '';
-    var first = 12;
-    L()
-      .concat(appState.transactions || [])
-      .forEach(function (x) {
-        var d = x.date || '';
-        if (d.slice(0, 4) === String(y)) first = Math.min(first, +d.slice(5, 7) - 1);
-        else if (d.slice(0, 4) < String(y) && d) first = 0;
-      });
-    if (first > 11) first = 0;
+    const { months, first } = savingsYear(y);
     for (var m = first; m <= 11; m++) {
-      var pre = y + '-' + pad(m + 1),
-        lg = L().filter(function (l) {
-          return (l.date || '').indexOf(pre) === 0;
-        });
-      var din = lg.filter(isIn).reduce(function (s, l) {
-          return s + N(l.amount);
-        }, 0),
-        dout = lg.filter(isOut).reduce(function (s, l) {
-          return s + N(l.amount);
-        }, 0);
-      var tx = (appState.transactions || []).filter(function (t) {
-        return t.date && t.date.indexOf(pre) === 0;
-      });
-      var res = tx.reduce(function (s, t) {
-        return s + (t.type === 'income' ? N(t.amount) : t.type === 'expense' ? -N(t.amount) : 0);
-      }, 0);
+      const { din, dout, logs, balance, tx, result: res } = months[m];
       var fut = m > cm,
         net = din - dout;
       rows +=
@@ -283,13 +291,13 @@
         '</td><td class="r" style="color:' +
         (net >= 0 ? '#30D158' : '#FF453A') +
         '">' +
-        (fut && !lg.length ? '—' : (net >= 0 ? '+ ' : '− ') + money(Math.abs(net))) +
+        (fut && !logs ? '—' : (net >= 0 ? '+ ' : '− ') + money(Math.abs(net))) +
         '</td><td class="r">' +
-        (fut ? '—' : money(balAt(y, m))) +
+        (fut ? '—' : money(balance)) +
         '</td><td class="r" style="color:' +
         (res >= 0 ? '#30D158' : '#FF453A') +
         '">' +
-        (fut && !tx.length ? '—' : money(res)) +
+        (fut && !tx ? '—' : money(res)) +
         '</td></tr>';
     }
     return (

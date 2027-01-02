@@ -105,7 +105,10 @@ for (const engine of ['chromium', 'webkit'])
     const saved = () => p.waitForFunction(() => !__nvInfo().dirty);
     assert.equal(reads, 1);
     await p.waitForSelector('#ng-0 #nav-analysis', { state: 'attached' });
-    assert.equal(await p.locator('#nav-analysis').evaluate((b) => b.previousElementSibling.id), 'nav-history');
+    assert.equal(
+      await p.locator('#nav-analysis').evaluate((b) => b.previousElementSibling.id),
+      'nav-history'
+    );
     await p.waitForSelector('#ffD .nx-none');
     for (const [id, prefix, amount] of [
       ['incomes', 'inc', 120],
@@ -150,7 +153,11 @@ for (const engine of ['chromium', 'webkit'])
     const chart = await p.locator('#acLine').elementHandle();
     const accountButton = await p.locator('#accountStatement .ac-switch button').last().elementHandle();
     await accountButton.click();
-    assert.ok(await accountButton.evaluate((button) => button.isConnected && button.getAttribute('aria-pressed') === 'true'));
+    assert.ok(
+      await accountButton.evaluate(
+        (button) => button.isConnected && button.getAttribute('aria-pressed') === 'true'
+      )
+    );
     assert.match(await p.innerText('#accountStatement .ac-head'), /Extrato .* B/);
     assert.equal(await p.inputValue('#tfDesc'), 'Rascunho');
     assert.equal(await p.evaluate(() => window._accSel), 'b');
@@ -183,9 +190,9 @@ for (const engine of ['chromium', 'webkit'])
     await p.locator('#ffRecBtn').click();
     await p.locator('#ffRecOv #ffrX').click();
     await p.locator('#ffRecOv').waitFor({ state: 'detached' });
-    const secondary = await p.locator('#ffD .r2 > .cd').evaluateAll((cards) =>
-      cards.map((card) => [card.offsetHeight, card.scrollWidth - card.clientWidth])
-    );
+    const secondary = await p
+      .locator('#ffD .r2 > .cd')
+      .evaluateAll((cards) => cards.map((card) => [card.offsetHeight, card.scrollWidth - card.clientWidth]));
     assert.equal(secondary.length, 2);
     assert.ok(secondary.every(([, overflow]) => overflow <= 1));
     if (engine === 'chromium') assert.equal(secondary[0][0], secondary[1][0]);
@@ -319,6 +326,24 @@ for (const engine of ['chromium', 'webkit'])
       await (await chooser).setFiles({ name, mimeType, buffer });
       await p.waitForSelector('#stBody tr');
     };
+    for (const idColumn of ['ID da operação', 'Identificador']) {
+      await statement(
+        'banco.csv',
+        'text/csv',
+        Buffer.from(
+          'Data;Descrição;' +
+            idColumn +
+            ';Valor;Saldo\n01/02/2025;Reembolso loja;0012345;20,50;30,00\n02/02/2025;Outra descrição;0012345;20,50;50,50\n03/02/2025;Reembolso recusado;0012346;15,00;65,50'
+        )
+      );
+      assert.equal(await p.inputValue('#stBody select[data-i="0"]'), 'Reembolsos');
+      assert.notEqual(await p.inputValue('#stBody select[data-i="2"]'), 'Reembolsos');
+      assert.equal(await p.isChecked('#stBody input[data-i="1"]'), false);
+      await p.check('#stBody input[data-i="1"]');
+      await p.click('#stSave');
+      assert.match(await p.innerText('#stNotice'), /Operação repetida/);
+      await p.click('#stmtModal header button');
+    }
     await statement(
       'teste.csv',
       'text/csv',
@@ -565,9 +590,14 @@ for (const engine of ['chromium', 'webkit'])
         await wealth.locator('#fxAv').fill('123.456,78');
         await wealth.getByRole('button', { name: 'Adicionar bem' }).click();
         assert.equal(await p.evaluate(() => appState.pro.fx.assets[0].value), 123456.78);
-        assert.ok(await wealth.locator('.fx-g2 .fx-wrap').evaluateAll((tables) =>
-          tables.length === 2 && tables.every((table) => table.scrollWidth <= table.clientWidth + 1)
-        ));
+        assert.ok(
+          await wealth
+            .locator('.fx-g2 .fx-wrap')
+            .evaluateAll(
+              (tables) =>
+                tables.length === 2 && tables.every((table) => table.scrollWidth <= table.clientWidth + 1)
+            )
+        );
         await views.first().click();
         assert.ok(await wealth.locator('#fxGo').isVisible());
         assert.ok(await wealth.locator('#fxDb').isHidden());
@@ -858,9 +888,13 @@ for (const engine of ['chromium', 'webkit']) {
     assert.ok(await matchingRow.evaluate((tr) => tr.isConnected), 'Busca equivalente deve preservar a linha');
     await matchingRow.evaluate((tr) => {
       const cell = tr.cells[1];
-      for (const [type, x] of [['touchstart', 250], ['touchmove', 20], ['touchcancel', 20]]) {
+      for (const [type, x] of [
+        ['touchstart', 250],
+        ['touchmove', 20],
+        ['touchcancel', 20]
+      ]) {
         const event = new Event(type, { bubbles: true, cancelable: true });
-        Object.defineProperty(event, 'touches', { value: [{clientX: x, clientY: 30}] });
+        Object.defineProperty(event, 'touches', { value: [{ clientX: x, clientY: 30 }] });
         cell.dispatchEvent(event);
       }
     });

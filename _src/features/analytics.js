@@ -60,52 +60,67 @@
       l = LN[S.p];
     return { s: e - l + 1, e: e, l: l };
   }
-  function agg(s, e) {
-    var o = {
-      I: 0,
-      E: 0,
-      cat: {},
-      inc: {},
-      meth: {},
-      wd: [0, 0, 0, 0, 0, 0, 0],
-      wdn: [0, 0, 0, 0, 0, 0, 0],
+  function analysisData(r) {
+    const summary = () => ({ I: 0, E: 0, cat: Object.create(null) });
+    const previous = summary();
+    const current = {
+      ...summary(),
+      previous,
+      inc: Object.create(null),
+      meth: Object.create(null),
+      wd: Array(7).fill(0),
+      wdn: Array(7).fill(0),
       days: {},
       mon: {},
       top: [],
       n: 0
     };
-    (appState.transactions || []).forEach(function (t) {
-      if (!t.date || (t.type !== 'income' && t.type !== 'expense')) return;
-      var k = mk(t.date);
-      if (k < s || k > e) return;
-      var a = N(t.amount),
-        m = (o.mon[k] = o.mon[k] || { i: 0, e: 0 });
-      if (t.type === 'income') {
-        o.I += a;
-        m.i += a;
-        var c = t.category || 'Outros';
-        o.inc[c] = (o.inc[c] || 0) + a;
-        return;
+    const earliest = Math.min(r.s - r.l, r.e - 11);
+    function keepLargest(list, tx) {
+      if (list.length === 5 && N(tx.amount) <= N(list[4].amount)) return;
+      list.push(tx);
+      list.sort((a, b) => N(b.amount) - N(a.amount));
+      if (list.length > 5) list.pop();
+    }
+    for (const tx of appState.transactions || []) {
+      if (!tx.date || (tx.type !== 'income' && tx.type !== 'expense')) continue;
+      const month = mk(tx.date);
+      if (!Number.isFinite(month) || month < earliest || month > r.e) continue;
+      const amount = N(tx.amount);
+      const income = tx.type === 'income';
+      if (month >= r.e - 11) {
+        const totals = (current.mon[month] ??= { i: 0, e: 0 });
+        if (income) totals.i += amount;
+        else totals.e += amount;
       }
-      o.E += a;
-      m.e += a;
-      o.n++;
-      var c2 = t.category || 'Outros';
-      o.cat[c2] = o.cat[c2] || { v: 0, tx: [] };
-      o.cat[c2].v += a;
-      o.cat[c2].tx.push(t);
-      var me = t.method || 'Não informado';
-      o.meth[me] = (o.meth[me] || 0) + a;
-      var d = new Date(t.date + 'T12:00:00').getDay();
-      o.wd[d] += a;
-      o.wdn[d]++;
-      o.days[t.date] = 1;
-      o.top.push(t);
-    });
-    o.top.sort(function (a, b) {
-      return N(b.amount) - N(a.amount);
-    });
-    return o;
+      if (S.v === 'evo' || month < r.s - r.l) continue;
+      const target = month < r.s ? previous : current;
+      const name = tx.category || 'Outros';
+      if (income) {
+        target.I += amount;
+        if (target === current) current.inc[name] = (current.inc[name] || 0) + amount;
+        continue;
+      }
+      target.E += amount;
+      const category = (target.cat[name] ??= { v: 0, count: 0, tx: [] });
+      category.v += amount;
+      if (target === previous) continue;
+      category.count++;
+      if (S.v === 'cat' && S.open === name) keepLargest(category.tx, tx);
+      if (S.v === 'ov') {
+        const method = tx.method || 'Não informado';
+        current.meth[method] = (current.meth[method] || 0) + amount;
+      }
+      if (S.v === 'pad') {
+        current.n++;
+        const day = new Date(tx.date + 'T12:00:00').getDay();
+        current.wd[day] += amount;
+        current.wdn[day]++;
+        current.days[tx.date] = 1;
+        keepLargest(current.top, tx);
+      }
+    }
+    return current;
   }
   function nstep(v) {
     var q = Math.pow(10, Math.floor(Math.log10(v))),
@@ -344,11 +359,10 @@
       f = function (t, k) {
         L.push([t, k]);
       },
-      e12 = agg(r.e - 11, r.e),
       neg = 0,
       mths = 0;
     for (var k = r.e - 11; k <= r.e; k++) {
-      var m = e12.mon[k];
+      var m = o.mon[k];
       if (m && (m.i || m.e)) {
         mths++;
         if (m.e > m.i) neg++;
@@ -425,7 +439,7 @@
       ks = [],
       k;
     for (k = r.e - 5; k <= r.e; k++) ks.push(k);
-    var mon = agg(r.e - 5, r.e).mon,
+    var mon = o.mon,
       vs = ks.map(function (k) {
         var m = mon[k] || { i: 0, e: 0 };
         return m.i - m.e;
@@ -533,17 +547,15 @@
       '%"></i></div></div></div>'
     );
   }
-  function view() {
-    var r = range(),
-      o = agg(r.s, r.e),
-      W = Math.max(260, $('ffAnBody') ? $('ffAnBody').clientWidth : 340),
+  function view(r, o) {
+    var W = Math.max(260, $('ffAnBody') ? $('ffAnBody').clientWidth : 340),
       v = S.v,
       h = '';
     var none = !o.I && !o.E;
     if (none && v !== 'cmp' && v !== 'evo')
       return '<div class="an-c an-em">Sem lançamentos em ' + LB[S.p].toLowerCase() + '.</div>';
     if (v === 'ov') {
-      const previous = agg(r.s - r.l, r.s - 1);
+      const previous = o.previous;
       const H = hl(o, previous, r);
       h =
         '<div class="an-overview">' +
@@ -579,7 +591,7 @@
         (o.E ? rows(o.meth, o.E) : '<div class="an-em">Sem gastos no período.</div>') +
         '</div></div>';
     } else if (v === 'cat') {
-      var prev = agg(r.s - r.l, r.s - 1),
+      var prev = o.previous,
         ks = Object.keys(o.cat).sort(function (a, b) {
           return o.cat[b].v - o.cat[a].v;
         });
@@ -600,7 +612,7 @@
                   '" style="cursor:pointer"><span><b>' +
                   E(k) +
                   '</b> <small>' +
-                  c.tx.length +
+                  c.count +
                   ' lanç.</small></span><span class="t acc-val">' +
                   $$(c.v) +
                   ' <small>' +
@@ -622,11 +634,6 @@
                   (S.open === k
                     ? '<div class="dt">' +
                       c.tx
-                        .slice()
-                        .sort(function (a, b) {
-                          return N(b.amount) - N(a.amount);
-                        })
-                        .slice(0, 5)
                         .map(function (t) {
                           return (
                             '<div style="display:flex;justify-content:space-between;gap:.6rem;padding:.15rem 0"><span>' +
@@ -650,7 +657,7 @@
     } else if (v === 'evo') {
       var e12 = r.e,
         s12 = e12 - 11,
-        m12 = agg(s12, e12);
+        m12 = o;
       h =
         '<div class="an-c an-chart"><h3>Receitas × despesas</h3><div class="sb">Últimos 12 meses</div>' +
         bars(W - 40, m12.mon, s12, e12, 'v') +
@@ -702,6 +709,7 @@
     return h;
   }
   function render() {
+    dismissTip();
     var t = $('tab-analysis');
     if (!t || typeof appState === 'undefined') return;
     var el = $('ffAn');
@@ -747,7 +755,9 @@
       if (s) s.textContent = 'Para onde vai o dinheiro, tendências e padrões';
     });
     var b = $('ffAnBody');
-    b.innerHTML = S.v === 'cmp' ? '' : view();
+    const r = range();
+    const o = S.v === 'cmp' ? null : analysisData(r);
+    b.innerHTML = o ? view(r, o) : '';
     for (const plot of b.querySelectorAll('.an-chart svg')) {
       const bars = plot.querySelectorAll('rect[data-t]');
       if (!bars.length) continue;
@@ -764,9 +774,7 @@
     }
     var f = $('anFlow');
     if (f && window.ffSankey) {
-      var r = range(),
-        o = agg(r.s, r.e),
-        C = {};
+      const C = Object.create(null);
       Object.keys(o.cat).forEach(function (k) {
         C[k] = o.cat[k].v;
       });
@@ -845,7 +853,10 @@
     if (t && !t.classList.contains('hidden') && !t.dataset.on) {
       t.dataset.on = 1;
       render();
-    } else if (t && t.classList.contains('hidden')) delete t.dataset.on;
+    } else if (t && t.classList.contains('hidden')) {
+      dismissTip();
+      delete t.dataset.on;
+    }
   }
   window.addEventListener(
     'load',

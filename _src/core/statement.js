@@ -42,6 +42,9 @@
     const value = normalizeSearchText(text);
     return (
       refundPattern.test(value) &&
+      !/\b(?:estorno|reembolso|devolucao|ressarcimento) (?:nao (?:realizado|aprovado|efetuado)|negad[oa]|recusad[oa]|cancelad[oa]|pendente|em analise)\b/.test(
+        value
+      ) &&
       !/\b(?:estorno (?:de |do )?(?:reembolso|estorno)|cancelamento (?:de |do )?reembolso|nao reembolsavel)\b/.test(
         value
       )
@@ -136,6 +139,10 @@
         if (/^(data|date)/.test(h) && m.date === undefined) m.date = j;
         else if (/^(?:tipo|type|natureza|d\/c|c\/d|tipo de movimento|tipo de transa[çc][ãa]o)$/.test(h))
           m.kind = j;
+        else if (
+          /^(identificador|id da operacao|id da transacao|transaction id|fitid)$/.test(normalizeSearchText(h))
+        )
+          m.id = j;
         else if (/saldo/.test(h)) {
         } else if (/d[ée]bito|sa[ií]da/.test(h)) m.debit = j;
         else if (/cr[ée]dito|entrada/.test(h)) m.credit = j;
@@ -194,7 +201,12 @@
       const desc =
         [...new Set(map.desc.map((j) => (r[j] || '').trim()).filter(Boolean))].join(' - ') || 'Sem descrição';
       if (/^saldo\b/i.test(desc)) return;
-      rows.push({ date, desc: desc.slice(0, 80), a, id: '', hint: direction + ' ' + desc });
+      const code = (r[map.id] || '').trim();
+      const id =
+        /^[a-z0-9][a-z0-9_-]{2,127}$/i.test(code) && !/^(?:0+|null|undefined)$/i.test(code)
+          ? 'csv:' + code
+          : '';
+      rows.push({ date, desc: desc.slice(0, 80), a, id, hint: direction + ' ' + desc });
     });
     return rows;
   }
@@ -476,7 +488,6 @@
       add(row, row.id);
     }
   }
-  const kind = (r) => r.kind;
   function close() {
     document.getElementById('stmtModal')?.remove();
     S = { rows: [], file: '', acc: '', flip: false };
@@ -507,9 +518,7 @@
             'Não encontrei lançamentos. O PDF pode ser escaneado (imagem), sem texto.',
             'error'
           );
-        S = { rows, flip: false, acc: (appState.prefs && appState.prefs.acc) || '', file: f.name };
-        classify();
-        return build();
+        return review(rows, f.name);
       }
       let text = new TextDecoder('utf-8').decode(buf);
       if (text.includes('\ufffd')) text = new TextDecoder('windows-1252').decode(buf);
@@ -520,12 +529,18 @@
       }
       if (!rows.length)
         return showToast('Não encontrei lançamentos. Use um extrato em PDF, CSV ou OFX.', 'error');
-      S = { rows, flip: false, acc: (appState.prefs && appState.prefs.acc) || '', file: f.name };
-      classify();
-      build();
+      review(rows, f.name);
     };
     inp.click();
   };
+  function review(rows, file) {
+    if (!window.nexusReady || document.getElementById('stmtModal')) return;
+    const preferred = appState.prefs?.acc;
+    const acc = appState.accounts.some((a) => a.id === preferred) ? preferred : '';
+    S = { rows, flip: false, acc, file };
+    classify();
+    build();
+  }
   function build() {
     const modal = document.createElement('dialog');
     modal.id = 'stmtModal';
@@ -593,38 +608,40 @@
     if (S.view === 'refund') return r.cat === 'Reembolsos';
     return !S.view || S.view === 'all' || S.view === r.kind;
   }
-  function syncAllSelection() {
-    const all = document.getElementById('stAll');
-    if (!all) return;
-    const filtered = S.rows.filter(visible);
-    const selected = filtered.filter((r) => r.sel).length;
-    all.checked = filtered.length > 0 && selected === filtered.length;
-    all.indeterminate = selected > 0 && selected < filtered.length;
-  }
   function sum() {
-    syncAllSelection();
+    const cnt = { new: 0, sim: 0, dup: 0 };
     let inc = 0,
       exp = 0,
-      n = 0;
-    S.rows.forEach((r) => {
-      if (!r.sel) return;
+      n = 0,
+      refunds = 0,
+      linked = 0,
+      shown = 0,
+      checked = 0;
+    for (const r of S.rows) {
+      cnt[r.kind]++;
+      if (r.cat === 'Reembolsos') refunds++;
+      if (visible(r)) {
+        shown++;
+        if (r.sel) checked++;
+      }
+      if (!r.sel) continue;
       n++;
+      if (r.link) linked++;
       if (typeOf(r) === 'income') inc += Math.abs(r.a);
       else exp += Math.abs(r.a);
-    });
+    }
+    const all = document.getElementById('stAll');
+    all.checked = shown > 0 && checked === shown;
+    all.indeterminate = checked > 0 && checked < shown;
     const box = (l, v, c) =>
       `<div class="rounded-xl bg-dark-bg border border-dark-border p-2.5"><div class="text-gray-400">${l}</div><div class="font-bold ${c}">${v}</div></div>`;
     document.getElementById('stSum').innerHTML =
       box('Selecionados', n + ' de ' + S.rows.length, 'text-white') +
       box('Entradas', formatCurr(inc), 'text-emerald-400') +
       box('Gastos', formatCurr(exp), 'text-rose-400');
-    const refunds = S.rows.filter((r) => r.cat === 'Reembolsos').length;
-    const linked = S.rows.filter((r) => r.sel && r.link).length;
     document.getElementById('stSave').textContent = linked
       ? 'Importar e confirmar ' + linked + (linked === 1 ? ' reembolso' : ' reembolsos')
       : 'Importar selecionados';
-    const cnt = { new: 0, sim: 0, dup: 0 };
-    S.rows.forEach((r, i) => cnt[kind(r, i)]++);
     const fb = (k, l, c) =>
       `<button type="button" data-v="${k}" class="px-2.5 py-1 rounded-lg border ${(S.view || 'all') === k ? 'border-gold-500 text-gold-500' : 'border-dark-border text-gray-400'}">${l}${c == null ? '' : ' · ' + c}</button>`;
     document
@@ -657,7 +674,7 @@
           cat = r.cat && cats.includes(r.cat) ? r.cat : guessCat(r.desc, t, r.hint);
         r.cat = cats.includes(cat) ? cat : 'Outros';
         const dupe = r.kind === 'dup';
-        const kd = kind(r, i);
+        const kd = r.kind;
         if (!visible(r)) return '';
         return `<tr class="${r.sel ? '' : 'opacity-50'}"><td class="p-2"><input type="checkbox" aria-label="Selecionar linha ${i + 1}" data-i="${i}" ${r.sel ? 'checked' : ''}></td><td class="p-2 text-gray-400 whitespace-nowrap">${formatDate(r.date)}</td><td class="p-2 text-white">${esc(r.desc)}${dupe ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 text-[10px]">já existe</span>' : kd === 'sim' ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 text-[10px]">parecido (±3 dias)</span>' : ' <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px]">novo</span>'}</td><td class="p-2"><select aria-label="Categoria da linha ${i + 1}" data-i="${i}" class="bg-dark-bg border border-dark-border rounded-lg px-1.5 py-1 text-white">${cats.map((c) => `<option ${c === r.cat ? 'selected' : ''}>${c}</option>`).join('')}</select>${refundControl(r, i)}</td><td class="p-2 text-right font-semibold whitespace-nowrap ${inc ? 'text-emerald-400' : 'text-rose-400'}">${inc ? '+' : '-'} ${formatCurr(Math.abs(r.a))} <button type="button" data-t="${i}" title="Trocar entre entrada e gasto" aria-label="Trocar tipo" class="ml-1 text-gray-500 hover:text-gold-500"><i class="fa-solid fa-right-left"></i></button></td></tr>`;
       })
@@ -667,6 +684,24 @@
   function save() {
     const picked = S.rows.filter((r) => r.sel);
     if (!picked.length) return;
+    const imported = new Set(
+      appState.transactions
+        .filter((t) => t.bankId && compatibleAccount(t.account))
+        .map((t) => String(t.bankId))
+    );
+    for (const row of picked) {
+      if (!row.id) continue;
+      if (imported.has(row.id)) {
+        document.getElementById('stNotice').textContent =
+          'Operação repetida em ' +
+          formatDate(row.date) +
+          ' · ' +
+          row.desc +
+          '. Desmarque a linha repetida antes de importar.';
+        return;
+      }
+      imported.add(row.id);
+    }
     const links = new Map();
     for (const r of picked) {
       if (!r.link) continue;
